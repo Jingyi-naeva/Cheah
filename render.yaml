@@ -22,3 +22,7 @@ services:
         sync: false
       - key: GEMINI_API_KEY
         sync: false
+      - key: ZHIPU_API_KEY
+        sync: false
+      - key: XFYUN_API_KEY
+        sync: false

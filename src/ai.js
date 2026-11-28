@@ -12,21 +12,21 @@ addProvider({
   name: 'zhipu',
   baseUrl: 'https://open.bigmodel.cn/api/paas/v4/chat/completions',
   key: process.env.ZHIPU_API_KEY,
-  model: process.env.ZHIPU_MODEL || 'glm-4-flash',
+  model: process.env.ZHIPU_MODEL || 'glm-4.7-flash',
   interval: 2000,
 });
 addProvider({
   name: 'siliconflow',
   baseUrl: 'https://api.siliconflow.cn/v1/chat/completions',
   key: process.env.SILICONFLOW_API_KEY,
-  model: process.env.SILICONFLOW_MODEL || 'Qwen/Qwen2.5-7B-Instruct',
+  model: process.env.SILICONFLOW_MODEL || 'Qwen/Qwen3-8B',
   interval: 2500,
 });
 addProvider({
   name: 'modelscope',
   baseUrl: 'https://api-inference.modelscope.cn/v1/chat/completions',
   key: process.env.MODELSCOPE_TOKEN,
-  model: process.env.MODELSCOPE_MODEL || 'Qwen/Qwen2.5-7B-Instruct',
+  model: process.env.MODELSCOPE_MODEL || 'Qwen/Qwen3-8B',
   interval: 2500,
 });
 addProvider({
@@ -49,6 +49,13 @@ addProvider({
   key: process.env.HUNYUAN_API_KEY,
   model: process.env.HUNYUAN_MODEL || 'hunyuan-lite',
   interval: 2500,
+});
+addProvider({
+  name: 'xfyun',
+  baseUrl: 'https://spark-api-open.xf-yun.com/v1/chat/completions',
+  key: process.env.XFYUN_API_KEY,
+  model: process.env.XFYUN_MODEL || 'lite',
+  interval: 2000,
 });
 addProvider({
   name: 'groq',
