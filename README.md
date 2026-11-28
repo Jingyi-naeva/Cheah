@@ -45,6 +45,12 @@ node server.js        # Node.js >= 22.5（内置 SQLite，无任何依赖）
 
 | 环境变量 | 去哪领 key | 免费模型（默认） | 免费额度量级 |
 |---|---|---|---|
+| `ZHIPU_API_KEY` | [bigmodel.cn](https://open.bigmodel.cn)（智谱，注册即送） | `glm-4-flash`（**永久免费**） | 无限期免费 |
+| `SILICONFLOW_API_KEY` | [siliconflow.cn](https://cloud.siliconflow.cn)（硅基流动，注册即送额度） | `Qwen/Qwen2.5-7B-Instruct` | 永久免费档 + 赠送金 |
+| `MODELSCOPE_TOKEN` | [modelscope.cn](https://modelscope.cn)（魔搭，点"访问令牌"） | `Qwen/Qwen2.5-7B-Instruct` | 免费 2000 次/天/模型 |
+| `DASHSCOPE_API_KEY` | [aliyun.com 百炼](https://bailian.console.aliyun.com)（阿里） | `qwen-turbo` | 新用户 100 万 token 试用 |
+| `QIANFAN_API_KEY` | [cloud.baidu.com 千帆](https://cloud.baidu.com/product/wenxinworkshop)（百度） | `ernie-speed-128k` | 永久免费 |
+| `HUNYUAN_API_KEY` | [腾讯云混元](https://cloud.tencent.com/product/hunyuan) | `hunyuan-lite` | 永久免费 |
 | `GROQ_API_KEY` | [console.groq.com/keys](https://console.groq.com/keys) | `llama-3.3-70b-versatile`（极快） | ~14,400 次/天 |
 | `GEMINI_API_KEY` | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) | `gemini-2.0-flash`（聪明，长文好） | ~1,500 次/天 |
 | `OPENROUTER_API_KEY` | [openrouter.ai/keys](https://openrouter.ai/settings/keys) | `deepseek/deepseek-chat-v3-0324:free` | ~1,000 次/天 |

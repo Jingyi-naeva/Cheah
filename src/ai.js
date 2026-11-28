@@ -9,6 +9,48 @@ const PROVIDERS = [];
 function addProvider(p) { PROVIDERS.push(p); }
 
 addProvider({
+  name: 'zhipu',
+  baseUrl: 'https://open.bigmodel.cn/api/paas/v4/chat/completions',
+  key: process.env.ZHIPU_API_KEY,
+  model: process.env.ZHIPU_MODEL || 'glm-4-flash',
+  interval: 2000,
+});
+addProvider({
+  name: 'siliconflow',
+  baseUrl: 'https://api.siliconflow.cn/v1/chat/completions',
+  key: process.env.SILICONFLOW_API_KEY,
+  model: process.env.SILICONFLOW_MODEL || 'Qwen/Qwen2.5-7B-Instruct',
+  interval: 2500,
+});
+addProvider({
+  name: 'modelscope',
+  baseUrl: 'https://api-inference.modelscope.cn/v1/chat/completions',
+  key: process.env.MODELSCOPE_TOKEN,
+  model: process.env.MODELSCOPE_MODEL || 'Qwen/Qwen2.5-7B-Instruct',
+  interval: 2500,
+});
+addProvider({
+  name: 'dashscope',
+  baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',
+  key: process.env.DASHSCOPE_API_KEY,
+  model: process.env.DASHSCOPE_MODEL || 'qwen-turbo',
+  interval: 2500,
+});
+addProvider({
+  name: 'qianfan',
+  baseUrl: 'https://qianfan.baidubce.com/v2/chat/completions',
+  key: process.env.QIANFAN_API_KEY,
+  model: process.env.QIANFAN_MODEL || 'ernie-speed-128k',
+  interval: 2500,
+});
+addProvider({
+  name: 'hunyuan',
+  baseUrl: 'https://api.hunyuan.cloud.tencent.com/v1/chat/completions',
+  key: process.env.HUNYUAN_API_KEY,
+  model: process.env.HUNYUAN_MODEL || 'hunyuan-lite',
+  interval: 2500,
+});
+addProvider({
   name: 'groq',
   baseUrl: 'https://api.groq.com/openai/v1/chat/completions',
   key: process.env.GROQ_API_KEY,
@@ -67,10 +109,14 @@ let rr = 0;
 const ANON_COOLDOWN = 6 * 60 * 1000;
 const KEYED_COOLDOWN = 90 * 1000;
 
+function configuredProviders() {
+  return PROVIDERS.filter(p => p.key || p.name === 'pollinations');
+}
 function pickProvider() {
   const now = Date.now();
-  const healthy = PROVIDERS.filter(p => !cooldowns.get(p.name) || cooldowns.get(p.name) <= now);
-  const pool = healthy.length ? healthy : [PROVIDERS[PROVIDERS.length - 1]];
+  const pool0 = configuredProviders();
+  const healthy = pool0.filter(p => !cooldowns.get(p.name) || cooldowns.get(p.name) <= now);
+  const pool = healthy.length ? healthy : [pool0[pool0.length - 1]];
   const p = pool[rr % pool.length];
   rr++;
   return p;
@@ -92,7 +138,7 @@ function enqueue(name, interval, fn) {
 
 async function chat(messages, opts = {}) {
   const order = [];
-  const total = PROVIDERS.length;
+  const total = configuredProviders().length;
   for (let n = 0; n < total; n++) order.push(pickProvider());
   if (opts.model) order.unshift({ ...order[0], model: opts.model });
 
