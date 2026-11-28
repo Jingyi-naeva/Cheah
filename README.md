@@ -31,12 +31,39 @@ node server.js        # Node.js >= 22.5（内置 SQLite，无任何依赖）
 
 ## ☁️ 免费部署（获得公网网址）
 
-1. 把本仓库推送到 GitHub
-2. 在 [Render](https://render.com) / [Railway](https://railway.app) / [Koyeb](https://koyeb.com) 新建 Web Service：
-   - 构建命令：无需（零依赖）
-   - 启动命令：`node server.js`
-   - 环境变量：`PORT`（平台自动注入）
-3. 部署完成后即得到 `https://你的应用.onrender.com` 等公网地址
+### 第 1 步：创建免费持久化数据库（必做，否则重启丢数据）
+
+Render 等免费托管平台的磁盘是临时的，重启/重新部署会清空 SQLite 文件。
+用 **Turso**（SQLite 官方云服务，免费档无需信用卡）做持久化：
+
+1. 打开 [turso.tech](https://turso.tech) → 用 GitHub 账号注册
+2. 创建数据库：**Create Database** → 起名（如 `rorladream`）→ 位置选离你近的
+3. 进入数据库详情页，拿到两个值：
+   - **Database URL**（`libsql://xxxx.turso.io`）
+   - **Database Token**（点 "Create Token" 生成）
+4. 部署平台环境变量里配置：
+   - `TURSO_DATABASE_URL` = libsql://xxxx.turso.io
+   - `TURSO_AUTH_TOKEN` = 生成的 token
+
+配置后所有故事、角色、记忆、账号永久保存，重启/重新部署/换设备都不丢。
+（不配置也能跑，用本地 SQLite，但托管平台上重启会丢数据。）
+
+### 第 2 步：部署到 Render（免费）
+
+1. 打开 [render.com](https://render.com) → 用 GitHub 登录
+2. **New → Web Service** → 选择本仓库
+3. 配置：
+   - Build Command：留空
+   - Start Command：`node server.js`
+   - Instance Type：Free
+   - 环境变量：第 1 步的两个 Turso 变量 + 下一节的 AI key
+4. Create Web Service，2-3 分钟后得到公网网址
+
+### 登录与稳定性说明
+
+- 会话采用**滑动续期**：每次使用自动延长 30 天，只要你每月至少用一次就不会被退出
+- 登录令牌同时保存在浏览器 localStorage（Bearer 令牌），cookie 丢失也能自动恢复登录
+- Render 免费版闲置 15 分钟会休眠，首次打开需等约 30 秒唤醒（可把网址挂到 [cron-job.org](https://cron-job.org) 免费每 10 分钟 ping 一次保持唤醒）
 
 ## 🔑 多供应商免费 AI 池（推荐配置，接近无限额度）
 

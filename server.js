@@ -34,11 +34,15 @@ function createSession(userId) {
   return token;
 }
 function getUser(req) {
+  const authHeader = req.headers.authorization || '';
+  const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
   const cookies = (req.headers.cookie || '').split(';').map(s => s.trim().split('=').map(decodeURIComponent));
-  const tok = (cookies.find(c => c[0] === 'rls_session') || [])[1];
+  const tok = bearer || (cookies.find(c => c[0] === 'rls_session') || [])[1];
   if (!tok) return null;
   const row = q.get(`SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ? AND s.expires_at > datetime('now')`, tok);
-  return row || null;
+  if (!row) return null;
+  q.run(`UPDATE sessions SET expires_at = datetime('now','+30 days') WHERE token = ?`, tok);
+  return row;
 }
 
 function json(res, code, obj) {
@@ -104,7 +108,7 @@ route('POST', '/api/register', async (req, res, p, body) => {
   const u = q.get(`SELECT id, username FROM users WHERE username = ?`, username);
   const token = createSession(u.id);
   res.setHeader('Set-Cookie', `rls_session=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`);
-  json(res, 200, { user: u });
+  json(res, 200, { user: u, token });
 }, { auth: false });
 
 route('POST', '/api/login', async (req, res, p, body) => {
@@ -112,7 +116,7 @@ route('POST', '/api/login', async (req, res, p, body) => {
   if (!u || hashPassword(body.password || '', u.salt) !== u.pass_hash) return json(res, 401, { error: '用户名或密码错误' });
   const token = createSession(u.id);
   res.setHeader('Set-Cookie', `rls_session=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`);
-  json(res, 200, { user: { id: u.id, username: u.username } });
+  json(res, 200, { user: { id: u.id, username: u.username }, token });
 }, { auth: false });
 
 route('POST', '/api/logout', async (req, res) => {

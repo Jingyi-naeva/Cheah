@@ -17,11 +17,23 @@ const S = {
 const $ = sel => document.querySelector(sel);
 const $$ = sel => [...document.querySelectorAll(sel)];
 
+function saveToken(tok) {
+  if (tok) localStorage.setItem('rls_token', tok);
+}
 async function api(method, url, body) {
-  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  const headers = { 'Content-Type': 'application/json' };
+  const tok = localStorage.getItem('rls_token');
+  if (tok) headers['Authorization'] = 'Bearer ' + tok;
+  const opts = { method, headers };
   if (body) opts.body = JSON.stringify(body);
   const res = await fetch(url, opts);
   const data = await res.json().catch(() => ({}));
+  if (res.status === 401) {
+    localStorage.removeItem('rls_token');
+    $('#auth-screen').classList.remove('hidden');
+    $('#app').classList.add('hidden');
+    throw new Error(data.error || '登录已失效，请重新登录');
+  }
   if (!res.ok) throw new Error(data.error || res.status);
   return data;
 }
@@ -58,13 +70,14 @@ $('#auth-submit').onclick = async () => {
   btn.disabled = true;
   $('#auth-error').textContent = '';
   try {
-    await api('POST', `/api/${authMode}`, { username: $('#auth-username').value.trim(), password: $('#auth-password').value });
+    const d = await api('POST', `/api/${authMode}`, { username: $('#auth-username').value.trim(), password: $('#auth-password').value });
+    saveToken(d.token);
     await boot();
   } catch (e) { $('#auth-error').textContent = e.message; }
   btn.disabled = false;
 };
 $('#auth-password').addEventListener('keydown', e => { if (e.key === 'Enter') $('#auth-submit').click(); });
-$('#logout-btn').onclick = async () => { await api('POST', '/api/logout'); location.reload(); };
+$('#logout-btn').onclick = async () => { localStorage.removeItem('rls_token'); try { await api('POST', '/api/logout'); } catch {} location.reload(); };
 
 /* ================= Boot ================= */
 async function boot() {
