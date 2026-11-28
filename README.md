@@ -7,6 +7,7 @@
 
 | 模块 | 功能 |
 |---|---|
+| 多供应商 AI 池 | Groq/Gemini/OpenRouter/Cerebras/Mistral 免费档自动故障转移 + Pollinations 兜底 |
 | 多 Agent 聊天室 | 2-20+ 角色同房间、角色互相回应、发言调度器（防刷屏防死循环）、@点名、指定发言、全体发言、自动/手动模式 |
 | 三种模式 | 🎭 我行动·角色反应 / 📖 AI 讲故事 / ✨ 两者同时 |
 | 强记忆引擎 | 8 层记忆（即时/情节/人物/关系/世界/目标/偏好/摘要）持久化在 SQLite，关键词+重要性+时间衰减混合检索，每轮生成前按角色检索 |
@@ -37,18 +38,24 @@ node server.js        # Node.js >= 22.5（内置 SQLite，无任何依赖）
    - 环境变量：`PORT`（平台自动注入）
 3. 部署完成后即得到 `https://你的应用.onrender.com` 等公网地址
 
-## 🔑 可选：接入更强的免费 AI
+## 🔑 多供应商免费 AI 池（推荐配置，接近无限额度）
 
-默认使用 Pollinations 免费接口（匿名档有速率限制，请求自动排队）。
-如需更快更强（仍然免费），设置环境变量后重启即可：
+内置 6 个供应商的自动故障转移：任何一家限流/超额，自动无缝切换下一家，全部失败才回落 Pollinations 免费匿名接口。
+在托管平台（Render 等）的环境变量里加上你注册的免费 key 即可（全部免费、无需信用卡）：
 
-| 环境变量 | 说明 |
-|---|---|
-| `AI_BASE_URL` | OpenAI 兼容接口地址，如 `https://openrouter.ai/api/v1/chat/completions` |
-| `AI_KEY` | 对应的 API Key（推荐 [OpenRouter](https://openrouter.ai/keys) 免费模型或 [Google AI Studio](https://aistudio.google.com/apikey) 免费 key） |
-| `AI_MODEL` | 模型名，如 `deepseek/deepseek-chat-v3-0324:free`、`google/gemini-2.0-flash-exp:free` |
+| 环境变量 | 去哪领 key | 免费模型（默认） | 免费额度量级 |
+|---|---|---|---|
+| `GROQ_API_KEY` | [console.groq.com/keys](https://console.groq.com/keys) | `llama-3.3-70b-versatile`（极快） | ~14,400 次/天 |
+| `GEMINI_API_KEY` | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) | `gemini-2.0-flash`（聪明，长文好） | ~1,500 次/天 |
+| `OPENROUTER_API_KEY` | [openrouter.ai/keys](https://openrouter.ai/settings/keys) | `deepseek/deepseek-chat-v3-0324:free` | ~1,000 次/天 |
+| `CEREBRAS_API_KEY` | [cloud.cerebras.ai](https://cloud.cerebras.ai) | `llama-3.3-70b` | 数千次/天 |
+| `MISTRAL_API_KEY` | [console.mistral.ai](https://console.mistral.ai)（选 Experiment 免费档） | `mistral-small-latest` | 10 亿次 token/月 |
+| `AI_BASE_URL` + `AI_KEY` + `AI_MODEL` | 任意 OpenAI 兼容接口 | 自定 | 自定 |
 
-配置后无速率限制、写作能力更强。
+每个供应商也可用 `GROQ_MODEL` / `GEMINI_MODEL` 等环境变量改模型。
+**建议至少配 Groq + Gemini 两个 key**：合计每天约 1.5 万次 AI 调用 ≈ 数百个剧情回合，个人使用基本等于无限。
+
+配 key 前也能用（Pollinations 匿名档），但共享 IP 下限流较严（HTTP 402 时请等几分钟或配 key）。
 
 ## 📁 结构
 

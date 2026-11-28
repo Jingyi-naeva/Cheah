@@ -1,63 +1,146 @@
 'use strict';
 
-const TEXT_ENDPOINT = 'https://text.pollinations.ai/openai';
 const IMAGE_ENDPOINT = 'https://image.pollinations.ai/prompt/';
 
-const CUSTOM_BASE = process.env.AI_BASE_URL || '';
-const CUSTOM_KEY = process.env.AI_KEY || '';
-const CUSTOM_MODEL = process.env.AI_MODEL || '';
+/* 多供应商免费 AI 池：配置了哪家 key 就用哪家；限流(429/402)自动切换下一家；
+   全部失败时回落到 Pollinations 免费匿名接口（带排队节流）。 */
 
-const MIN_INTERVAL = CUSTOM_KEY ? 0 : Number(process.env.AI_MIN_INTERVAL || 12000);
-let chain = Promise.resolve();
-let lastCall = 0;
+const PROVIDERS = [];
+function addProvider(p) { PROVIDERS.push(p); }
 
-function enqueue(fn) {
-  chain = chain.then(async () => {
-    const wait = lastCall + MIN_INTERVAL - Date.now();
+addProvider({
+  name: 'groq',
+  baseUrl: 'https://api.groq.com/openai/v1/chat/completions',
+  key: process.env.GROQ_API_KEY,
+  model: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
+  interval: 2200,
+});
+addProvider({
+  name: 'gemini',
+  baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+  key: process.env.GEMINI_API_KEY,
+  model: process.env.GEMINI_MODEL || 'gemini-2.0-flash',
+  interval: 4000,
+});
+addProvider({
+  name: 'openrouter',
+  baseUrl: 'https://openrouter.ai/api/v1/chat/completions',
+  key: process.env.OPENROUTER_API_KEY,
+  model: process.env.OPENROUTER_MODEL || 'deepseek/deepseek-chat-v3-0324:free',
+  interval: 3500,
+  extraHeaders: { 'HTTP-Referer': 'https://rorladream.app', 'X-Title': 'RorLaDream' },
+});
+addProvider({
+  name: 'cerebras',
+  baseUrl: 'https://api.cerebras.ai/v1/chat/completions',
+  key: process.env.CEREBRAS_API_KEY,
+  model: process.env.CEREBRAS_MODEL || 'llama-3.3-70b',
+  interval: 2500,
+});
+addProvider({
+  name: 'mistral',
+  baseUrl: 'https://api.mistral.ai/v1/chat/completions',
+  key: process.env.MISTRAL_API_KEY,
+  model: process.env.MISTRAL_MODEL || 'mistral-small-latest',
+  interval: 2500,
+});
+if (process.env.AI_BASE_URL && process.env.AI_KEY) {
+  addProvider({
+    name: 'custom',
+    baseUrl: process.env.AI_BASE_URL,
+    key: process.env.AI_KEY,
+    model: process.env.AI_MODEL || 'gpt-4o-mini',
+    interval: 2000,
+  });
+}
+addProvider({
+  name: 'pollinations',
+  baseUrl: 'https://text.pollinations.ai/openai',
+  key: process.env.POLLINATIONS_TOKEN || '',
+  model: process.env.POLLINATIONS_MODEL || 'openai',
+  interval: process.env.POLLINATIONS_TOKEN ? 2000 : 12000,
+});
+
+const cooldowns = new Map();
+const lastCall = new Map();
+let rr = 0;
+const ANON_COOLDOWN = 6 * 60 * 1000;
+const KEYED_COOLDOWN = 90 * 1000;
+
+function pickProvider() {
+  const now = Date.now();
+  const healthy = PROVIDERS.filter(p => !cooldowns.get(p.name) || cooldowns.get(p.name) <= now);
+  const pool = healthy.length ? healthy : [PROVIDERS[PROVIDERS.length - 1]];
+  const p = pool[rr % pool.length];
+  rr++;
+  return p;
+}
+
+const queues = new Map();
+function enqueue(name, interval, fn) {
+  const prev = queues.get(name) || Promise.resolve();
+  const next = prev.then(async () => {
+    const last = lastCall.get(name) || 0;
+    const wait = last + interval - Date.now();
     if (wait > 0) await new Promise(r => setTimeout(r, wait));
-    lastCall = Date.now();
+    lastCall.set(name, Date.now());
     return fn();
   });
-  return chain;
+  queues.set(name, next.catch(() => {}));
+  return next;
 }
 
 async function chat(messages, opts = {}) {
-  const model = opts.model || CUSTOM_MODEL || 'openai';
-  const body = {
-    model,
-    messages,
-    referrer: 'rorladream',
-    temperature: opts.temperature ?? 0.9,
-    ...(opts.maxTokens ? { max_tokens: opts.maxTokens } : {}),
-  };
-  const url = CUSTOM_BASE || TEXT_ENDPOINT;
-  const headers = { 'Content-Type': 'application/json' };
-  if (CUSTOM_KEY) headers['Authorization'] = 'Bearer ' + CUSTOM_KEY;
-  const models = [model, model === 'openai' ? 'openai-fast' : 'openai'];
+  const order = [];
+  const total = PROVIDERS.length;
+  for (let n = 0; n < total; n++) order.push(pickProvider());
+  if (opts.model) order.unshift({ ...order[0], model: opts.model });
 
-  return enqueue(async () => {
-    let lastErr;
-    for (let attempt = 0; attempt < 3; attempt++) {
-      body.model = models[Math.min(attempt, models.length - 1)];
+  let lastErr;
+  for (const p of order) {
+    const cd = cooldowns.get(p.name);
+    if (cd && cd > Date.now() && p.name !== 'pollinations') continue;
+    for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const res = await fetch(url, {
-          method: 'POST',
-          headers,
-          body: JSON.stringify(body),
-          signal: AbortSignal.timeout(opts.timeout || 150000),
+        return await enqueue(p.name, p.interval || 2000, async () => {
+          const headers = { 'Content-Type': 'application/json' };
+          if (p.key) headers['Authorization'] = 'Bearer ' + p.key;
+          if (p.extraHeaders) Object.assign(headers, p.extraHeaders);
+          const res = await fetch(p.baseUrl, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({
+              model: p.model,
+              messages,
+              temperature: opts.temperature ?? 0.9,
+              ...(opts.maxTokens ? { max_tokens: opts.maxTokens } : {}),
+            }),
+            signal: AbortSignal.timeout(opts.timeout || 150000),
+          });
+          if (!res.ok) {
+            const e = new Error(p.name + ' HTTP ' + res.status);
+            e.status = res.status;
+            throw e;
+          }
+          const data = await res.json();
+          const content = data?.choices?.[0]?.message?.content;
+          if (typeof content === 'string' && content.trim()) return content;
+          throw new Error(p.name + ' 空响应');
         });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        const content = data?.choices?.[0]?.message?.content;
-        if (typeof content === 'string' && content.trim()) return content;
-        throw new Error('empty response');
       } catch (e) {
         lastErr = e;
-        await new Promise(r => setTimeout(r, CUSTOM_KEY ? 1500 * (attempt + 1) : 18000));
+        const st = e.status || 0;
+        if (st === 429 || st === 402) {
+          cooldowns.set(p.name, Date.now() + (p.key ? KEYED_COOLDOWN : ANON_COOLDOWN));
+          break;
+        }
+        if (st >= 500 || st === 0) { await new Promise(r => setTimeout(r, 2000)); continue; }
+        if (st === 401 || st === 403) { cooldowns.set(p.name, Date.now() + 30 * 60 * 1000); break; }
+        await new Promise(r => setTimeout(r, 3000));
       }
     }
-    throw lastErr;
-  });
+  }
+  throw new Error(lastErr ? lastErr.message : '所有 AI 供应商不可用');
 }
 
 function extractJson(text, salvage = true) {
@@ -81,7 +164,8 @@ function extractJson(text, salvage = true) {
   }
   if (end === -1) {
     if (!salvage) return null;
-    return extractJson(salvageJson(t.slice(start)), false);
+    const salv = salvageJson(t.slice(start));
+    return salv ? extractJson(salv, false) : null;
   }
   const raw = t.slice(start, end + 1);
   try { return JSON.parse(raw); } catch {}
@@ -101,33 +185,31 @@ function extractJson(text, salvage = true) {
 }
 
 function salvageJson(raw) {
-  let inS = false, esc = false;
-  const stack = [];
-  let lastSafe = -1;
-  for (let i = 0; i < raw.length; i++) {
-    const c = raw[i];
-    if (esc) { esc = false; continue; }
-    if (c === '\\') { esc = true; continue; }
-    if (c === '"') { inS = !inS; if (!inS) lastSafe = i; continue; }
-    if (inS) continue;
-    if (c === '{' || c === '[') { stack.push(c); lastSafe = i; }
-    else if (c === '}' || c === ']') { stack.pop(); lastSafe = i; }
-    else if (!/\s/.test(c)) lastSafe = -1;
+  const scan = (str) => {
+    let inS = false, esc = false;
+    const st = [];
+    for (const c of str) {
+      if (esc) { esc = false; continue; }
+      if (c === '\\') { esc = true; continue; }
+      if (c === '"') { inS = !inS; continue; }
+      if (inS) continue;
+      if (c === '{' || c === '[') st.push(c);
+      else if (c === '}' || c === ']') st.pop();
+    }
+    return { inS, st };
+  };
+  const minCut = Math.max(0, raw.length - 240);
+  for (let cut = raw.length; cut >= minCut; cut--) {
+    let out = raw.slice(0, cut);
+    let { inS, st } = scan(out);
+    if (inS) out += '"';
+    out = out.replace(/(?:,|:)?\s*$/, '');
+    const rescan = scan(out);
+    if (rescan.inS) continue;
+    for (let i = rescan.st.length - 1; i >= 0; i--) out += rescan.st[i] === '{' ? '}' : ']';
+    try { const v = JSON.parse(out); return JSON.stringify(v); } catch { continue; }
   }
-  let out = raw.slice(0, lastSafe >= 0 ? lastSafe + 1 : raw.length);
-  if (inS) out += '"';
-  out = out.replace(/[,:\s]+$/, '');
-  const reOpen = [];
-  let s2 = false, e2 = false;
-  for (const c of out) {
-    if (e2) { e2 = false; continue; }
-    if (c === '\\') { e2 = true; continue; }
-    if (c === '"') s2 = !s2;
-    else if (!s2 && (c === '{' || c === '[')) reOpen.push(c);
-    else if (!s2 && (c === '}' || c === ']')) reOpen.pop();
-  }
-  while (reOpen.length) out += reOpen.pop() === '{' ? '}' : ']';
-  return out;
+  return null;
 }
 
 async function chatJson(messages, opts = {}) {
@@ -135,7 +217,7 @@ async function chatJson(messages, opts = {}) {
     const text = await chat(messages, { ...opts, temperature: i === 0 ? (opts.temperature ?? 0.7) : 0.3 });
     const parsed = extractJson(text);
     if (parsed !== null) return parsed;
-    console.error('[ai] json parse failed, len=' + (text||'').length + ' head=' + String(text||'').slice(0, 300).replace(/\n/g, ' '));
+    console.error('[ai] json parse failed, len=' + (text || '').length + ' head=' + String(text || '').slice(0, 300).replace(/\n/g, ' '));
   }
   return null;
 }
@@ -151,4 +233,4 @@ function imageUrl(prompt, opts = {}) {
   return IMAGE_ENDPOINT + p + '?' + params.toString();
 }
 
-module.exports = { chat, chatJson, imageUrl, extractJson };
+module.exports = { chat, chatJson, imageUrl, extractJson, PROVIDERS };

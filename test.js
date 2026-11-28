@@ -42,6 +42,8 @@ async function api(method, url, body) {
   ok('角色性格有差异', new Set(personas).size === personas.length, personas.join(' | ').slice(0, 120));
   ok('开场旁白消息存在', r.data.state.messages.some(m => m.sender_type === 'system' && m.msg_type === 'narration'));
 
+  console.log('  (等待匿名配额冷却 ~90s…)');
+  await new Promise(r => setTimeout(r, 90000));
   console.log('— 多 Agent 聊天（角色互相应答） —');
   r = await api('POST', `/api/stories/${storyId}/chat`, { text: '我推门走进书店，把那本发光的书放在柜台上：「这东西到底是什么？」', mode: 'both' });
   ok('多角色回复', r.status === 200 && r.data.result.spoken.length >= 1, JSON.stringify(r.data.result || r.data).slice(0, 200));
