@@ -1,0 +1,503 @@
+'use strict';
+const http = require('http');
+const path = require('path');
+const fs = require('fs');
+const crypto = require('crypto');
+const { q } = require('./src/db');
+const engines = require('./src/engines');
+const ai = require('./src/ai');
+
+const PORT = process.env.PORT || 3000;
+const PUBLIC_DIR = path.join(__dirname, 'public');
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
+
+/* ---------- 安全：速率限制 ---------- */
+const buckets = new Map();
+function rateLimit(ip, cost = 1) {
+  const now = Date.now();
+  let b = buckets.get(ip);
+  if (!b) { b = { tokens: 30, last: now }; buckets.set(ip, b); }
+  b.tokens = Math.min(30, b.tokens + ((now - b.last) / 1000) * 0.5);
+  b.last = now;
+  if (b.tokens < cost) return false;
+  b.tokens -= cost;
+  return true;
+}
+
+/* ---------- 认证 ---------- */
+function hashPassword(password, salt) {
+  return crypto.scryptSync(password, salt, 32).toString('hex');
+}
+function createSession(userId) {
+  const token = crypto.randomBytes(32).toString('hex');
+  q.run(`INSERT INTO sessions (token, user_id, expires_at) VALUES (?,?,datetime('now','+30 days'))`, token, userId);
+  return token;
+}
+function getUser(req) {
+  const cookies = (req.headers.cookie || '').split(';').map(s => s.trim().split('=').map(decodeURIComponent));
+  const tok = (cookies.find(c => c[0] === 'rls_session') || [])[1];
+  if (!tok) return null;
+  const row = q.get(`SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ? AND s.expires_at > datetime('now')`, tok);
+  return row || null;
+}
+
+function json(res, code, obj) {
+  res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' });
+  res.end(JSON.stringify(obj));
+}
+function readBody(req, limit = 3 * 1024 * 1024) {
+  return new Promise((resolve, reject) => {
+    let size = 0; const chunks = [];
+    req.on('data', c => { size += c.length; if (size > limit) { reject(new Error('body too large')); req.destroy(); } else chunks.push(c); });
+    req.on('end', () => { try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')); } catch { resolve({}); } });
+    req.on('error', reject);
+  });
+}
+
+function ownedStory(user, id) {
+  const s = q.get(`SELECT * FROM stories WHERE id = ? AND user_id = ?`, id, user.id);
+  return s || null;
+}
+function storyChars(id) {
+  return q.all(`SELECT * FROM characters WHERE story_id = ? ORDER BY id`, id);
+}
+function relList(storyId) {
+  return q.all(`
+    SELECT r.*, ca.name AS a_name, cb.name AS b_name
+    FROM character_relationships r
+    JOIN characters ca ON ca.id = r.a_id
+    JOIN characters cb ON cb.id = r.b_id
+    WHERE r.story_id = ? ORDER BY r.id`, storyId);
+}
+function fullStoryState(s) {
+  return {
+    story: s,
+    characters: storyChars(s.id),
+    relationships: relList(s.id),
+    messages: q.all(`SELECT * FROM messages WHERE story_id = ? ORDER BY id DESC LIMIT 120`, s.id).reverse(),
+    memories: q.all(`SELECT * FROM memories WHERE story_id = ? ORDER BY id DESC LIMIT 100`, s.id),
+    timeline: q.all(`SELECT * FROM timeline_events WHERE story_id = ? ORDER BY id DESC LIMIT 60`, s.id),
+    quests: q.all(`SELECT * FROM quests WHERE story_id = ? ORDER BY id DESC LIMIT 30`, s.id),
+    items: q.all(`SELECT * FROM items WHERE story_id = ? ORDER BY id DESC LIMIT 30`, s.id),
+    world: q.all(`SELECT key, value FROM world_states WHERE story_id = ?`, s.id),
+    summaries: q.all(`SELECT * FROM summaries WHERE story_id = ? ORDER BY id DESC LIMIT 10`, s.id),
+    chapters: q.all(`SELECT id, idx, title, status, updated_at FROM chapters WHERE story_id = ? ORDER BY idx`, s.id),
+    assets: q.all(`SELECT * FROM reference_assets WHERE story_id = ? ORDER BY id DESC LIMIT 50`, s.id),
+  };
+}
+
+/* ---------- 路由 ---------- */
+const routes = [];
+function route(method, pattern, handler, opts = {}) {
+  const names = [];
+  const rx = new RegExp('^' + pattern.replace(/:[a-zA-Z]+/g, m => { names.push(m.slice(1)); return '([^/]+)'; }) + '$');
+  routes.push({ method, rx, names, handler, auth: opts.auth !== false });
+}
+
+route('POST', '/api/register', async (req, res, p, body) => {
+  const { username, password } = body;
+  if (!username || !password || String(password).length < 6) return json(res, 400, { error: '用户名必填，密码至少 6 位' });
+  if (!/^[a-zA-Z0-9_\u4e00-\u9fff]{2,24}$/.test(username)) return json(res, 400, { error: '用户名只允许 2-24 位字母/数字/下划线/中文' });
+  if (q.get(`SELECT id FROM users WHERE username = ?`, username)) return json(res, 409, { error: '用户名已存在' });
+  const salt = crypto.randomBytes(16).toString('hex');
+  q.run(`INSERT INTO users (username, pass_hash, salt) VALUES (?,?,?)`, username, hashPassword(password, salt), salt);
+  const u = q.get(`SELECT id, username FROM users WHERE username = ?`, username);
+  const token = createSession(u.id);
+  res.setHeader('Set-Cookie', `rls_session=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`);
+  json(res, 200, { user: u });
+}, { auth: false });
+
+route('POST', '/api/login', async (req, res, p, body) => {
+  const u = q.get(`SELECT * FROM users WHERE username = ?`, body.username || '');
+  if (!u || hashPassword(body.password || '', u.salt) !== u.pass_hash) return json(res, 401, { error: '用户名或密码错误' });
+  const token = createSession(u.id);
+  res.setHeader('Set-Cookie', `rls_session=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`);
+  json(res, 200, { user: { id: u.id, username: u.username } });
+}, { auth: false });
+
+route('POST', '/api/logout', async (req, res) => {
+  const cookies = (req.headers.cookie || '').split(';');
+  const tok = (cookies.map(s => s.trim().split('=')) .find(c => c[0] === 'rls_session') || [])[1];
+  if (tok) q.run(`DELETE FROM sessions WHERE token = ?`, tok);
+  res.setHeader('Set-Cookie', 'rls_session=; Path=/; Max-Age=0');
+  json(res, 200, { ok: true });
+});
+
+route('GET', '/api/me', async (req, res, p, b, user) => json(res, 200, { user: user ? { id: user.id, username: user.username, prefs: user.prefs } : null }), { auth: false });
+
+route('GET', '/api/stories', async (req, res, p, b, user) => {
+  json(res, 200, { stories: q.all(`SELECT id, title, theme, era, country, current_scene, current_location, world_time, turn_count, nsfw, language, updated_at FROM stories WHERE user_id = ? ORDER BY updated_at DESC`, user.id) });
+});
+
+route('POST', '/api/stories', async (req, res, p, body, user) => {
+  const title = (body.title || '').trim() || '未命名故事';
+  const r = q.run(`INSERT INTO stories (user_id, title, theme, instructions, era, country, nsfw, mature_confirmed, language, mode, encounter_rate, max_ai_per_round)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
+    user.id, title.slice(0, 120), (body.theme || '').slice(0, 2000), (body.instructions || '').slice(0, 3000),
+    body.era === 'ancient' ? 'ancient' : 'modern', (body.country || '').slice(0, 60),
+    body.nsfw ? 1 : 0, body.nsfw ? 1 : 0, body.language === 'en' ? 'en' : 'zh',
+    ['immersive', 'narrate', 'both'].includes(body.mode) ? body.mode : 'both',
+    Math.max(0, Math.min(100, Number(body.encounter_rate) || 25)),
+    Math.max(1, Math.min(6, Number(body.max_ai_per_round) || 3)));
+  const s = q.get(`SELECT * FROM stories WHERE id = ?`, Number(r.lastInsertRowid));
+  json(res, 200, { story: s });
+});
+
+route('GET', '/api/stories/:id', async (req, res, p, b, user) => {
+  const s = ownedStory(user, p.id);
+  if (!s) return json(res, 404, { error: '故事不存在' });
+  json(res, 200, fullStoryState(s));
+});
+
+route('PATCH', '/api/stories/:id', async (req, res, p, body, user) => {
+  const s = ownedStory(user, p.id);
+  if (!s) return json(res, 404, { error: '故事不存在' });
+  const fields = ['title', 'theme', 'instructions', 'era', 'country', 'mode', 'nsfw', 'mature_confirmed', 'language', 'encounter_rate', 'max_ai_per_round', 'auto_speak', 'pacing'];
+  for (const f of fields) if (f in body) {
+    let v = body[f];
+    if (f === 'era') v = v === 'ancient' ? 'ancient' : 'modern';
+    if (f === 'nsfw' || f === 'mature_confirmed' || f === 'auto_speak') v = v ? 1 : 0;
+    if (f === 'encounter_rate') v = Math.max(0, Math.min(100, Number(v) || 0));
+    if (f === 'max_ai_per_round') v = Math.max(1, Math.min(6, Number(v) || 3));
+    if (typeof v === 'string') v = v.slice(0, 3000);
+    q.run(`UPDATE stories SET ${f} = ? WHERE id = ?`, v, s.id);
+  }
+  json(res, 200, { story: q.get(`SELECT * FROM stories WHERE id = ?`, s.id) });
+});
+
+route('DELETE', '/api/stories/:id', async (req, res, p, b, user) => {
+  const s = ownedStory(user, p.id);
+  if (!s) return json(res, 404, { error: '故事不存在' });
+  q.run(`DELETE FROM stories WHERE id = ?`, s.id);
+  json(res, 200, { ok: true });
+});
+
+route('POST', '/api/stories/:id/bootstrap', async (req, res, p, body, user) => {
+  const s = ownedStory(user, p.id);
+  if (!s) return json(res, 404, { error: '故事不存在' });
+  if (body.theme) q.run(`UPDATE stories SET theme = ? WHERE id = ?`, String(body.theme).slice(0, 2000), s.id);
+  if (body.instructions != null) q.run(`UPDATE stories SET instructions = ? WHERE id = ?`, String(body.instructions).slice(0, 3000), s.id);
+  if (body.era) q.run(`UPDATE stories SET era = ? WHERE id = ?`, body.era === 'ancient' ? 'ancient' : 'modern', s.id);
+  if (body.country != null) q.run(`UPDATE stories SET country = ? WHERE id = ?`, String(body.country).slice(0, 60), s.id);
+  const fresh = q.get(`SELECT * FROM stories WHERE id = ?`, s.id);
+  try {
+    const result = await engines.bootstrapStory(fresh, { autoCast: body.autoCast !== false, castCount: body.castCount || 3 });
+    json(res, 200, { ok: true, result, state: fullStoryState(q.get(`SELECT * FROM stories WHERE id = ?`, s.id)) });
+  } catch (e) {
+    json(res, 502, { error: e.message });
+  }
+});
+
+/* --- 角色 --- */
+route('POST', '/api/stories/:id/characters', async (req, res, p, body, user) => {
+  const s = ownedStory(user, p.id);
+  if (!s) return json(res, 404, { error: '故事不存在' });
+  if (!body.name || !String(body.name).trim()) return json(res, 400, { error: '角色需要名字' });
+  const c = engines.insertCharacter(s.id, body);
+  engines.addMemory(s.id, c.id, 'world', `${c.name}加入了故事`, { importance: 5, turn: s.turn_count });
+  json(res, 200, { character: c });
+});
+
+route('PATCH', '/api/characters/:id', async (req, res, p, body, user) => {
+  const c = q.get(`SELECT c.* FROM characters c JOIN stories s ON s.id = c.story_id WHERE c.id = ? AND s.user_id = ?`, p.id, user.id);
+  if (!c) return json(res, 404, { error: '角色不存在' });
+  const simple = ['name', 'avatar', 'color', 'mood', 'location', 'status', 'status_note'];
+  for (const f of simple) if (f in body) q.run(`UPDATE characters SET ${f} = ? WHERE id = ?`, String(body[f]).slice(0, 120), c.id);
+  if ('persona' in body && typeof body.persona === 'object') {
+    q.run(`UPDATE characters SET persona = ? WHERE id = ?`, JSON.stringify(body.persona), c.id);
+  }
+  json(res, 200, { character: q.get(`SELECT * FROM characters WHERE id = ?`, c.id) });
+});
+
+route('DELETE', '/api/characters/:id', async (req, res, p, b, user) => {
+  const c = q.get(`SELECT c.* FROM characters c JOIN stories s ON s.id = c.story_id WHERE c.id = ? AND s.user_id = ?`, p.id, user.id);
+  if (!c) return json(res, 404, { error: '角色不存在' });
+  q.run(`DELETE FROM characters WHERE id = ?`, c.id);
+  json(res, 200, { ok: true });
+});
+
+route('POST', '/api/stories/:id/ai-cast', async (req, res, p, body, user) => {
+  const s = ownedStory(user, p.id);
+  if (!s) return json(res, 404, { error: '故事不存在' });
+  const existing = storyChars(s.id).map(c => `${c.name}:${JSON.parse(c.persona || '{}').core || ''}`).join('；');
+  const res2 = await ai.chatJson([
+    { role: 'system', content: '你是角色设计师。' + (s.language === 'en' ? 'Output in English.' : '用中文。') },
+    { role: 'user', content: `故事：《${s.title}》主题：${s.theme}。已有角色：${existing || '无'}。\n请设计 ${body.count || 3} 个与已有角色性格完全不重复的新角色。时代：${s.era === 'ancient' ? '古代' : '现代'}；地区：${s.country || '自选'}。\n返回 JSON: {"cast":[与开场生成相同的角色结构]}` },
+  ], { temperature: 1.0 });
+  const created = [];
+  for (const c of (res2?.cast || []).slice(0, 6)) {
+    if (c && c.name) created.push(engines.insertCharacter(s.id, c));
+  }
+  json(res, 200, { characters: created });
+});
+
+/* --- 聊天 --- */
+route('POST', '/api/stories/:id/chat', async (req, res, p, body, user) => {
+  const s = ownedStory(user, p.id);
+  if (!s) return json(res, 404, { error: '故事不存在' });
+  const mentions = (body.mentions || []).map(Number).filter(Number.isInteger);
+  try {
+    const result = await engines.runRound(s, (body.text || '').slice(0, 4000), body.mode || s.mode, mentions, {
+      forceSpeakers: (body.speakers || []).map(Number),
+      noEncounter: body.noEncounter,
+      lastRoundSpeakers: body.lastRoundSpeakers || [],
+    });
+    if (result.error) return json(res, 502, result);
+    engines.maybeSummarize(q.get(`SELECT * FROM stories WHERE id = ?`, s.id)).catch(() => {});
+    json(res, 200, { result, state: fullStoryState(q.get(`SELECT * FROM stories WHERE id = ?`, s.id)) });
+  } catch (e) {
+    json(res, 500, { error: e.message });
+  }
+});
+
+route('POST', '/api/stories/:id/continue', async (req, res, p, body, user) => {
+  const s = ownedStory(user, p.id);
+  if (!s) return json(res, 404, { error: '故事不存在' });
+  try {
+    const result = await engines.runRound(s, '', 'narrate', [], { lastRoundSpeakers: body.lastRoundSpeakers || [] });
+    if (result.error) return json(res, 502, result);
+    json(res, 200, { result, state: fullStoryState(q.get(`SELECT * FROM stories WHERE id = ?`, s.id)) });
+  } catch (e) {
+    json(res, 500, { error: e.message });
+  }
+});
+
+route('DELETE', '/api/messages/:id', async (req, res, p, b, user) => {
+  const m = q.get(`SELECT m.* FROM messages m JOIN stories s ON s.id = m.story_id WHERE m.id = ? AND s.user_id = ?`, p.id, user.id);
+  if (!m) return json(res, 404, { error: '消息不存在' });
+  q.run(`DELETE FROM messages WHERE id = ?`, m.id);
+  json(res, 200, { ok: true });
+});
+
+/* --- 记忆 --- */
+route('GET', '/api/stories/:id/memories', async (req, res, p, b, user) => {
+  const s = ownedStory(user, p.id);
+  if (!s) return json(res, 404, {});
+  const query = (new URL(req.url, 'http://x')).searchParams.get('q') || '';
+  const rows = q.all(`SELECT m.*, c.name AS char_name FROM memories m LEFT JOIN characters c ON c.id = m.char_id WHERE m.story_id = ? ORDER BY m.id DESC LIMIT 500`, s.id);
+  const filtered = query ? rows.filter(m => m.content.includes(query)) : rows;
+  json(res, 200, { memories: filtered });
+});
+route('PATCH', '/api/memories/:id', async (req, res, p, body, user) => {
+  const m = q.get(`SELECT m.* FROM memories m JOIN stories s ON s.id = m.story_id WHERE m.id = ? AND s.user_id = ?`, p.id, user.id);
+  if (!m) return json(res, 404, {});
+  if ('content' in body) q.run(`UPDATE memories SET content = ?, updated_at = datetime('now') WHERE id = ?`, String(body.content).slice(0, 1200), m.id);
+  if ('resolved' in body) q.run(`UPDATE memories SET resolved = ? WHERE id = ?`, body.resolved ? 1 : 0, m.id);
+  if ('importance' in body) q.run(`UPDATE memories SET importance = ? WHERE id = ?`, Math.max(1, Math.min(10, Number(body.importance) || 5)), m.id);
+  json(res, 200, { ok: true });
+});
+route('DELETE', '/api/memories/:id', async (req, res, p, b, user) => {
+  const m = q.get(`SELECT m.* FROM memories m JOIN stories s ON s.id = m.story_id WHERE m.id = ? AND s.user_id = ?`, p.id, user.id);
+  if (!m) return json(res, 404, {});
+  q.run(`DELETE FROM memories WHERE id = ?`, m.id);
+  json(res, 200, { ok: true });
+});
+
+/* --- 全部记忆清除 / 重写故事 --- */
+route('POST', '/api/stories/:id/wipe', async (req, res, p, body, user) => {
+  const s = ownedStory(user, p.id);
+  if (!s) return json(res, 404, { error: '故事不存在' });
+  q.run(`DELETE FROM messages WHERE story_id = ?`, s.id);
+  q.run(`DELETE FROM memories WHERE story_id = ?`, s.id);
+  q.run(`DELETE FROM timeline_events WHERE story_id = ?`, s.id);
+  q.run(`DELETE FROM character_relationships WHERE story_id = ?`, s.id);
+  q.run(`DELETE FROM world_states WHERE story_id = ?`, s.id);
+  q.run(`DELETE FROM quests WHERE story_id = ?`, s.id);
+  q.run(`DELETE FROM items WHERE story_id = ?`, s.id);
+  q.run(`DELETE FROM summaries WHERE story_id = ?`, s.id);
+  q.run(`DELETE FROM scenes WHERE story_id = ?`, s.id);
+  q.run(`DELETE FROM characters WHERE story_id = ?`, s.id);
+  q.run(`DELETE FROM reference_assets WHERE story_id = ?`, s.id);
+  q.run(`UPDATE stories SET current_scene = '', current_location = '', world_time = '', turn_count = 0, theme = COALESCE(NULLIF(?,''), theme) WHERE id = ?`, body.theme || '', s.id);
+  json(res, 200, { ok: true, state: fullStoryState(q.get(`SELECT * FROM stories WHERE id = ?`, s.id)) });
+});
+
+/* --- 图片 --- */
+route('POST', '/api/stories/:id/image', async (req, res, p, body, user) => {
+  const s = ownedStory(user, p.id);
+  if (!s) return json(res, 404, { error: '故事不存在' });
+  const prompt = (body.prompt || '').slice(0, 600);
+  if (!prompt.trim()) return json(res, 400, { error: '请输入画面描述' });
+  const url = ai.imageUrl(`${prompt}${s.era === 'ancient' ? ', ancient era' : ''}${s.country ? ', ' + s.country : ''}, photorealistic`);
+  q.run(`INSERT INTO reference_assets (story_id, kind, url, caption, source, license) VALUES (?,?,?,?,?,?)`,
+    s.id, 'generated', url, prompt, 'Pollinations AI 生成', 'AI 生成图');
+  const asset = q.get(`SELECT * FROM reference_assets WHERE story_id = ? AND url = ? ORDER BY id DESC`, s.id, url);
+  q.run(`INSERT INTO messages (story_id, sender_type, sender_name, msg_type, content, image_url, turn) VALUES (?,?,?,?,?,?,?)`,
+    s.id, 'system', '场景图', 'image', prompt, url, s.turn_count);
+  json(res, 200, { url, asset });
+});
+
+route('POST', '/api/stories/:id/assets', async (req, res, p, body, user) => {
+  const s = ownedStory(user, p.id);
+  if (!s) return json(res, 404, {});
+  const url = (body.url || '').slice(0, 1000);
+  if (!/^https?:\/\//.test(url)) return json(res, 400, { error: '需要合法的图片链接' });
+  q.run(`INSERT INTO reference_assets (story_id, kind, url, caption, source, license) VALUES (?,?,?,?,?,?)`,
+    s.id, 'link', url, (body.caption || '').slice(0, 300), (body.source || '用户添加').slice(0, 200), (body.license || '').slice(0, 200));
+  json(res, 200, { ok: true });
+});
+
+/* --- 小说章节 --- */
+route('POST', '/api/stories/:id/chapters', async (req, res, p, body, user) => {
+  const s = ownedStory(user, p.id);
+  if (!s) return json(res, 404, {});
+  const idx = (q.get(`SELECT COALESCE(MAX(idx),0)+1 AS n FROM chapters WHERE story_id = ?`, s.id)).n;
+  q.run(`INSERT INTO chapters (story_id, idx, title, content) VALUES (?,?,?,?)`, s.id, idx, (body.title || `第${idx}章`).slice(0, 120), (body.content || '').slice(0, 60000));
+  json(res, 200, { chapter: q.get(`SELECT * FROM chapters WHERE story_id = ? AND idx = ?`, s.id, idx) });
+});
+
+route('GET', '/api/chapters/:id', async (req, res, p, b, user) => {
+  const c = q.get(`SELECT c.* FROM chapters c JOIN stories s ON s.id = c.story_id WHERE c.id = ? AND s.user_id = ?`, p.id, user.id);
+  if (!c) return json(res, 404, {});
+  json(res, 200, { chapter: c });
+});
+
+route('PATCH', '/api/chapters/:id', async (req, res, p, body, user) => {
+  const c = q.get(`SELECT c.* FROM chapters c JOIN stories s ON s.id = c.story_id WHERE c.id = ? AND s.user_id = ?`, p.id, user.id);
+  if (!c) return json(res, 404, {});
+  if ('title' in body) q.run(`UPDATE chapters SET title = ?, updated_at = datetime('now') WHERE id = ?`, String(body.title).slice(0, 120), c.id);
+  if ('content' in body) q.run(`UPDATE chapters SET content = ?, updated_at = datetime('now') WHERE id = ?`, String(body.content).slice(0, 60000), c.id);
+  json(res, 200, { chapter: q.get(`SELECT * FROM chapters WHERE id = ?`, c.id) });
+});
+
+route('DELETE', '/api/chapters/:id', async (req, res, p, b, user) => {
+  const c = q.get(`SELECT c.* FROM chapters c JOIN stories s ON s.id = c.story_id WHERE c.id = ? AND s.user_id = ?`, p.id, user.id);
+  if (!c) return json(res, 404, {});
+  q.run(`DELETE FROM chapters WHERE id = ?`, c.id);
+  json(res, 200, { ok: true });
+});
+
+route('POST', '/api/chapters/:id/generate', async (req, res, p, body, user) => {
+  const c = q.get(`SELECT c.* FROM chapters c JOIN stories s ON s.id = c.story_id WHERE c.id = ? AND s.user_id = ?`, p.id, user.id);
+  if (!c) return json(res, 404, {});
+  const s = q.get(`SELECT * FROM stories WHERE id = ?`, c.story_id);
+  const prev = q.get(`SELECT content FROM chapters WHERE story_id = ? AND idx = ?`, s.id, c.idx - 1);
+  const mems = engines.retrieveMemories(s, null, c.title + ' ' + (c.content || ''), 12);
+  const long = body.length || 'long';
+  const target = long === 'long' ? '2500-5000 字' : '800-1500 字';
+  const instruction = body.instruction || '自然续写本章';
+  const text = await ai.chat([
+    { role: 'system', content: `你是顶尖小说家，擅长写情节紧凑、逻辑严密、人物鲜明的长篇小说。输出语言：${s.language === 'en' ? 'English' : '中文'}。时代与地区设定必须一致。` + (s.nsfw && s.mature_confirmed ? '本故事为成人向，可包含成熟情节。' : '保持全年龄内容。') },
+    { role: 'user', content: [
+      `故事：《${s.title}》 主题：${s.theme}`, s.instructions ? `全局指令：${s.instructions}` : '',
+      `时代：${s.era === 'ancient' ? '古代' : '现代'}；地区：${s.country}`,
+      `世界状态：${JSON.stringify(q.all(`SELECT key,value FROM world_states WHERE story_id = ?`, s.id))}`,
+      mems.length ? `相关记忆（必须保持一致，不得矛盾）：\n` + mems.map(m => `- ${m.content}`).join('\n') : '',
+      prev ? `上一章结尾：\n${String(prev.content).slice(-1200)}` : '',
+      c.content ? `本章已有内容（只续写，不覆盖）：\n${String(c.content).slice(-2000)}` : `本章标题：${c.title}`,
+      `用户对本章要求：${instruction}`,
+      `请写出${target}的章节正文，直接输出正文本身，不要章节标题、不要解释。`,
+    ].filter(Boolean).join('\n\n') },
+  ], { temperature: 0.9, timeout: 300000 });
+  const newContent = body.append === false ? text : (c.content ? c.content + '\n\n' + text : text);
+  q.run(`UPDATE chapters SET content = ?, status = 'ai', updated_at = datetime('now') WHERE id = ?`, newContent.slice(0, 60000), c.id);
+  json(res, 200, { chapter: q.get(`SELECT * FROM chapters WHERE id = ?`, c.id) });
+});
+
+route('POST', '/api/chapters/:id/polish', async (req, res, p, body, user) => {
+  const c = q.get(`SELECT c.* FROM chapters c JOIN stories s ON s.id = c.story_id WHERE c.id = ? AND s.user_id = ?`, p.id, user.id);
+  if (!c) return json(res, 404, {});
+  const s = q.get(`SELECT * FROM stories WHERE id = ?`, c.story_id);
+  const action = body.action || 'polish';
+  const sel = String(body.selection || '').slice(0, 4000);
+  const prompts = {
+    polish: '润色下面这段文字，使其更流畅生动，保持原意',
+    expand: '将下面这段文字扩写得更细致丰富（约3倍长度）',
+    rewrite: '换一种写法重写下面这段文字',
+    continue: '续写下面这段文字',
+  };
+  const text = await ai.chat([
+    { role: 'system', content: `你是顶尖小说编辑。输出语言：${s.language === 'en' ? 'English' : '中文'}。只输出处理后的文字本身。` },
+    { role: 'user', content: `${prompts[action] || prompts.polish}：\n\n${sel}` },
+  ], { temperature: 0.8, timeout: 180000 });
+  json(res, 200, { text });
+});
+
+route('GET', '/api/stories/:id/export', async (req, res, p, b, user) => {
+  const s = ownedStory(user, p.id);
+  if (!s) return json(res, 404, {});
+  const fmt = (new URL(req.url, 'http://x')).searchParams.get('fmt') || 'txt';
+  const chars = storyChars(s.id);
+  const chapters = q.all(`SELECT * FROM chapters WHERE story_id = ? ORDER BY idx`, s.id);
+  const timeline = q.all(`SELECT * FROM timeline_events WHERE story_id = ? ORDER BY id`, s.id);
+  let out = '';
+  if (fmt === 'md') {
+    out += `# ${s.title}\n\n> 主题：${s.theme || '—'}\n> 时代：${s.era === 'ancient' ? '古代' : '现代'}；地区：${s.country || '—'}\n\n`;
+    out += `## 角色表\n\n` + chars.map(c => { let pp = {}; try { pp = JSON.parse(c.persona || '{}'); } catch {} return `- **${c.name}** ${c.avatar}：${pp.core || ''}。说话风格：${pp.speech || '—'}`; }).join('\n') + '\n\n';
+    if (timeline.length) out += `## 时间线\n\n` + timeline.map(t => `- ${t.world_time || ''} @${t.location || ''}：${t.description}`).join('\n') + '\n\n';
+    out += `## 章节\n\n`;
+    for (const ch of chapters) out += `### ${ch.title}\n\n${ch.content}\n\n`;
+    if (!chapters.length) {
+      out += `## 聊天记录\n\n` + q.all(`SELECT * FROM messages WHERE story_id = ? ORDER BY id`, s.id)
+        .map(m => `**${m.sender_type === 'user' ? '我' : m.sender_name}**：${m.content}`).join('\n\n');
+    }
+    res.writeHead(200, { 'Content-Type': 'text/markdown; charset=utf-8', 'Content-Disposition': `attachment; filename="story-${s.id}.md"` });
+    return res.end(out);
+  }
+  for (const ch of chapters) out += `${ch.title}\n\n${ch.content}\n\n——————————\n\n`;
+  if (!chapters.length) {
+    out += q.all(`SELECT * FROM messages WHERE story_id = ? ORDER BY id`, s.id)
+      .map(m => `${m.sender_type === 'user' ? '我' : m.sender_name}：${m.content}`).join('\n\n');
+  }
+  res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Content-Disposition': `attachment; filename="story-${s.id}.txt"` });
+  res.end(out);
+});
+
+/* --- 记忆检索测试接口（供用户查看某角色会想起什么） --- */
+route('GET', '/api/stories/:id/recall', async (req, res, p, b, user) => {
+  const s = ownedStory(user, p.id);
+  if (!s) return json(res, 404, {});
+  const url = new URL(req.url, 'http://x');
+  const charId = Number(url.searchParams.get('char')) || null;
+  const query = url.searchParams.get('q') || s.current_scene;
+  const char = charId ? q.get(`SELECT * FROM characters WHERE id = ? AND story_id = ?`, charId, s.id) : null;
+  json(res, 200, { memories: engines.retrieveMemories(s, char, query, 10) });
+});
+
+/* ---------- 静态文件 ---------- */
+function serveStatic(req, res) {
+  let urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+  if (urlPath === '/') urlPath = '/index.html';
+  const file = path.join(PUBLIC_DIR, path.normalize(urlPath).replace(/^(\.\.[\/\\])+/, ''));
+  if (!file.startsWith(PUBLIC_DIR)) { res.writeHead(403); return res.end('Forbidden'); }
+  fs.readFile(file, (err, data) => {
+    if (err) {
+      fs.readFile(path.join(PUBLIC_DIR, 'index.html'), (e2, d2) => {
+        if (e2) { res.writeHead(404); return res.end('Not Found'); }
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        res.end(d2);
+      });
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
+    res.end(data);
+  });
+}
+
+const server = http.createServer(async (req, res) => {
+  const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'x').split(',')[0].trim();
+  try {
+    const urlPath = (req.url || '/').split('?')[0];
+    if (!urlPath.startsWith('/api/')) return serveStatic(req, res);
+    if (!rateLimit(ip, urlPath.includes('/chat') || urlPath.includes('generate') ? 4 : 1)) {
+      return json(res, 429, { error: '请求太频繁，请稍后再试' });
+    }
+    const match = routes.find(r => r.method === req.method && r.rx.test(urlPath));
+    if (!match) return json(res, 404, { error: '接口不存在' });
+    const m = urlPath.match(match.rx);
+    const params = {};
+    match.names.forEach((n, i) => params[n] = m[i + 1]);
+    const user = getUser(req);
+    if (match.auth && !user) return json(res, 401, { error: '请先登录' });
+    const body = ['POST', 'PATCH', 'PUT'].includes(req.method) ? await readBody(req) : {};
+    await match.handler(req, res, params, body, user);
+  } catch (e) {
+    console.error('[error]', req.method, req.url, e.message);
+    if (!res.headersSent) json(res, 500, { error: '服务器内部错误' });
+  }
+});
+
+if (require.main === module) {
+  server.listen(PORT, () => console.log(`RorLaDream server running at http://localhost:${PORT}`));
+}
+module.exports = { server };
