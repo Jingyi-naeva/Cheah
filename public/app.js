@@ -150,7 +150,7 @@ function newStoryModal() {
       <label>${t('language')}
         <select id="ns-lang"><option value="zh">中文</option><option value="en">English</option></select></label>
       <label>${t('castCount')}
-        <select id="ns-castn"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+        <select id="ns-castn">${[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(n => `<option${n === 3 ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
     </div>
     <label><input type="checkbox" id="ns-autocast" checked> ${t('autoCast')}</label>
     <label><input type="checkbox" id="ns-nsfw"> ${t('nsfw')}</label>

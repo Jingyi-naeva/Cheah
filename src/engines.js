@@ -552,7 +552,7 @@ async function bootstrapStory(story, { autoCast, castCount }) {
 
   const created = [];
   if (autoCast && Array.isArray(res.cast)) {
-    for (const c of res.cast.slice(0, 8)) {
+    for (const c of res.cast.slice(0, 14)) {
       if (!c.name) continue;
       const info = insertCharacter(story.id, c);
       created.push(info);
