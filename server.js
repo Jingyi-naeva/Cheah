@@ -29,21 +29,50 @@ function rateLimit(ip, cost = 1) {
 function hashPassword(password, salt) {
   return crypto.scryptSync(password, salt, 32).toString('hex');
 }
-function createSession(userId) {
-  const token = crypto.randomBytes(32).toString('hex');
+const SESSION_SECRET = process.env.SESSION_SECRET || 'rorladream-fallback-secret-v1';
+function signToken(userId, username) {
+  const payload = `${userId}.${encodeURIComponent(username)}.${Date.now() + 365 * 86400000}`;
+  const sig = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('hex');
+  return `v1.${payload}.${sig}`;
+}
+function verifySignedToken(tok) {
+  const parts = tok.split('.');
+  if (parts.length !== 5 || parts[0] !== 'v1') return null;
+  const expect = crypto.createHmac('sha256', SESSION_SECRET).update(parts.slice(1, 4).join('.')).digest('hex');
+  const a = Buffer.from(parts[4]);
+  const b = Buffer.from(expect);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  if (Number(parts[3]) < Date.now()) return null;
+  return { id: Number(parts[1]), username: decodeURIComponent(parts[2]) };
+}
+function createSession(userId, username) {
+  const token = signToken(userId, username);
   q.run(`INSERT INTO sessions (token, user_id, expires_at) VALUES (?,?,datetime('now','+365 days'))`, token, userId);
   return token;
 }
-function getUser(req) {
+function getToken(req) {
   const authHeader = req.headers.authorization || '';
   const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
   const cookies = (req.headers.cookie || '').split(';').map(s => s.trim().split('=').map(decodeURIComponent));
-  const tok = bearer || (cookies.find(c => c[0] === 'rls_session') || [])[1];
+  return bearer || (cookies.find(c => c[0] === 'rls_session') || [])[1] || null;
+}
+function getUser(req) {
+  const tok = getToken(req);
   if (!tok) return null;
   const row = q.get(`SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ? AND s.expires_at > datetime('now')`, tok);
-  if (!row) return null;
-  q.run(`UPDATE sessions SET expires_at = datetime('now','+365 days') WHERE token = ?`, tok);
-  return row;
+  if (row) {
+    q.run(`UPDATE sessions SET expires_at = datetime('now','+365 days') WHERE token = ?`, tok);
+    return row;
+  }
+  if (q.get(`SELECT 1 FROM revoked_tokens WHERE token = ?`, tok)) return null;
+  const st = verifySignedToken(tok);
+  if (!st) return null;
+  let u = q.get(`SELECT * FROM users WHERE id = ?`, st.id);
+  if (!u) {
+    q.run(`INSERT INTO users (id, username, pass_hash, salt) VALUES (?,?,?,?)`, st.id, st.username, '', '');
+    u = q.get(`SELECT * FROM users WHERE id = ?`, st.id);
+  }
+  return u;
 }
 
 function json(res, code, obj) {
@@ -107,7 +136,7 @@ route('POST', '/api/register', async (req, res, p, body) => {
   const salt = crypto.randomBytes(16).toString('hex');
   q.run(`INSERT INTO users (username, pass_hash, salt) VALUES (?,?,?)`, username, hashPassword(password, salt), salt);
   const u = q.get(`SELECT id, username FROM users WHERE username = ?`, username);
-  const token = createSession(u.id);
+  const token = createSession(u.id, u.username);
   res.setHeader('Set-Cookie', `rls_session=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000`);
   json(res, 200, { user: u, token });
 }, { auth: false });
@@ -115,15 +144,17 @@ route('POST', '/api/register', async (req, res, p, body) => {
 route('POST', '/api/login', async (req, res, p, body) => {
   const u = q.get(`SELECT * FROM users WHERE username = ?`, body.username || '');
   if (!u || hashPassword(body.password || '', u.salt) !== u.pass_hash) return json(res, 401, { error: '用户名或密码错误' });
-  const token = createSession(u.id);
+  const token = createSession(u.id, u.username);
   res.setHeader('Set-Cookie', `rls_session=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000`);
   json(res, 200, { user: { id: u.id, username: u.username }, token });
 }, { auth: false });
 
 route('POST', '/api/logout', async (req, res) => {
-  const cookies = (req.headers.cookie || '').split(';');
-  const tok = (cookies.map(s => s.trim().split('=')) .find(c => c[0] === 'rls_session') || [])[1];
-  if (tok) q.run(`DELETE FROM sessions WHERE token = ?`, tok);
+  const tok = getToken(req);
+  if (tok) {
+    q.run(`DELETE FROM sessions WHERE token = ?`, tok);
+    q.run(`INSERT OR IGNORE INTO revoked_tokens (token) VALUES (?)`, tok);
+  }
   res.setHeader('Set-Cookie', 'rls_session=; Path=/; Max-Age=0');
   json(res, 200, { ok: true });
 });
