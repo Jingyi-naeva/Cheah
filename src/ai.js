@@ -109,6 +109,13 @@ addProvider({
   model: process.env.POLLINATIONS_MODEL || 'openai',
   interval: process.env.POLLINATIONS_TOKEN ? 2000 : 12000,
 });
+addProvider({
+  name: 'pollinations-fast',
+  baseUrl: 'https://text.pollinations.ai/openai',
+  key: process.env.POLLINATIONS_TOKEN || '',
+  model: 'openai-fast',
+  interval: process.env.POLLINATIONS_TOKEN ? 2000 : 12000,
+});
 
 const cooldowns = new Map();
 const lastCall = new Map();
@@ -117,7 +124,7 @@ const ANON_COOLDOWN = 6 * 60 * 1000;
 const KEYED_COOLDOWN = 90 * 1000;
 
 function configuredProviders() {
-  return PROVIDERS.filter(p => p.key || p.name === 'pollinations');
+  return PROVIDERS.filter(p => p.key || p.name.startsWith('pollinations'));
 }
 function pickProvider() {
   const now = Date.now();
@@ -152,7 +159,7 @@ async function chat(messages, opts = {}) {
   let lastErr;
   for (const p of order) {
     const cd = cooldowns.get(p.name);
-    if (cd && cd > Date.now() && p.name !== 'pollinations') continue;
+    if (cd && cd > Date.now() && !p.name.startsWith('pollinations')) continue;
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         return await enqueue(p.name, p.interval || 2000, async () => {
