@@ -52,6 +52,7 @@
         <h2>RorLaDream</h2>
         <p>选择或创建一个故事开始。<br>无需先创建角色——写下主题，AI 立刻为你开局。</p>
         <button id="empty-new-story" class="btn primary">＋ 新建故事</button>
+        <div id="home-stories" class="home-stories"></div>
       </div>
     </div>
 
@@ -125,6 +126,7 @@
   </main>
 
   <aside id="right-panel" class="right-panel hidden">
+    <div class="panel-head"><b data-i18n="panelTitle">面板</b><button id="panel-close" class="icon-btn" title="关闭">✕</button></div>
     <div class="panel-tabs">
       <button class="ptab active" data-panetab="chars">角色</button>
       <button class="ptab" data-panetab="relations">关系</button>
