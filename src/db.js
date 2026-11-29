@@ -335,10 +335,11 @@ function makeLocalDriver() {
 
 /* ============ 选择驱动 ============ */
 
+const TURSO_HTTP_URL = TURSO_URL.replace(/^libsql:\/\//i, 'https://').replace(/^http:\/\//i, 'https://');
 let driver;
 if (TURSO_URL && TURSO_TOKEN) {
   try {
-    driver = makeSyncHttpDriver(TURSO_URL, TURSO_TOKEN);
+    driver = makeSyncHttpDriver(TURSO_HTTP_URL, TURSO_TOKEN);
     driver.init();
     console.log('[db] 使用 Turso 云端持久化数据库:', TURSO_URL.replace(/^https:\/\/[^.]+/, 'https://***'));
   } catch (e) {
