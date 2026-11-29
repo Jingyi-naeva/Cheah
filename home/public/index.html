@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>🏠 AI 之家 — 让训练好的 AI 住进来</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>">
+</head>
+<body>
+<div id="app" class="app">
+  <aside class="sidebar">
+    <div class="side-head"><span class="logo">🏠 AI 之家</span></div>
+    <div class="side-section">
+      <div class="side-label"><span>住户</span>
+        <button id="add-brain-btn" class="mini-btn" title="让一个 AI 住进来">＋</button></div>
+      <div id="brain-list" class="brain-list"></div>
+    </div>
+    <div class="side-foot hint">从 RorLaDream 主站「🧠 导出」下载大脑文件，在这里「＋」上传，AI 就住进来了。</div>
+  </aside>
+
+  <main class="main">
+    <div id="home-empty" class="empty-state">
+      <div class="empty-inner">
+        <div class="empty-logo">🏠</div>
+        <h2>AI 之家</h2>
+        <p class="hint">这是你训练好的 AI 的家。上传大脑文件（.json），它就带着记忆住进来。</p>
+        <button id="empty-add-brain" class="btn primary">🧠 让 AI 住进来</button>
+      </div>
+    </div>
+
+    <div id="home-chat" class="chat-view hidden">
+      <header class="chat-head">
+        <div class="chat-title-wrap">
+          <div id="bot-title" class="chat-title">—</div>
+          <div id="bot-sub" class="chat-scene">—</div>
+        </div>
+        <div class="chat-head-actions">
+          <button id="download-brain" class="mini-btn" title="下载大脑文件">🧠 下载</button>
+          <button id="evict-btn" class="icon-btn" title="请它搬走">🚪</button>
+        </div>
+      </header>
+      <div id="home-messages" class="messages"></div>
+      <div class="input-area">
+        <div class="input-row">
+          <textarea id="home-input" rows="2" placeholder="和住在这里的 AI 聊聊…（Enter 发送）"></textarea>
+          <button id="home-send" class="btn primary send-btn">发送</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="modal-root" class="modal-root hidden">
+  <div class="modal-card">
+    <h3>🧠 让 AI 住进来</h3>
+    <p class="hint">选择从主站导出的大脑文件（.json）</p>
+    <input type="file" id="brain-file" accept=".json,application/json">
+    <div id="import-error" class="error"></div>
+    <div class="modal-actions">
+      <button id="import-cancel" class="btn">取消</button>
+    </div>
+  </div>
+</div>
+<div id="toast" class="toast hidden"></div>
+
+<script src="/app.js"></script>
+</body>
+</html>

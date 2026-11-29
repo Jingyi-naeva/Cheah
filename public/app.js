@@ -88,6 +88,7 @@ async function boot() {
   $('#app').classList.remove('hidden');
   await loadStories();
   showEmpty();
+  if (typeof loadBots === 'function') loadBots();
 }
 
 async function loadStories() {
