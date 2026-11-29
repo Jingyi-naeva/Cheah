@@ -338,13 +338,21 @@ function makeLocalDriver() {
 const TURSO_HTTP_URL = TURSO_URL.replace(/^libsql:\/\//i, 'https://').replace(/^http:\/\//i, 'https://');
 let driver;
 if (TURSO_URL && TURSO_TOKEN) {
-  try {
-    driver = makeSyncHttpDriver(TURSO_HTTP_URL, TURSO_TOKEN);
-    driver.init();
-    console.log('[db] 使用 Turso 云端持久化数据库:', TURSO_URL.replace(/^https:\/\/[^.]+/, 'https://***'));
-  } catch (e) {
-    console.error('[db] Turso 连接失败，回退到本地 SQLite:', e.message);
+  driver = makeSyncHttpDriver(TURSO_HTTP_URL, TURSO_TOKEN);
+  let initErr = null;
+  for (let i = 0; i < 4; i++) {
+    try { driver.init(); initErr = null; break; }
+    catch (e) {
+      initErr = e;
+      console.error('[db] Turso init 第' + (i + 1) + '次失败:', e.message);
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 3000 * (i + 1));
+    }
+  }
+  if (initErr) {
+    console.error('[db] Turso 连接失败，回退到本地 SQLite:', initErr.message);
     driver = makeLocalDriver();
+  } else {
+    console.log('[db] 使用 Turso 云端持久化数据库:', TURSO_URL.replace(/^https:\/\/[^.]+/, 'https://***'));
   }
 } else {
   driver = makeLocalDriver();

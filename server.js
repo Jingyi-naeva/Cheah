@@ -132,10 +132,17 @@ route('POST', '/api/register', async (req, res, p, body) => {
   const { username, password } = body;
   if (!username || !password || String(password).length < 6) return json(res, 400, { error: '用户名必填，密码至少 6 位' });
   if (!/^[a-zA-Z0-9_\u4e00-\u9fff]{2,24}$/.test(username)) return json(res, 400, { error: '用户名只允许 2-24 位字母/数字/下划线/中文' });
-  if (q.get(`SELECT id FROM users WHERE username = ?`, username)) return json(res, 409, { error: '用户名已存在' });
+  const existing = q.get(`SELECT * FROM users WHERE username = ?`, username);
+  if (existing && existing.pass_hash) return json(res, 409, { error: '用户名已存在' });
   const salt = crypto.randomBytes(16).toString('hex');
-  q.run(`INSERT INTO users (username, pass_hash, salt) VALUES (?,?,?)`, username, hashPassword(password, salt), salt);
-  const u = q.get(`SELECT id, username FROM users WHERE username = ?`, username);
+  let u;
+  if (existing) {
+    q.run(`UPDATE users SET pass_hash = ?, salt = ? WHERE id = ?`, hashPassword(password, salt), salt, existing.id);
+    u = q.get(`SELECT id, username FROM users WHERE id = ?`, existing.id);
+  } else {
+    q.run(`INSERT INTO users (username, pass_hash, salt) VALUES (?,?,?)`, username, hashPassword(password, salt), salt);
+    u = q.get(`SELECT id, username FROM users WHERE username = ?`, username);
+  }
   const token = createSession(u.id, u.username);
   res.setHeader('Set-Cookie', `rls_session=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000`);
   json(res, 200, { user: u, token });
