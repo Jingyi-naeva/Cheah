@@ -295,3 +295,26 @@ input, textarea, select { font-family: inherit; }
 .research-domains { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
 .research-domains .chip { border: 1px solid var(--line); background: var(--bg3); color: var(--dim); border-radius: 999px; padding: 4px 12px; font-size: 12px; cursor: pointer; }
 .research-domains .chip.active { background: var(--bg2, #24406e); color: #fff; border-color: #7fa8ff; }
+
+/* ---- AI 训练师 ---- */
+.empty-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+.trainer-view { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.trainer-body { flex: 1; display: flex; min-height: 0; }
+.trainer-left { width: 300px; flex-shrink: 0; border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 12px; gap: 8px; overflow: hidden; }
+.trainer-left-head { display: flex; align-items: center; justify-content: space-between; }
+.trainer-left-head .sub { margin-left: 4px; }
+.training-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.train-item { position: relative; border: 1px solid var(--line); border-radius: 10px; padding: 8px 26px 8px 10px; font-size: 13px; }
+.train-head { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; flex-wrap: wrap; }
+.train-head .chip { border: 1px solid var(--line); background: var(--bg3); color: var(--blue2); border-radius: 999px; padding: 1px 8px; font-size: 10.5px; white-space: nowrap; }
+.train-body { color: var(--dim); line-height: 1.45; word-break: break-word; max-height: 88px; overflow-y: auto; }
+.train-del { position: absolute; top: 6px; right: 6px; opacity: .5; }
+.train-item:hover .train-del { opacity: 1; }
+.trainer-clear { align-self: flex-start; opacity: .7; }
+.trainer-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.trainer-input-row { padding: 10px 14px; }
+.trainer-input-row textarea { flex: 1; }
+@media (max-width: 900px) {
+  .trainer-body { flex-direction: column; }
+  .trainer-left { width: 100%; max-height: 34vh; border-right: none; border-bottom: 1px solid var(--line); }
+}
