@@ -115,11 +115,20 @@ function renderStoryList() {
     const el = document.createElement('div');
     el.className = 'story-item' + (S.cur && S.cur.story.id === st.id ? ' active' : '');
     el.innerHTML = `<div style="min-width:0"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(st.title)}</div>
-      <div class="sub">${st.era === 'ancient' ? '🏛古代' : '🏙现代'} ${esc(st.country || '')} · ${st.turn_count} 轮</div></div>`;
+      <div class="sub">${st.era === 'ancient' ? '🏛古代' : '🏙现代'} ${esc(cleanCountry(st.country))} · ${st.turn_count} 轮</div></div>`;
     el.onclick = () => { openStory(st.id); document.querySelector('.sidebar').classList.remove('open'); };
     box.appendChild(el);
   }
   renderHome();
+}
+
+function cleanCountry(c) {
+  const s = String(c || '').trim();
+  if (!s) return '';
+  if (s.length > 20) return '';
+  if (/[（(）)]/.test(s)) return '';
+  if (/(记得|要求|必须|不要|规则|指令|要有|尽量|设定|故事|角色|出现|随机)/.test(s)) return '';
+  return s;
 }
 
 function storySynopsis(raw) {
@@ -139,7 +148,7 @@ function renderHome() {
   box.innerHTML = `<div class="home-label">${t('continueStory')}</div><div class="home-grid">` +
     S.stories.map(st => `<div class="home-card" data-id="${st.id}">
       <div class="hc-title">${st.era === 'ancient' ? '🏛' : '🌆'} ${esc(st.title)}</div>
-      <div class="hc-sub">${esc(st.country || '')} · ${st.turn_count} ${t('roundsUnit')}</div>
+      <div class="hc-sub">${esc(cleanCountry(st.country))} · ${st.turn_count} ${t('roundsUnit')}</div>
       ${(st.theme || '') && storySynopsis(st.theme) ? `<div class="hc-desc">${esc(storySynopsis(st.theme).slice(0, 90))}${storySynopsis(st.theme).length > 90 ? '…' : ''}</div>` : ''}
     </div>`).join('') + `</div>`;
   box.querySelectorAll('.home-card').forEach(el => el.onclick = () => openStory(Number(el.dataset.id)));
@@ -555,7 +564,7 @@ function renderPanel() {
     box.innerHTML = `
       <div class="panel-sec"><h4>${t('settings')}</h4>
         <label style="margin-bottom:8px">${t('era')}<select id="set-era"><option value="modern" ${st.era === 'modern' ? 'selected' : ''}>${t('modern')}</option><option value="ancient" ${st.era === 'ancient' ? 'selected' : ''}>${t('ancient')}</option></select></label>
-        <label style="margin-bottom:8px">${t('country')}<input id="set-country" value="${esc(st.country || '')}"></label>
+        <label style="margin-bottom:8px">${t('country')}<input id="set-country" value="${esc(cleanCountry(st.country))}" placeholder="如：中国 / 日本 / 法国（可空）"></label>
         <label style="margin-bottom:8px">${t('instructions')}<textarea id="set-instr" rows="3">${esc(st.instructions || '')}</textarea></label>
         <label style="margin-bottom:8px">${t('encounter')}: <span id="enc-v">${st.encounter_rate}</span>%<input id="set-enc" type="range" min="0" max="100" value="${st.encounter_rate}" style="width:100%"></label>
         <label style="margin-bottom:8px">${t('maxAi')}: <span id="maxai-v">${st.max_ai_per_round}</span><input id="set-maxai" type="range" min="1" max="12" value="${st.max_ai_per_round}" style="width:100%"></label>

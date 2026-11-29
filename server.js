@@ -12,6 +12,14 @@ const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
 
+/* ---------- 输入清洗：国家/地区字段 ---------- */
+function sanitizeCountry(v) {
+  const s = String(v || '').trim();
+  if (!s) return '';
+  if (s.length > 20 || /[（(）)]/.test(s) || /(记得|要求|必须|不要|规则|指令|要有|尽量|设定|故事|角色|出现|随机)/.test(s)) return '';
+  return s.slice(0, 30);
+}
+
 /* ---------- 安全：速率限制 ---------- */
 const buckets = new Map();
 function rateLimit(ip, cost = 1) {
@@ -177,7 +185,7 @@ route('POST', '/api/stories', async (req, res, p, body, user) => {
   const r = q.run(`INSERT INTO stories (user_id, title, theme, instructions, era, country, nsfw, mature_confirmed, language, mode, encounter_rate, max_ai_per_round)
     VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
     user.id, title.slice(0, 120), (body.theme || '').slice(0, 2000), (body.instructions || '').slice(0, 3000),
-    body.era === 'ancient' ? 'ancient' : 'modern', (body.country || '').slice(0, 60),
+    body.era === 'ancient' ? 'ancient' : 'modern', sanitizeCountry(body.country),
     body.nsfw ? 1 : 0, body.nsfw ? 1 : 0, body.language === 'en' ? 'en' : 'zh',
     ['immersive', 'narrate', 'both'].includes(body.mode) ? body.mode : 'both',
     Math.max(0, Math.min(100, Number(body.encounter_rate) || 25)),
@@ -199,6 +207,7 @@ route('PATCH', '/api/stories/:id', async (req, res, p, body, user) => {
   for (const f of fields) if (f in body) {
     let v = body[f];
     if (f === 'era') v = v === 'ancient' ? 'ancient' : 'modern';
+    if (f === 'country') v = sanitizeCountry(v);
     if (f === 'nsfw' || f === 'mature_confirmed' || f === 'auto_speak') v = v ? 1 : 0;
     if (f === 'encounter_rate') v = Math.max(0, Math.min(100, Number(v) || 0));
     if (f === 'max_ai_per_round') v = Math.max(1, Math.min(12, Number(v) || 3));
@@ -221,7 +230,7 @@ route('POST', '/api/stories/:id/bootstrap', async (req, res, p, body, user) => {
   if (body.theme) q.run(`UPDATE stories SET theme = ? WHERE id = ?`, String(body.theme).slice(0, 2000), s.id);
   if (body.instructions != null) q.run(`UPDATE stories SET instructions = ? WHERE id = ?`, String(body.instructions).slice(0, 3000), s.id);
   if (body.era) q.run(`UPDATE stories SET era = ? WHERE id = ?`, body.era === 'ancient' ? 'ancient' : 'modern', s.id);
-  if (body.country != null) q.run(`UPDATE stories SET country = ? WHERE id = ?`, String(body.country).slice(0, 60), s.id);
+  if (body.country != null) q.run(`UPDATE stories SET country = ? WHERE id = ?`, sanitizeCountry(body.country), s.id);
   const fresh = q.get(`SELECT * FROM stories WHERE id = ?`, s.id);
   try {
     const result = await engines.bootstrapStory(fresh, { autoCast: body.autoCast !== false, castCount: Math.max(2, Math.min(12, Number(body.castCount) || 3)) });
