@@ -275,6 +275,44 @@ $('#image-ok').onclick = async () => {
 };
 $('#mention-btn').onclick = () => renderMentionBar(true);
 
+/* ================= 查资料（维基百科 / 新闻 / 文学 / 心理，免费无 key） ================= */
+S.researchDomain = '';
+$('#research-btn').onclick = () => {
+  if (!S.cur) return;
+  $('#research-modal').classList.remove('hidden');
+  $('#research-query').value = '';
+  $('#research-results').innerHTML = '';
+};
+$('#research-close').onclick = () => $('#research-modal').classList.add('hidden');
+$$('#research-domains .chip').forEach(chip => chip.onclick = () => {
+  S.researchDomain = chip.dataset.domain;
+  $$('#research-domains .chip').forEach(c => c.classList.toggle('active', c === chip));
+});
+$('#research-go').onclick = doResearch;
+$('#research-query').addEventListener('keydown', e => { if (e.key === 'Enter') doResearch(); });
+
+async function doResearch() {
+  const query = $('#research-query').value.trim();
+  if (!query || !S.cur) return;
+  $('#research-results').innerHTML = `<div class="hint">🔎 ${t('loading')}</div>`;
+  try {
+    const r = await api('POST', `/api/stories/${S.cur.story.id}/research`, { query, domain: S.researchDomain || undefined });
+    if (!r.results || !r.results.length) {
+      $('#research-results').innerHTML = `<div class="hint">${r.error || t('noResults')}</div>`;
+      return;
+    }
+    const tag = { news: '📰', literature: '📖', psychology: '🧠', wiki: '📚', civilization: '🏛', philosophy: '🤔', science: '🔬', geography: '🗺', food: '🍜', film: '🎬', fashion: '👗', mystery: '🔍' };
+    $('#research-results').innerHTML = r.results.map(x => `
+      <div class="ref-item">
+        <div class="ref-title">${tag[x.domain] || '📚'} <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a></div>
+        <div class="ref-body">${esc(x.intro || x.snippet).slice(0, 260)}${(x.intro || x.snippet || '').length > 260 ? '…' : ''}</div>
+        <div class="ref-src">${t('source')}: ${esc(x.url)}${x.source ? ' · ' + esc(x.source) : ''}${x.date ? ' · ' + esc(x.date) : ''}</div>
+        <div class="hint">✅ ${t('savedRef')}</div>
+      </div>`).join('');
+    await refreshStory();
+  } catch (e) { $('#research-results').innerHTML = `<div class="hint">${esc(e.message)}</div>`; }
+}
+
 function setBusy(b) {
   $('#send-btn').disabled = b;
   $('#continue-btn').disabled = b;
@@ -495,9 +533,10 @@ function renderPanel() {
         <label style="margin-bottom:8px">${t('country')}<input id="set-country" value="${esc(st.country || '')}"></label>
         <label style="margin-bottom:8px">${t('instructions')}<textarea id="set-instr" rows="3">${esc(st.instructions || '')}</textarea></label>
         <label style="margin-bottom:8px">${t('encounter')}: <span id="enc-v">${st.encounter_rate}</span>%<input id="set-enc" type="range" min="0" max="100" value="${st.encounter_rate}" style="width:100%"></label>
-        <label style="margin-bottom:8px">${t('maxAi')}: <span id="maxai-v">${st.max_ai_per_round}</span><input id="set-maxai" type="range" min="1" max="6" value="${st.max_ai_per_round}" style="width:100%"></label>
+        <label style="margin-bottom:8px">${t('maxAi')}: <span id="maxai-v">${st.max_ai_per_round}</span><input id="set-maxai" type="range" min="1" max="12" value="${st.max_ai_per_round}" style="width:100%"></label>
         <label style="margin-bottom:8px">${t('nsfw')}<input type="checkbox" id="set-nsfw" ${st.nsfw ? 'checked' : ''}></label>
         <label style="margin-bottom:8px">${t('language')}<select id="set-lang"><option value="zh" ${st.language === 'zh' ? 'selected' : ''}>中文</option><option value="en" ${st.language === 'en' ? 'selected' : ''}>English</option></select></label>
+        <label style="margin-bottom:8px">${t('autoResearch')}<input type="checkbox" id="set-autoresearch" ${(S.cur.world.find(w => w.key === 'auto_research') || {}).value !== '0' ? 'checked' : ''}></label>
         <button id="set-save" class="btn primary" style="width:100%">${t('save')}</button>
       </div>
       <div class="panel-sec"><h4>危险操作</h4>
@@ -512,6 +551,7 @@ function renderPanel() {
         encounter_rate: Number($('#set-enc').value), max_ai_per_round: Number($('#set-maxai').value),
         nsfw: $('#set-nsfw').checked, mature_confirmed: $('#set-nsfw').checked, language: $('#set-lang').value,
       });
+      await api('PATCH', `/api/stories/${S.cur.story.id}/autoresearch`, { on: $('#set-autoresearch').checked });
       toast(t('saveOk')); refreshStory();
     };
     $('#set-wipe').onclick = async () => {

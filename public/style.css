@@ -274,3 +274,14 @@ input, textarea, select { font-family: inherit; }
 }
 .sb-back { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 @media (min-width: 901px) { .sb-back { display: none; } }
+
+/* ---- 查资料（维基百科参考） ---- */
+.research-results { max-height: 45vh; overflow-y: auto; margin-top: 10px; }
+.ref-item { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+.ref-title { font-weight: 600; margin-bottom: 4px; }
+.ref-title a { color: var(--accent, #7fa8ff); text-decoration: none; }
+.ref-body { font-size: 13px; color: var(--dim); line-height: 1.5; }
+.ref-src { font-size: 11px; opacity: .65; margin-top: 4px; word-break: break-all; }
+.research-domains { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+.research-domains .chip { border: 1px solid var(--line); background: var(--bg3); color: var(--dim); border-radius: 999px; padding: 4px 12px; font-size: 12px; cursor: pointer; }
+.research-domains .chip.active { background: var(--bg2, #24406e); color: #fff; border-color: #7fa8ff; }
