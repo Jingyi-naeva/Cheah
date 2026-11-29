@@ -1,0 +1,11 @@
+{
+  "name": "ai-home",
+  "version": "1.0.0",
+  "description": "AI 之家 — 从零创造、训练你的角色 AI，并让它们住在这里（零依赖，Node 22+）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": { "node": ">=22.5" },
+  "license": "MIT"
+}
