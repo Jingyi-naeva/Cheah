@@ -122,6 +122,16 @@ function renderStoryList() {
   renderHome();
 }
 
+function storySynopsis(raw) {
+  let s = String(raw || '');
+  s = s.split(/故事开始[:：]?/)[0];
+  s = s.replace(/[（(][^）)]*[）)]/g, ' ');
+  const directive = /(记得|要求|必须|不要|规则|指令|要有|尽量|设定)/;
+  s = s.split('\n').filter(l => { const t = l.trim(); return t && !t.startsWith('*') && !t.startsWith('～') && !directive.test(t); }).join(' ');
+  s = s.replace(/\s+/g, ' ').trim();
+  return s;
+}
+
 function renderHome() {
   const box = $('#home-stories');
   if (!box) return;
@@ -130,7 +140,7 @@ function renderHome() {
     S.stories.map(st => `<div class="home-card" data-id="${st.id}">
       <div class="hc-title">${st.era === 'ancient' ? '🏛' : '🌆'} ${esc(st.title)}</div>
       <div class="hc-sub">${esc(st.country || '')} · ${st.turn_count} ${t('roundsUnit')}</div>
-      ${(st.theme || '') ? `<div class="hc-desc">${esc(String(st.theme).replace(/\s+/g, ' ').trim().slice(0, 90))}${String(st.theme).length > 90 ? '…' : ''}</div>` : ''}
+      ${(st.theme || '') && storySynopsis(st.theme) ? `<div class="hc-desc">${esc(storySynopsis(st.theme).slice(0, 90))}${storySynopsis(st.theme).length > 90 ? '…' : ''}</div>` : ''}
     </div>`).join('') + `</div>`;
   box.querySelectorAll('.home-card').forEach(el => el.onclick = () => openStory(Number(el.dataset.id)));
 }
