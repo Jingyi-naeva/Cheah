@@ -118,6 +118,7 @@ input, textarea, select { font-family: inherit; }
 .home-card:hover { background: rgba(59,130,246,.18); border-color: var(--blue); transform: translateY(-2px); }
 .hc-title { font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hc-sub { font-size: 12px; color: var(--dim); margin-top: 4px; }
+.hc-desc { font-size: 12px; color: var(--text); opacity: .78; margin-top: 8px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .empty-logo { font-size: 64px; }
 .empty-inner h2 { margin: 10px 0 6px; color: var(--text); }
 .empty-inner .btn { margin-top: 18px; }

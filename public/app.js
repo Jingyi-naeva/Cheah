@@ -130,6 +130,7 @@ function renderHome() {
     S.stories.map(st => `<div class="home-card" data-id="${st.id}">
       <div class="hc-title">${st.era === 'ancient' ? '🏛' : '🌆'} ${esc(st.title)}</div>
       <div class="hc-sub">${esc(st.country || '')} · ${st.turn_count} ${t('roundsUnit')}</div>
+      ${(st.theme || '') ? `<div class="hc-desc">${esc(String(st.theme).replace(/\s+/g, ' ').trim().slice(0, 90))}${String(st.theme).length > 90 ? '…' : ''}</div>` : ''}
     </div>`).join('') + `</div>`;
   box.querySelectorAll('.home-card').forEach(el => el.onclick = () => openStory(Number(el.dataset.id)));
 }
