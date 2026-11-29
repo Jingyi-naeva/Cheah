@@ -495,7 +495,7 @@ function renderPanel() {
         <label style="margin-bottom:8px">${t('country')}<input id="set-country" value="${esc(st.country || '')}"></label>
         <label style="margin-bottom:8px">${t('instructions')}<textarea id="set-instr" rows="3">${esc(st.instructions || '')}</textarea></label>
         <label style="margin-bottom:8px">${t('encounter')}: <span id="enc-v">${st.encounter_rate}</span>%<input id="set-enc" type="range" min="0" max="100" value="${st.encounter_rate}" style="width:100%"></label>
-        <label style="margin-bottom:8px">${t('maxAi')}: <span id="maxai-v">${st.max_ai_per_round}</span><input id="set-maxai" type="range" min="1" max="6" value="${st.max_ai_per_round}" style="width:100%"></label>
+        <label style="margin-bottom:8px">${t('maxAi')}: <span id="maxai-v">${st.max_ai_per_round}</span><input id="set-maxai" type="range" min="1" max="12" value="${st.max_ai_per_round}" style="width:100%"></label>
         <label style="margin-bottom:8px">${t('nsfw')}<input type="checkbox" id="set-nsfw" ${st.nsfw ? 'checked' : ''}></label>
         <label style="margin-bottom:8px">${t('language')}<select id="set-lang"><option value="zh" ${st.language === 'zh' ? 'selected' : ''}>中文</option><option value="en" ${st.language === 'en' ? 'selected' : ''}>English</option></select></label>
         <button id="set-save" class="btn primary" style="width:100%">${t('save')}</button>

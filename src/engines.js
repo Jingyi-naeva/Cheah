@@ -112,7 +112,7 @@ function scheduleSpeakers(story, chars, recent, mentions, lastRoundSpeakers) {
     return { c, s };
   });
   scored.sort((a, b) => b.s - a.s);
-  const cap = Math.max(1, Math.min(story.max_ai_per_round || 3, 6));
+  const cap = Math.max(1, Math.min(story.max_ai_per_round || 3, 12));
   return scored.slice(0, cap).map(x => x.c);
 }
 
@@ -144,6 +144,43 @@ function dailyLifeTick(chars, story, turn) {
   return events;
 }
 
+/* 全新路人 NPC：不出场名单之外，凭空路过的陌生人（不用 AI，本地生成，符合时代与国家设定） */
+const FRESH_NPC = {
+  ancient: ['卖花少女', '货郎', '说书先生', '巡夜人', '游方郎中', '脚夫', '茶博士', '算命先生', '洗衣妇人', '流浪剑客', '卖艺人', '乞儿', '赶考书生', '酒保'],
+  modern: ['外卖骑手', '遛狗的大爷', '街头歌手', '便利店店员', '赶地铁的上班族', '游客', '网约车司机', '晨跑的青年', '摆摊小贩', '快递员', '拍照的学生', '咖啡师', '夜跑女孩', '卖早餐的阿姨'],
+  avatars: ['🧑', '👨', '👩', '🧔', '🧓', '👱', '🧕', '👨‍🦱', '👩‍🦰', '👳'],
+  colors: ['#7fa8ff', '#8fd3a8', '#e8b478', '#d98fb0', '#9fd0e8', '#c3a8e8', '#e8d07f'],
+  motives: ['恰好路过', '来此地办事', '被人派来送信/送货', '迷路了', '在等人', '闲逛散心', '在找失物', '赶去某处'],
+  moods: ['平静', '好奇', '疲惫', '愉快', '心事重重', '急勿勿'],
+};
+function spawnFreshNpc(story, turn) {
+  const npcCount = q.get(`SELECT COUNT(*) AS n FROM characters WHERE story_id = ? AND is_npc = 1`, story.id).n;
+  if (npcCount >= 20) return null;
+  const pool = FRESH_NPC[story.era === 'ancient' ? 'ancient' : 'modern'];
+  let role = pool[Math.floor(Math.random() * pool.length)];
+  for (let i = 0; i < 3; i++) {
+    const dup = q.get(`SELECT id FROM characters WHERE story_id = ? AND name = ? AND status != 'away'`, story.id, role);
+    if (!dup) break;
+    role = pool[Math.floor(Math.random() * pool.length)];
+  }
+  const motive = FRESH_NPC.motives[Math.floor(Math.random() * FRESH_NPC.motives.length)];
+  const mood = FRESH_NPC.moods[Math.floor(Math.random() * FRESH_NPC.moods.length)];
+  const persona = JSON.stringify({
+    core: '普通路人，有自己的生活',
+    traits: '与故事主线无深交，反应符合身份',
+    speech: '口语化，简短，符合身份',
+    goal_now: motive,
+    proactivity: '低',
+    decision: '不主动卷入是非；被搭话才多说几句；没互动就离开',
+    origin: story.country || '',
+  });
+  const info = q.run(`INSERT INTO characters (story_id, name, avatar, color, role, is_npc, archetype, persona, location, status, mood, last_active_turn) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
+    story.id, role, FRESH_NPC.avatars[Math.floor(Math.random() * FRESH_NPC.avatars.length)],
+    FRESH_NPC.colors[Math.floor(Math.random() * FRESH_NPC.colors.length)],
+    'npc', 1, role, persona, story.current_location, 'active', mood, turn);
+  return q.get(`SELECT * FROM characters WHERE id = ?`, info.lastInsertRowid);
+}
+
 function maybeEncounter(story, chars, turn) {
   const rate = (story.encounter_rate || 25) / 100;
   const actives = chars.filter(c => c.status === 'active' && c.role !== 'npc');
@@ -157,6 +194,10 @@ function maybeEncounter(story, chars, turn) {
         story.current_location, turn, npc.id);
       spawn.push({ charId: npc.id, reason: `路人 ${npc.name} 路过了 ${story.current_location}` });
     }
+  }
+  if (!soloPair && Math.random() < rate * 0.3) {
+    const fresh = spawnFreshNpc(story, turn);
+    if (fresh) spawn.push({ charId: fresh.id, reason: `${fresh.name} 出现在了 ${story.current_location}` });
   }
   if (Math.random() < rate * 0.4) {
     const offstage = chars.filter(c => c.status === 'away' && !c.is_npc);

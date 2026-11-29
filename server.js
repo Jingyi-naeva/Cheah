@@ -142,7 +142,7 @@ route('POST', '/api/stories', async (req, res, p, body, user) => {
     body.nsfw ? 1 : 0, body.nsfw ? 1 : 0, body.language === 'en' ? 'en' : 'zh',
     ['immersive', 'narrate', 'both'].includes(body.mode) ? body.mode : 'both',
     Math.max(0, Math.min(100, Number(body.encounter_rate) || 25)),
-    Math.max(1, Math.min(6, Number(body.max_ai_per_round) || 3)));
+    Math.max(1, Math.min(12, Number(body.max_ai_per_round) || 3)));
   const s = q.get(`SELECT * FROM stories WHERE id = ?`, Number(r.lastInsertRowid));
   json(res, 200, { story: s });
 });
@@ -162,7 +162,7 @@ route('PATCH', '/api/stories/:id', async (req, res, p, body, user) => {
     if (f === 'era') v = v === 'ancient' ? 'ancient' : 'modern';
     if (f === 'nsfw' || f === 'mature_confirmed' || f === 'auto_speak') v = v ? 1 : 0;
     if (f === 'encounter_rate') v = Math.max(0, Math.min(100, Number(v) || 0));
-    if (f === 'max_ai_per_round') v = Math.max(1, Math.min(6, Number(v) || 3));
+    if (f === 'max_ai_per_round') v = Math.max(1, Math.min(12, Number(v) || 3));
     if (typeof v === 'string') v = v.slice(0, 3000);
     q.run(`UPDATE stories SET ${f} = ? WHERE id = ?`, v, s.id);
   }
