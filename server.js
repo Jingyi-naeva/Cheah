@@ -30,7 +30,7 @@ function hashPassword(password, salt) {
 }
 function createSession(userId) {
   const token = crypto.randomBytes(32).toString('hex');
-  q.run(`INSERT INTO sessions (token, user_id, expires_at) VALUES (?,?,datetime('now','+30 days'))`, token, userId);
+  q.run(`INSERT INTO sessions (token, user_id, expires_at) VALUES (?,?,datetime('now','+365 days'))`, token, userId);
   return token;
 }
 function getUser(req) {
@@ -41,7 +41,7 @@ function getUser(req) {
   if (!tok) return null;
   const row = q.get(`SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ? AND s.expires_at > datetime('now')`, tok);
   if (!row) return null;
-  q.run(`UPDATE sessions SET expires_at = datetime('now','+30 days') WHERE token = ?`, tok);
+  q.run(`UPDATE sessions SET expires_at = datetime('now','+365 days') WHERE token = ?`, tok);
   return row;
 }
 
@@ -107,7 +107,7 @@ route('POST', '/api/register', async (req, res, p, body) => {
   q.run(`INSERT INTO users (username, pass_hash, salt) VALUES (?,?,?)`, username, hashPassword(password, salt), salt);
   const u = q.get(`SELECT id, username FROM users WHERE username = ?`, username);
   const token = createSession(u.id);
-  res.setHeader('Set-Cookie', `rls_session=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`);
+  res.setHeader('Set-Cookie', `rls_session=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000`);
   json(res, 200, { user: u, token });
 }, { auth: false });
 
@@ -115,7 +115,7 @@ route('POST', '/api/login', async (req, res, p, body) => {
   const u = q.get(`SELECT * FROM users WHERE username = ?`, body.username || '');
   if (!u || hashPassword(body.password || '', u.salt) !== u.pass_hash) return json(res, 401, { error: '用户名或密码错误' });
   const token = createSession(u.id);
-  res.setHeader('Set-Cookie', `rls_session=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`);
+  res.setHeader('Set-Cookie', `rls_session=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000`);
   json(res, 200, { user: { id: u.id, username: u.username }, token });
 }, { auth: false });
 

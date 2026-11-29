@@ -61,20 +61,23 @@ Render 等免费托管平台的磁盘是临时的，重启/重新部署会清空
 
 ### 登录与稳定性说明
 
-- 会话采用**滑动续期**：每次使用自动延长 30 天，只要你每月至少用一次就不会被退出
+- 会话采用**滑动续期**：每次使用自动延长 365 天，登录状态长期保持；登录令牌同时保存在浏览器 localStorage（Bearer 令牌），cookie 丢失也能自动恢复登录，资料和故事记录都不会丢
 - 登录令牌同时保存在浏览器 localStorage（Bearer 令牌），cookie 丢失也能自动恢复登录
 - Render 免费版闲置 15 分钟会休眠，首次打开需等约 30 秒唤醒（可把网址挂到 [cron-job.org](https://cron-job.org) 免费每 10 分钟 ping 一次保持唤醒）
 
 ## 🔑 多供应商免费 AI 池（推荐配置，接近无限额度）
 
 内置 6 个供应商的自动故障转移：任何一家限流/超额，自动无缝切换下一家，全部失败才回落 Pollinations 免费匿名接口。
-在托管平台（Render 等）的环境变量里加上你注册的免费 key 即可（全部免费、无需信用卡）：
+在托管平台（Render 等）的环境变量里加上你注册的免费 key 即可（全部免费、无需信用卡）。
+**不配任何 key 也能正常使用**（内置匿名免费 AI，日常聊天足够；高频连续生成偶尔限流，等几分钟自动恢复）。
+注册不了国内平台（需要 +86 手机号）的话，推荐用 **Google 账号**在 [aistudio.google.com/apikey](https://aistudio.google.com/apikey) 免费领取 Gemini key（无需信用卡、无需充值）：
 
 | 环境变量 | 去哪领 key | 免费模型（默认） | 免费额度量级 |
 |---|---|---|---|
-| `ZHIPU_API_KEY` | [bigmodel.cn](https://open.bigmodel.cn)（智谱，注册即送） | `glm-4-flash`（**永久免费**） | 无限期免费 |
-| `SILICONFLOW_API_KEY` | [siliconflow.cn](https://cloud.siliconflow.cn)（硅基流动，注册即送额度） | `Qwen/Qwen2.5-7B-Instruct` | 永久免费档 + 赠送金 |
-| `MODELSCOPE_TOKEN` | [modelscope.cn](https://modelscope.cn)（魔搭，点"访问令牌"） | `Qwen/Qwen2.5-7B-Instruct` | 免费 2000 次/天/模型 |
+| `ZHIPU_API_KEY` | [bigmodel.cn](https://open.bigmodel.cn)（智谱，注册即送） | `glm-4.7-flash`（**免费模型里最强**，30B MoE、200K 上下文） | 无限期免费 |
+| `XFYUN_API_KEY` | [xinghuo.xfyun.cn](https://xinghuo.xfyun.cn/sparkapi)（讯飞星火，控制台拿 APIPassword） | `lite` | **永久免费** |
+| `SILICONFLOW_API_KEY` | [siliconflow.cn](https://cloud.siliconflow.cn)（硅基流动，注册即送额度） | `Qwen/Qwen3-8B` | 永久免费档 + 赠送金 |
+| `MODELSCOPE_TOKEN` | [modelscope.cn](https://modelscope.cn)（魔搭，点"访问令牌"） | `Qwen/Qwen3-8B` | 免费 2000 次/天/模型 |
 | `DASHSCOPE_API_KEY` | [aliyun.com 百炼](https://bailian.console.aliyun.com)（阿里） | `qwen-turbo` | 新用户 100 万 token 试用 |
 | `QIANFAN_API_KEY` | [cloud.baidu.com 千帆](https://cloud.baidu.com/product/wenxinworkshop)（百度） | `ernie-speed-128k` | 永久免费 |
 | `HUNYUAN_API_KEY` | [腾讯云混元](https://cloud.tencent.com/product/hunyuan) | `hunyuan-lite` | 永久免费 |

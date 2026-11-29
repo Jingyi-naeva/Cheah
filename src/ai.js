@@ -12,21 +12,21 @@ addProvider({
   name: 'zhipu',
   baseUrl: 'https://open.bigmodel.cn/api/paas/v4/chat/completions',
   key: process.env.ZHIPU_API_KEY,
-  model: process.env.ZHIPU_MODEL || 'glm-4-flash',
+  model: process.env.ZHIPU_MODEL || 'glm-4.7-flash',
   interval: 2000,
 });
 addProvider({
   name: 'siliconflow',
   baseUrl: 'https://api.siliconflow.cn/v1/chat/completions',
   key: process.env.SILICONFLOW_API_KEY,
-  model: process.env.SILICONFLOW_MODEL || 'Qwen/Qwen2.5-7B-Instruct',
+  model: process.env.SILICONFLOW_MODEL || 'Qwen/Qwen3-8B',
   interval: 2500,
 });
 addProvider({
   name: 'modelscope',
   baseUrl: 'https://api-inference.modelscope.cn/v1/chat/completions',
   key: process.env.MODELSCOPE_TOKEN,
-  model: process.env.MODELSCOPE_MODEL || 'Qwen/Qwen2.5-7B-Instruct',
+  model: process.env.MODELSCOPE_MODEL || 'Qwen/Qwen3-8B',
   interval: 2500,
 });
 addProvider({
@@ -49,6 +49,13 @@ addProvider({
   key: process.env.HUNYUAN_API_KEY,
   model: process.env.HUNYUAN_MODEL || 'hunyuan-lite',
   interval: 2500,
+});
+addProvider({
+  name: 'xfyun',
+  baseUrl: 'https://spark-api-open.xf-yun.com/v1/chat/completions',
+  key: process.env.XFYUN_API_KEY,
+  model: process.env.XFYUN_MODEL || 'lite',
+  interval: 2000,
 });
 addProvider({
   name: 'groq',
@@ -102,6 +109,13 @@ addProvider({
   model: process.env.POLLINATIONS_MODEL || 'openai',
   interval: process.env.POLLINATIONS_TOKEN ? 2000 : 12000,
 });
+addProvider({
+  name: 'pollinations-fast',
+  baseUrl: 'https://text.pollinations.ai/openai',
+  key: process.env.POLLINATIONS_TOKEN || '',
+  model: 'openai-fast',
+  interval: process.env.POLLINATIONS_TOKEN ? 2000 : 12000,
+});
 
 const cooldowns = new Map();
 const lastCall = new Map();
@@ -110,7 +124,7 @@ const ANON_COOLDOWN = 6 * 60 * 1000;
 const KEYED_COOLDOWN = 90 * 1000;
 
 function configuredProviders() {
-  return PROVIDERS.filter(p => p.key || p.name === 'pollinations');
+  return PROVIDERS.filter(p => p.key || p.name.startsWith('pollinations'));
 }
 function pickProvider() {
   const now = Date.now();
@@ -145,7 +159,7 @@ async function chat(messages, opts = {}) {
   let lastErr;
   for (const p of order) {
     const cd = cooldowns.get(p.name);
-    if (cd && cd > Date.now() && p.name !== 'pollinations') continue;
+    if (cd && cd > Date.now() && !p.name.startsWith('pollinations')) continue;
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         return await enqueue(p.name, p.interval || 2000, async () => {
