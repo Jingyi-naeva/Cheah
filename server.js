@@ -217,7 +217,7 @@ route('POST', '/api/stories/:id/bootstrap', async (req, res, p, body, user) => {
   if (body.country != null) q.run(`UPDATE stories SET country = ? WHERE id = ?`, String(body.country).slice(0, 60), s.id);
   const fresh = q.get(`SELECT * FROM stories WHERE id = ?`, s.id);
   try {
-    const result = await engines.bootstrapStory(fresh, { autoCast: body.autoCast !== false, castCount: body.castCount || 3 });
+    const result = await engines.bootstrapStory(fresh, { autoCast: body.autoCast !== false, castCount: Math.max(2, Math.min(12, Number(body.castCount) || 3)) });
     json(res, 200, { ok: true, result, state: fullStoryState(q.get(`SELECT * FROM stories WHERE id = ?`, s.id)) });
   } catch (e) {
     json(res, 502, { error: e.message });
@@ -261,7 +261,7 @@ route('POST', '/api/stories/:id/ai-cast', async (req, res, p, body, user) => {
     { role: 'user', content: `故事：《${s.title}》主题：${s.theme}。已有角色：${existing || '无'}。\n请设计 ${body.count || 3} 个与已有角色性格完全不重复的新角色。时代：${s.era === 'ancient' ? '古代' : '现代'}；地区：${s.country || '自选'}。\n返回 JSON: {"cast":[与开场生成相同的角色结构]}` },
   ], { temperature: 1.0 });
   const created = [];
-  for (const c of (res2?.cast || []).slice(0, 6)) {
+  for (const c of (res2?.cast || []).slice(0, 12)) {
     if (c && c.name) created.push(engines.insertCharacter(s.id, c));
   }
   json(res, 200, { characters: created });
