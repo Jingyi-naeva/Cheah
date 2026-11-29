@@ -119,6 +119,19 @@ function renderStoryList() {
     el.onclick = () => { openStory(st.id); document.querySelector('.sidebar').classList.remove('open'); };
     box.appendChild(el);
   }
+  renderHome();
+}
+
+function renderHome() {
+  const box = $('#home-stories');
+  if (!box) return;
+  if (!S.stories.length) { box.innerHTML = ''; return; }
+  box.innerHTML = `<div class="home-label">${t('continueStory')}</div><div class="home-grid">` +
+    S.stories.map(st => `<div class="home-card" data-id="${st.id}">
+      <div class="hc-title">${st.era === 'ancient' ? '🏛' : '🌆'} ${esc(st.title)}</div>
+      <div class="hc-sub">${esc(st.country || '')} · ${st.turn_count} ${t('roundsUnit')}</div>
+    </div>`).join('') + `</div>`;
+  box.querySelectorAll('.home-card').forEach(el => el.onclick = () => openStory(Number(el.dataset.id)));
 }
 $('#story-search').oninput = renderStoryList;
 $('#new-story-btn').onclick = () => newStoryModal();
@@ -191,6 +204,7 @@ function newStoryModal() {
 /* ================= Open story ================= */
 $('#back-btn').onclick = () => { showEmpty(); renderStoryList(); };
 $('#panel-toggle').onclick = () => $('#right-panel').classList.toggle('hidden');
+$('#panel-close').onclick = () => $('#right-panel').classList.add('hidden');
 $('#editor-btn').onclick = () => { if (S.cur) showEditor(); };
 $('#editor-back').onclick = () => { showChat(); refreshStory(); };
 $('#mem-btn').onclick = () => { S.paneTab = 'mem'; $$('.ptab').forEach(b => b.classList.toggle('active', b.dataset.panetab === 'mem')); $('#right-panel').classList.remove('hidden'); renderPanel(); };
