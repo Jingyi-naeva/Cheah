@@ -275,7 +275,8 @@ $('#image-ok').onclick = async () => {
 };
 $('#mention-btn').onclick = () => renderMentionBar(true);
 
-/* ================= 查资料（维基百科，免费无 key） ================= */
+/* ================= 查资料（维基百科 / 新闻 / 文学 / 心理，免费无 key） ================= */
+S.researchDomain = '';
 $('#research-btn').onclick = () => {
   if (!S.cur) return;
   $('#research-modal').classList.remove('hidden');
@@ -283,6 +284,10 @@ $('#research-btn').onclick = () => {
   $('#research-results').innerHTML = '';
 };
 $('#research-close').onclick = () => $('#research-modal').classList.add('hidden');
+$$('#research-domains .chip').forEach(chip => chip.onclick = () => {
+  S.researchDomain = chip.dataset.domain;
+  $$('#research-domains .chip').forEach(c => c.classList.toggle('active', c === chip));
+});
 $('#research-go').onclick = doResearch;
 $('#research-query').addEventListener('keydown', e => { if (e.key === 'Enter') doResearch(); });
 
@@ -291,16 +296,17 @@ async function doResearch() {
   if (!query || !S.cur) return;
   $('#research-results').innerHTML = `<div class="hint">🔎 ${t('loading')}</div>`;
   try {
-    const r = await api('POST', `/api/stories/${S.cur.story.id}/research`, { query });
+    const r = await api('POST', `/api/stories/${S.cur.story.id}/research`, { query, domain: S.researchDomain || undefined });
     if (!r.results || !r.results.length) {
       $('#research-results').innerHTML = `<div class="hint">${r.error || t('noResults')}</div>`;
       return;
     }
-    $('#research-results').innerHTML = r.results.map((x, i) => `
+    const tag = { news: '📰', literature: '📖', psychology: '🧠', wiki: '📚', civilization: '🏛' };
+    $('#research-results').innerHTML = r.results.map(x => `
       <div class="ref-item">
-        <div class="ref-title"><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a></div>
+        <div class="ref-title">${tag[x.domain] || '📚'} <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a></div>
         <div class="ref-body">${esc(x.intro || x.snippet).slice(0, 260)}${(x.intro || x.snippet || '').length > 260 ? '…' : ''}</div>
-        <div class="ref-src">${t('source')}: ${esc(x.url)}</div>
+        <div class="ref-src">${t('source')}: ${esc(x.url)}${x.source ? ' · ' + esc(x.source) : ''}${x.date ? ' · ' + esc(x.date) : ''}</div>
         <div class="hint">✅ ${t('savedRef')}</div>
       </div>`).join('');
     await refreshStory();
