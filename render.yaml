@@ -29,3 +29,24 @@ services:
         sync: false
       - key: XFYUN_API_KEY
         sync: false
+
+  # 🏠 AI 之家 — 独立网站：把主站训练好并导出的大脑文件上传到这里，AI 就住进去聊天。
+  # 部署方式：Render 上用同一个仓库再建一个 Web Service，Root Directory 填 home。
+  - type: web
+    name: rorladream-home
+    runtime: node
+    plan: free
+    rootDir: home
+    buildCommand: echo "no build needed (zero dependencies)"
+    startCommand: node server.js
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      # 可选：配置任一免费 AI key（与主站相同，全部可不配，内置免费匿名接口）
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ZHIPU_API_KEY
+        sync: false

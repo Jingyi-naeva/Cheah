@@ -122,6 +122,19 @@ Render 等免费托管平台的磁盘是临时的，重启/重新部署会清空
 
 任何网站只要实现 `POST /api/bots/import`（body 为 `{ "brain": <大脑文件 JSON> }`，文件本身也可以直接作为 body 传入）即可接收这个文件；本仓库的部署自带该接口。
 
+## 🏠 AI 之家（让训练好的 AI 住进另一个网站）
+
+仓库内的 [`home/`](home/) 目录是一个**独立零依赖网站**，专门给训练好的 AI 住：
+
+1. 在主站把 AI 训练好 → 点「🧠 导出」下载大脑文件
+2. 在 AI 之家点「🧠 让 AI 住进来」上传这个文件 → 它带着全部人格和训练记忆住进来，直接聊天
+3. 可以同时住多个 AI；大脑文件也存在浏览器里，可随时再下载或让它搬走
+
+部署（免费，和主站同一个仓库）：
+
+- Render 上用本仓库再建一个 Web Service，**Root Directory 填 `home`**，Start Command `node server.js`，其余同主站
+- AI 之家是无状态站点：大脑文件存在访客浏览器 localStorage，密钥只放在服务端环境变量（不配 key 也能用内置免费匿名 AI）
+
 ## 📁 结构
 
 ```
@@ -130,6 +143,7 @@ src/db.js        SQLite 表结构（users/stories/characters/relationships/messa
 src/ai.js        AI 客户端（免费接口 + 可选自带模型 + 请求队列 + JSON 截断修复）
 src/engines.js   记忆/调度/遭遇/关系/多Agent回合/开局/摘要 引擎
 src/trainer.js   AI 训练师（提示词构建/训练数据检索/大脑文件导出导入）
+home/           AI 之家（独立站点：上传大脑文件让训练好的 AI 住进来聊天）
 public/          前端（蓝色主题、响应式、中英双语）
 test.js          端到端测试（真实 AI 调用，21 项断言）
 ```
