@@ -1,7 +1,7 @@
 'use strict';
 const { q, touchStory } = require('./db');
 const ai = require('./ai');
-const { knowledgeText, psychologyText } = require('./knowledge');
+const { knowledgeText, psychologyText, humanitiesText, cultureText, mysteryText } = require('./knowledge');
 const research = require('./research');
 
 /* ============ 记忆引擎 ============ */
@@ -304,6 +304,9 @@ function buildSystemPrompt(story, chars, mode, speakers) {
     localeRules(story),
     knowledgeText(story),
     psychologyText(),
+    humanitiesText(),
+    cultureText(),
+    mysteryText(),
     relationshipRule(),
     nsfwRule(story),
     `输出语言：${story.language === 'en' ? 'English' : '中文'}。`,

@@ -348,7 +348,7 @@ route('POST', '/api/stories/:id/research', async (req, res, p, body, user) => {
   if (!s) return json(res, 404, { error: '故事不存在' });
   const query = (body.query || '').slice(0, 120).trim();
   if (!query) return json(res, 400, { error: '请输入要查的关键词' });
-  const domain = ['news', 'literature', 'psychology', 'civilization', 'wiki'].includes(body.domain) ? body.domain : null;
+  const domain = ['news', 'literature', 'psychology', 'civilization', 'philosophy', 'science', 'geography', 'food', 'film', 'fashion', 'mystery', 'wiki'].includes(body.domain) ? body.domain : null;
   let results = [];
   try { results = domain ? await research.researchDomain(s, query, domain) : await research.researchTopic(s, query); } catch (e) { return json(res, 200, { results: [], error: '资料服务暂时不可用' }); }
   if (body.save !== false) {

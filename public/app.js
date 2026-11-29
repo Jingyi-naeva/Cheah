@@ -301,7 +301,7 @@ async function doResearch() {
       $('#research-results').innerHTML = `<div class="hint">${r.error || t('noResults')}</div>`;
       return;
     }
-    const tag = { news: '📰', literature: '📖', psychology: '🧠', wiki: '📚', civilization: '🏛' };
+    const tag = { news: '📰', literature: '📖', psychology: '🧠', wiki: '📚', civilization: '🏛', philosophy: '🤔', science: '🔬', geography: '🗺', food: '🍜', film: '🎬', fashion: '👗', mystery: '🔍' };
     $('#research-results').innerHTML = r.results.map(x => `
       <div class="ref-item">
         <div class="ref-title">${tag[x.domain] || '📚'} <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a></div>
