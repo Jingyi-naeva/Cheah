@@ -150,7 +150,7 @@ function enqueue(name, interval, fn) {
   return next;
 }
 
-async function chat(messages, opts = {}) {
+async function chatTry(messages, opts = {}) {
   const order = [];
   const total = configuredProviders().length;
   for (let n = 0; n < total; n++) order.push(pickProvider());
@@ -166,15 +166,17 @@ async function chat(messages, opts = {}) {
           const headers = { 'Content-Type': 'application/json' };
           if (p.key) headers['Authorization'] = 'Bearer ' + p.key;
           if (p.extraHeaders) Object.assign(headers, p.extraHeaders);
+          const body = {
+            model: p.model,
+            messages,
+            temperature: opts.temperature ?? 0.9,
+            ...(opts.maxTokens ? { max_tokens: opts.maxTokens } : {}),
+          };
+          if (p.baseUrl.includes('pollinations')) body.referrer = 'rorladream';
           const res = await fetch(p.baseUrl, {
             method: 'POST',
             headers,
-            body: JSON.stringify({
-              model: p.model,
-              messages,
-              temperature: opts.temperature ?? 0.9,
-              ...(opts.maxTokens ? { max_tokens: opts.maxTokens } : {}),
-            }),
+            body: JSON.stringify(body),
             signal: AbortSignal.timeout(opts.timeout || 150000),
           });
           if (!res.ok) {
@@ -200,7 +202,29 @@ async function chat(messages, opts = {}) {
       }
     }
   }
-  throw new Error(lastErr ? lastErr.message : '所有 AI 供应商不可用');
+  const err = new Error(lastErr ? lastErr.message : '所有 AI 供应商不可用');
+  if (lastErr && lastErr.status) err.status = lastErr.status;
+  throw err;
+}
+
+async function chat(messages, opts = {}) {
+  for (let round = 0; round < 3; round++) {
+    try {
+      return await chatTry(messages, opts);
+    } catch (e) {
+      const st = e.status || 0;
+      if ((st === 429 || st === 402) && round < 2) {
+        await new Promise(r => setTimeout(r, 20000 + round * 20000));
+        continue;
+      }
+      if (st === 429 || st === 402) {
+        const err = new Error('AI 匿名额度暂时用完，请约 1 分钟后重试（或在设置中配置任意免费 API key 获得更高额度）');
+        err.status = st;
+        throw err;
+      }
+      throw e;
+    }
+  }
 }
 
 function extractJson(text, salvage = true) {

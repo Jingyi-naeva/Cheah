@@ -436,7 +436,7 @@ async function runRound(story, userText, mode, mentions, opts = {}) {
       { role: 'user', content: user },
     ], { temperature: 0.9 });
   } catch (e) {
-    return { error: 'AI 服务暂时不可用：' + e.message };
+    return { error: String(e.message || '').includes('额度') ? e.message : 'AI 服务暂时不可用：' + e.message };
   }
   if (!result || !Array.isArray(result.replies)) {
     return { error: 'AI 返回格式异常，请重试。' };
