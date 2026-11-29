@@ -189,40 +189,6 @@ CREATE TABLE IF NOT EXISTS summaries (
   content TEXT NOT NULL,
   created_at TEXT DEFAULT (datetime('now'))
 );
-CREATE TABLE IF NOT EXISTS bots (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  name TEXT NOT NULL,
-  avatar TEXT DEFAULT '🤖',
-  persona TEXT DEFAULT '',
-  tone TEXT DEFAULT '',
-  greeting TEXT DEFAULT '',
-  knowledge TEXT DEFAULT '',
-  language TEXT DEFAULT 'zh',
-  temperature REAL DEFAULT 0.9,
-  auto_learn INTEGER DEFAULT 1,
-  brain_version INTEGER DEFAULT 1,
-  created_at TEXT DEFAULT (datetime('now')),
-  updated_at TEXT DEFAULT (datetime('now'))
-);
-CREATE TABLE IF NOT EXISTS bot_training (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  bot_id INTEGER NOT NULL REFERENCES bots(id) ON DELETE CASCADE,
-  kind TEXT NOT NULL,
-  input TEXT DEFAULT '',
-  output TEXT NOT NULL,
-  weight INTEGER DEFAULT 5,
-  created_at TEXT DEFAULT (datetime('now'))
-);
-CREATE INDEX IF NOT EXISTS idx_bot_training ON bot_training(bot_id, kind);
-CREATE TABLE IF NOT EXISTS bot_messages (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  bot_id INTEGER NOT NULL REFERENCES bots(id) ON DELETE CASCADE,
-  role TEXT NOT NULL,
-  content TEXT NOT NULL,
-  created_at TEXT DEFAULT (datetime('now'))
-);
-CREATE INDEX IF NOT EXISTS idx_bot_messages ON bot_messages(bot_id, id);
 `;
 
 /* ============ Turso HTTP 同步驱动（worker + Atomics 实现同步请求） ============ */
@@ -402,8 +368,5 @@ const q = {
 function touchStory(id) {
   q.run(`UPDATE stories SET updated_at = datetime('now'), turn_count = turn_count + 1 WHERE id = ?`, id);
 }
-function touchBot(id) {
-  q.run(`UPDATE bots SET updated_at = datetime('now') WHERE id = ?`, id);
-}
 
-module.exports = { db: null, q, touchStory, touchBot };
+module.exports = { db: null, q, touchStory };

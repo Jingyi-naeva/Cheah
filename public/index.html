@@ -43,11 +43,6 @@
       <input id="char-search" class="side-search" placeholder="搜索…">
       <div id="char-list" class="char-list"></div>
     </div>
-    <div class="side-section">
-      <div class="side-label"><span data-i18n="trainerSection">🧬 AI 训练师</span>
-        <button id="new-bot-btn" class="mini-btn" title="从零创造新 AI">＋</button></div>
-      <div id="bot-list" class="story-list"></div>
-    </div>
   </aside>
 
   <main class="main">
@@ -55,10 +50,7 @@
       <div class="empty-inner">
         <div class="empty-logo">🌙</div>
         <h2>RorLaDream</h2>
-        <div class="empty-btns">
-          <button id="empty-new-story" class="btn primary">＋ 新建故事</button>
-          <button id="empty-trainer-btn" class="btn">🧬 AI 训练师</button>
-        </div>
+        <button id="empty-new-story" class="btn primary">＋ 新建故事</button>
         <div id="home-stories" class="home-stories"></div>
       </div>
     </div>
@@ -130,36 +122,6 @@
         </div>
       </div>
     </div>
-    <div id="trainer-view" class="trainer-view hidden">
-      <header class="chat-head">
-        <button id="trainer-back" class="icon-btn" title="返回">←</button>
-        <div class="chat-title-wrap">
-          <div id="trainer-title" class="chat-title">—</div>
-          <div id="trainer-sub" class="chat-scene">—</div>
-        </div>
-        <div class="chat-head-actions">
-          <button id="bot-export-btn" class="mini-btn" title="导出大脑文件">🧠 <span data-i18n="exportBrain">导出</span></button>
-          <button id="bot-settings-btn" class="icon-btn" title="AI 设置">⚙</button>
-        </div>
-      </header>
-      <div class="trainer-body">
-        <div class="trainer-left">
-          <div class="trainer-left-head">
-            <b><span data-i18n="trainTitle">🎓 训练</span> <span id="train-count" class="sub"></span></b>
-            <button id="bot-teach-btn" class="mini-btn">＋ <span data-i18n="teach">教它</span></button>
-          </div>
-          <div id="training-list" class="training-list"></div>
-          <button id="bot-clear-chat" class="mini-btn trainer-clear">🗑 <span data-i18n="clearChat">清空聊天记录</span></button>
-        </div>
-        <div class="trainer-main">
-          <div id="bot-messages" class="messages"></div>
-          <div class="input-row trainer-input-row">
-            <textarea id="bot-input" rows="2" placeholder="和你的 AI 聊聊，不满意就教它…（Enter 发送）"></textarea>
-            <button id="bot-send" class="btn primary send-btn"><span data-i18n="send">发送</span></button>
-          </div>
-        </div>
-      </div>
-    </div>
   </main>
 
   <aside id="right-panel" class="right-panel hidden">
@@ -221,6 +183,5 @@
 
 <script src="/i18n.js"></script>
 <script src="/app.js"></script>
-<script src="/trainer.js"></script>
 </body>
 </html>
