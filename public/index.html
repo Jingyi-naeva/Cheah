@@ -79,7 +79,8 @@
           <button id="image-btn" class="tool-btn" title="生成场景图">🖼</button>
           <button id="continue-btn" class="tool-btn" title="让 AI 推进剧情">⏩</button>
           <button id="editor-btn" class="tool-btn" title="小说编辑器">📖</button>
-          <button id="mem-btn" class="tool-btn" title="记忆库">🧠</button>
+          <button id="mem-btn" class="tool-btn" title="记忆库">🧠
+          <button id="research-btn" class="tool-btn" title="查资料">🔎</button>
         </div>
         <div id="mention-bar" class="mention-bar hidden"></div>
         <div class="input-row">
@@ -146,6 +147,21 @@
     <div class="modal-actions">
       <button id="image-cancel" class="btn">取消</button>
       <button id="image-ok" class="btn primary">生成并发送</button>
+    </div>
+  </div>
+</div>
+
+<div id="research-modal" class="modal-root hidden">
+  <div class="modal-card">
+    <h3>🔎 查资料</h3>
+    <p class="hint">搜索维基百科（免费、无需 key），结果可让 AI 记住并在后续剧情中引用</p>
+    <div style="display:flex;gap:8px">
+      <input id="research-query" placeholder="例如：江户时代、敦煌、PCP 历史人物…" style="flex:1">
+      <button id="research-go" class="btn primary">搜索</button>
+    </div>
+    <div id="research-results" class="research-results"></div>
+    <div class="modal-actions">
+      <button id="research-close" class="btn">关闭</button>
     </div>
   </div>
 </div>

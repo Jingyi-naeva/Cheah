@@ -38,6 +38,9 @@ const I18N = {
     recallTest: '记忆检索预览', recallHint: '查看角色此刻会想起什么',
     type: '类型', dialogue: '对白', action: '动作', narration: '旁白', system: '系统', image: '图片', user: '我',
     confirm: '确定', saveOk: '已保存', copyFail: '复制失败',
+    research: '查资料', researchHint: '搜索维基百科（免费无 key），结果会让 AI 记住并在后续剧情引用',
+    noResults: '没查到相关资料，换个关键词试试', savedRef: 'AI 已记住这条资料', source: '来源',
+    autoResearch: 'AI 自动查资料（提问时自动检索真实资料）',
   },
   en: {
     appName: 'RorLaDream', tagline: 'Multi-Character AI Interactive Fiction Engine',
@@ -77,6 +80,9 @@ const I18N = {
     recallTest: 'Memory recall preview', recallHint: 'See what a character would remember now',
     type: 'Type', dialogue: 'Dialogue', action: 'Action', narration: 'Narration', system: 'System', image: 'Image', user: 'Me',
     confirm: 'Confirm', saveOk: 'Saved', copyFail: 'Copy failed',
+    research: 'Research', researchHint: 'Search Wikipedia (free, no key); results are remembered by the AI for later plot use',
+    noResults: 'Nothing found — try other keywords', savedRef: 'AI has memorized this reference', source: 'Source',
+    autoResearch: 'AI auto-research (looks up real facts on questions)',
   },
 };
 let LANG = localStorage.getItem('rls_lang') || 'zh';

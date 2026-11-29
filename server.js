@@ -6,6 +6,7 @@ const crypto = require('crypto');
 const { q } = require('./src/db');
 const engines = require('./src/engines');
 const ai = require('./src/ai');
+const research = require('./src/research');
 
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -339,6 +340,38 @@ route('POST', '/api/stories/:id/assets', async (req, res, p, body, user) => {
   q.run(`INSERT INTO reference_assets (story_id, kind, url, caption, source, license) VALUES (?,?,?,?,?,?)`,
     s.id, 'link', url, (body.caption || '').slice(0, 300), (body.source || '用户添加').slice(0, 200), (body.license || '').slice(0, 200));
   json(res, 200, { ok: true });
+});
+
+/* --- 外界资料检索（维基百科，免费无 key） --- */
+route('POST', '/api/stories/:id/research', async (req, res, p, body, user) => {
+  const s = ownedStory(user, p.id);
+  if (!s) return json(res, 404, { error: '故事不存在' });
+  const query = (body.query || '').slice(0, 120).trim();
+  if (!query) return json(res, 400, { error: '请输入要查的关键词' });
+  let results = [];
+  try { results = await research.researchTopic(s, query); } catch (e) { return json(res, 200, { results: [], error: '资料服务暂时不可用' }); }
+  if (body.save !== false) {
+    for (const r of results.slice(0, 3)) {
+      const line = research.refToMemoryLine(r);
+      const dup = q.get(`SELECT id FROM memories WHERE story_id = ? AND kind = 'reference' AND content = ?`, s.id, line.slice(0, 1200));
+      if (!dup) engines.addMemory(s.id, null, 'reference', line, { importance: 6, turn: s.turn_count, visibility: 'world' });
+    }
+  }
+  json(res, 200, { results, saved: results.length > 0 });
+});
+
+route('GET', '/api/stories/:id/references', async (req, res, p, b, user) => {
+  const s = ownedStory(user, p.id);
+  if (!s) return json(res, 404, {});
+  json(res, 200, { references: q.all(`SELECT id, content, created_at FROM memories WHERE story_id = ? AND kind = 'reference' ORDER BY id DESC LIMIT 30`, s.id) });
+});
+
+route('PATCH', '/api/stories/:id/autoresearch', async (req, res, p, body, user) => {
+  const s = ownedStory(user, p.id);
+  if (!s) return json(res, 404, {});
+  const on = body.on ? '1' : '0';
+  q.run(`INSERT INTO world_states (story_id, key, value) VALUES (?,?,?) ON CONFLICT(story_id, key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')`, s.id, 'auto_research', on);
+  json(res, 200, { on: body.on });
 });
 
 /* --- 小说章节 --- */
