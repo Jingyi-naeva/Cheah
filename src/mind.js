@@ -1,17 +1,18 @@
 'use strict';
 const store = require('./store');
+const dict = require('./dict');
 
 /* ============ 天生本能（内置的最小底座，其余全部靠后天学习） ============ */
 
 const STOPWORDS = new Set(('的了是在我和你他她它它们您咱们这那个有没人什么怎么为什么谁哪' +
   '哪里什么时候如何会不会能不能是不是好不好吗呢吧啊呀哦嗯哦噢嘛啦咯呗哈嘿' +
-  '也都很就还才只被把给让向往从对跟和以及或者但是因为所以如果虽然然而' +
+  '也都很就还才只被把给让向往从对跟和以及或者但是因为所以如果虽然然而意思' +
   'the a an and or of to in on at is are was were be been being i you he she it we they ' +
   'this that these those what how why who where when do does did done can could will would ' +
-  'shall should may might must have has had not no yes so if but for with about').split(' '));
+  'shall should may might must have has had not no yes so if but for with about mean meaning').split(' '));
 
-const POS_SEED = { '喜欢': 0.8, '爱': 0.9, '开心': 0.8, '高兴': 0.8, '快乐': 0.8, '谢谢': 0.7, '感谢': 0.7, '棒': 0.7, '厉害': 0.7, '太好了': 0.8, '美': 0.6, '好玩': 0.7, '哈哈': 0.6, '笑': 0.4, '幸福': 0.8, '聪明': 0.7, 'love': 0.9, 'like': 0.6, 'happy': 0.8, 'thanks': 0.7, 'great': 0.7, 'good': 0.6, 'nice': 0.6 };
-const NEG_SEED = { '讨厌': -0.8, '恨': -0.9, '难过': -0.8, '伤心': -0.8, '生气': -0.7, '愤怒': -0.8, '害怕': -0.7, '恐惧': -0.7, '烦': -0.6, '哭': -0.6, '累': -0.5, '坏': -0.6, '垃圾': -0.8, '丑': -0.6, '蠢': -0.7, '笨': -0.6, '痛': -0.7, '孤独': -0.7, 'hate': -0.9, 'sad': -0.8, 'angry': -0.7, 'bad': -0.6, 'awful': -0.7, 'tired': -0.5, 'cry': -0.6 };
+const POS_SEED = { '喜欢': 0.8, '爱': 0.9, '开心': 0.8, '高兴': 0.8, '快乐': 0.8, '谢谢': 0.7, '感谢': 0.7, '棒': 0.7, '厉害': 0.7, '太好了': 0.8, '美': 0.6, '好玩': 0.7, '哈哈': 0.6, '笑': 0.4, '幸福': 0.8, '聪明': 0.7, '对': 0.5, '正确': 0.6, 'love': 0.9, 'like': 0.6, 'happy': 0.8, 'thanks': 0.7, 'great': 0.7, 'good': 0.6, 'nice': 0.6, 'right': 0.5, 'correct': 0.6 };
+const NEG_SEED = { '讨厌': -0.8, '恨': -0.9, '难过': -0.8, '伤心': -0.8, '生气': -0.7, '愤怒': -0.8, '害怕': -0.7, '恐惧': -0.7, '烦': -0.6, '哭': -0.6, '累': -0.5, '坏': -0.6, '垃圾': -0.8, '丑': -0.6, '蠢': -0.7, '笨': -0.6, '痛': -0.7, '孤独': -0.7, '错': -0.5, '错误': -0.6, '不对': -0.5, 'hate': -0.9, 'sad': -0.8, 'angry': -0.7, 'bad': -0.6, 'awful': -0.7, 'tired': -0.5, 'cry': -0.6, 'wrong': -0.5 };
 
 const TEMPLATES = {
   zh: {
@@ -25,13 +26,14 @@ const TEMPLATES = {
       '「{topic}」这个词对我来说是空白的。你能讲讲吗？',
       '我在脑子里搜了一圈「{topic}」，什么都没找到。教教我？',
     ],
+    dictHit: '我查了词典：「{word}」读 {pinyin}，意思是：{defs}',
+    conflict: '这和我之前学的不一样。我记的是「{old}」，你现在说「{new}」。哪个对？点我下面的 ✓ 或 ✗ 告诉我。',
     feel: {
       pos: ['听起来不错，我也记下了。', '这样挺好。后来呢？', '嗯，这让我想到一些好的东西。'],
       neg: ['听起来你不太好。想多说说吗？', '我可能不懂那种感受，但我在听。', '辛苦了。这件事我记住了。'],
       mid: ['我在听。', '嗯，继续说。', '然后呢？', '这句话我记住了。'],
     },
     learned: '学会了。下次再问「{q}」我就知道怎么答了。',
-    noFact: '嗯，这条我记下了。',
     unknown: '这个我还不会。把答案直接发给我，我就学会了；或者换个说法再问一次。',
   },
   en: {
@@ -45,21 +47,23 @@ const TEMPLATES = {
       '"{topic}" is a blank spot in my mind. Can you explain?',
       'I searched my mind for "{topic}" and found nothing. Teach me?',
     ],
+    dictHit: 'Dictionary says: "{word}" ({pinyin}) — {defs}',
+    conflict: 'That differs from what I learned. I have "{old}", you now say "{new}". Which is right? Use ✓ or ✗ below.',
     feel: {
       pos: ['Sounds good — noted.', 'Nice. Tell me more?', 'That makes me think of good things.'],
       neg: ['You do not sound well. Want to talk about it?', 'I may not understand that feeling, but I am listening.', 'That sounds hard. I will remember this.'],
       mid: ['I am listening.', 'Go on.', 'And then?', 'I will remember that.'],
     },
     learned: 'Learned. Next time someone asks "{q}" I will know.',
-    noFact: 'Okay, I have noted that.',
     unknown: 'I do not know this yet. Send me the answer and I will learn it, or ask another way.',
   },
   mirror: {
     recall: ['{mem}'],
     guess: ['{topic}?'],
+    dictHit: '{word} {pinyin} — {defs}',
+    conflict: '{old} / {new}?',
     feel: { pos: ['{mem}'], neg: ['{mem}'], mid: ['{mem}'] },
     learned: '{q} → {a}',
-    noFact: '{mem}',
     unknown: '?',
   },
 };
@@ -67,6 +71,7 @@ const TEMPLATES = {
 /* ============ 分词（任何语言：CJK/日文/泰文按二元组，其他文字按词） ============ */
 
 const BIGRAM_SCRIPT = /[\u4e00-\u9fff\u3040-\u30ff\u3400-\u4dbf\u0e00-\u0e7f]/;
+const BIGRAM_ONLY = /^[\u4e00-\u9fff\u3040-\u30ff\u3400-\u4dbf\u0e00-\u0e7f]+$/;
 const SCRIPT_RUN = /[\u4e00-\u9fff\u3040-\u30ff\u3400-\u4dbf\u0e00-\u0e7f]+|\p{L}+|\p{N}+/gu;
 
 function normalize(text) {
@@ -77,7 +82,7 @@ function tokenize(text) {
   const s = normalize(text).replace(/[^\p{L}\p{N}\s]/gu, ' ');
   const out = [];
   for (const chunk of s.split(' ').filter(Boolean)) {
-    if (BIGRAM_SCRIPT.test(chunk) && /^[\u4e00-\u9fff\u3040-\u30ff\u3400-\u4dbf\u0e00-\u0e7f]+$/.test(chunk)) {
+    if (BIGRAM_ONLY.test(chunk)) {
       if (chunk.length === 1) { out.push(chunk); continue; }
       for (let i = 0; i < chunk.length - 1; i++) out.push(chunk.slice(i, i + 2));
     } else if (/^\p{L}+$|^\p{N}+$/.test(chunk)) {
@@ -113,25 +118,31 @@ function tplPack(lang) {
 function isQuestion(text) {
   const s = normalize(text);
   return /[?？]$/.test(s) || /(吗|么)$/.test(s) ||
-    /(是什么|怎么|为什么|什么样|多少|谁|哪里|哪儿|什么时候|如何|能不能|是不是|有没有)/.test(s) ||
+    /(是什么|怎么|为什么|什么样|多少|谁|哪里|哪儿|什么时候|如何|能不能|是不是|有没有|什么意思)/.test(s) ||
     /\b(what|how|why|who|where|when|which)\b/.test(s);
 }
 
-/* ============ 记忆与联想 ============ */
+/* ============ 记忆与联想（每个账号一个独立的大脑，uid=0 为游客共用脑） ============ */
 
-const lexCache = new Map();
+const lexCaches = new Map();
 const metaCache = new Map();
 const sessionCtx = new Map();
 
-function loadLexCache() {
-  lexCache.clear();
-  for (const row of store.all('SELECT word, freq, valence FROM lex')) {
-    lexCache.set(row.word, { freq: row.freq, valence: row.valence });
+function loadLexCache(uid) {
+  const cache = new Map();
+  for (const row of store.all('SELECT word, freq, valence FROM brain_lex WHERE user_id = ?', uid)) {
+    cache.set(row.word, { freq: row.freq, valence: row.valence });
   }
+  lexCaches.set(uid, cache);
+  return cache;
 }
 
-function wordWeight(word) {
-  const row = lexCache.get(word);
+function lexCache(uid) {
+  return lexCaches.get(uid) || loadLexCache(uid);
+}
+
+function wordWeight(cache, word) {
+  const row = cache.get(word);
   return 1 / Math.log(2 + (row ? row.freq : 0));
 }
 
@@ -152,12 +163,12 @@ function bumpMetaCounter(k, by) {
   return n;
 }
 
-function sessionContext(sessionId) {
-  if (!sessionCtx.has(sessionId)) sessionCtx.set(sessionId, { tokens: [], lang: null });
-  return sessionCtx.get(sessionId);
+function sessionContext(key) {
+  if (!sessionCtx.has(key)) sessionCtx.set(key, { tokens: [], lang: null });
+  return sessionCtx.get(key);
 }
-function pushContext(sessionId, tokens, lang) {
-  const ctx = sessionContext(sessionId);
+function pushContext(key, tokens, lang) {
+  const ctx = sessionContext(key);
   ctx.tokens = [...ctx.tokens, ...tokens].slice(-40);
   if (lang !== 'xx') ctx.lang = lang;
   if (sessionCtx.size > 5000) sessionCtx.clear();
@@ -172,19 +183,23 @@ function seedValence(tokens) {
   return hits ? Math.max(-1, Math.min(1, sum)) : 0;
 }
 
-function learnUtterance(text, tokens, sessionId) {
+function learnUtterance(uid, text, tokens, sessionId) {
   const val = seedValence(tokens);
+  const cache = lexCache(uid);
   const stmts = [{
-    sql: 'INSERT INTO memories (role, text, tokens, strength, valence, session_id) VALUES (?, ?, ?, ?, ?, ?)',
-    params: ['user', text, tokens.join(' '), 1.0, val, sessionId || ''],
+    sql: 'INSERT INTO brain_memories (user_id, role, text, tokens, strength, valence, session_id) VALUES (?, ?, ?, ?, ?, ?, ?)',
+    params: [uid, 'user', text, tokens.join(' '), 1.0, val, sessionId || ''],
   }];
   const lexSeen = new Set();
   for (const t of tokens) {
     if (lexSeen.has(t)) continue;
     lexSeen.add(t);
+    const row = cache.get(t);
+    if (row) row.freq += 1;
+    else cache.set(t, { freq: 1, valence: POS_SEED[t] || NEG_SEED[t] || 0 });
     stmts.push({
-      sql: 'INSERT INTO lex (word, freq, valence) VALUES (?, 1, ?) ON CONFLICT(word) DO UPDATE SET freq = freq + 1',
-      params: [t, POS_SEED[t] || NEG_SEED[t] || 0],
+      sql: 'INSERT INTO brain_lex (user_id, word, freq, valence) VALUES (?, ?, 1, ?) ON CONFLICT(user_id, word) DO UPDATE SET freq = freq + 1',
+      params: [uid, t, POS_SEED[t] || NEG_SEED[t] || 0],
     });
   }
   const seen = new Set();
@@ -195,8 +210,8 @@ function learnUtterance(text, tokens, sessionId) {
       if (seen.has(key) || a === b) continue;
       seen.add(key);
       stmts.push({
-        sql: 'INSERT INTO assoc (a, b, w) VALUES (?, ?, 1) ON CONFLICT(a, b) DO UPDATE SET w = w + 1',
-        params: [a, b],
+        sql: 'INSERT INTO brain_assoc (user_id, a, b, w) VALUES (?, ?, ?, 1) ON CONFLICT(user_id, a, b) DO UPDATE SET w = w + 1',
+        params: [uid, a, b],
       });
     }
   }
@@ -204,12 +219,12 @@ function learnUtterance(text, tokens, sessionId) {
   return val;
 }
 
-function similarity(tokensA, tokensB) {
+function similarity(cache, tokensA, tokensB) {
   if (!tokensA.length || !tokensB.length) return 0;
   const setB = new Map();
-  for (const t of tokensB) setB.set(t, (setB.get(t) || 0) + wordWeight(t));
+  for (const t of tokensB) setB.set(t, (setB.get(t) || 0) + wordWeight(cache, t));
   let dot = 0, na = 0;
-  for (const t of tokensA) { const w = wordWeight(t); na += w * w; if (setB.has(t)) dot += w * setB.get(t); }
+  for (const t of tokensA) { const w = wordWeight(cache, t); na += w * w; if (setB.has(t)) dot += w * setB.get(t); }
   let nb = 0;
   for (const w of setB.values()) nb += w * w;
   return dot / (Math.sqrt(na) * Math.sqrt(nb) || 1);
@@ -217,35 +232,35 @@ function similarity(tokensA, tokensB) {
 
 function parseTokens(s) { return s ? s.split(' ').filter(Boolean) : []; }
 
-function bestQaMatch(tokens) {
+function bestQaMatch(uid, cache, tokens) {
   let best = null;
-  for (const row of store.all('SELECT id, pattern, answer, score FROM qa ORDER BY score DESC LIMIT 300')) {
-    const sim = similarity(tokens, parseTokens(row.pattern));
+  for (const row of store.all("SELECT id, pattern, answer, score FROM brain_qa WHERE user_id = ? AND status = 'ok' ORDER BY score DESC LIMIT 300", uid)) {
+    const sim = similarity(cache, tokens, parseTokens(row.pattern));
     if (sim > 0.42 && (!best || sim > best.sim)) best = { sim, answer: row.answer, id: row.id };
   }
   return best;
 }
 
-function bestFactMatch(tokens) {
+function bestFactMatch(uid, cache, tokens) {
   let best = null;
-  for (const row of store.all('SELECT id, subject, statement, tokens FROM facts ORDER BY id DESC LIMIT 300')) {
+  for (const row of store.all("SELECT id, subject, statement, tokens FROM brain_facts WHERE user_id = ? AND status = 'ok' ORDER BY id DESC LIMIT 300", uid)) {
     const subjTokens = parseTokens(row.tokens);
-    const subjSim = similarity(tokens, subjTokens);
-    const fullSim = similarity(tokens, subjTokens.concat(tokenize(row.statement)));
+    const subjSim = similarity(cache, tokens, subjTokens);
+    const fullSim = similarity(cache, tokens, subjTokens.concat(tokenize(row.statement)));
     const score = Math.max(subjSim, fullSim * 0.9);
-    if (score > 0.3 && (!best || score > best.score)) best = { score, statement: row.statement, id: row.id };
+    if (score > 0.22 && (!best || score > best.score)) best = { score, statement: row.statement, id: row.id };
   }
   return best;
 }
 
-function bestMemoryMatches(tokens, excludeText, ctxTokens, limit = 3) {
-  const rows = store.all('SELECT id, text, tokens, valence FROM memories WHERE role = ? ORDER BY id DESC LIMIT 500', 'user');
+function bestMemoryMatches(uid, cache, tokens, excludeText, ctxTokens, limit = 3) {
+  const rows = store.all("SELECT id, text, tokens, valence FROM brain_memories WHERE user_id = ? AND role = 'user' ORDER BY id DESC LIMIT 500", uid);
   const scored = [];
   for (const row of rows) {
     if (excludeText && row.text === excludeText) continue;
     const rowTokens = parseTokens(row.tokens);
-    const sim = similarity(tokens, rowTokens);
-    const ctxSim = ctxTokens && ctxTokens.length ? similarity(ctxTokens, rowTokens) : 0;
+    const sim = similarity(cache, tokens, rowTokens);
+    const ctxSim = ctxTokens && ctxTokens.length ? similarity(cache, ctxTokens, rowTokens) : 0;
     const blended = ctxSim > 0 ? sim * 0.7 + ctxSim * 0.3 : sim;
     if (blended > 0.12) scored.push({ sim: blended, text: row.text, valence: row.valence, id: row.id });
   }
@@ -255,12 +270,12 @@ function bestMemoryMatches(tokens, excludeText, ctxTokens, limit = 3) {
 
 function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
-function composeRecall(pack, tokens, mem) {
-  const topic = tokens.find(t => (lexCache.get(t) || { freq: 0 }).freq <= 2) || tokens[0] || (pack === TEMPLATES.en ? 'this' : '这个');
+function composeRecall(pack, cache, tokens, mem) {
+  const topic = tokens.find(t => (cache.get(t) || { freq: 0 }).freq <= 2) || tokens[0] || (pack === TEMPLATES.en ? 'this' : '这个');
   return pick(pack.recall).replace('{mem}', mem.text.slice(0, 120)).replace('{topic}', topic);
 }
 
-function associateWithReply(inputTokens, replyText) {
+function associateWithReply(uid, inputTokens, replyText) {
   const replyTokens = tokenize(replyText).slice(0, 12);
   const stmts = [];
   for (const t of replyTokens) {
@@ -268,8 +283,8 @@ function associateWithReply(inputTokens, replyText) {
       const [a, b] = [t, u].sort();
       if (a === b) continue;
       stmts.push({
-        sql: 'INSERT INTO assoc (a, b, w) VALUES (?, ?, 0.3) ON CONFLICT(a, b) DO UPDATE SET w = w + 0.3',
-        params: [a, b],
+        sql: 'INSERT INTO brain_assoc (user_id, a, b, w) VALUES (?, ?, ?, 0.3) ON CONFLICT(user_id, a, b) DO UPDATE SET w = w + 0.3',
+        params: [uid, a, b],
       });
     }
   }
@@ -297,12 +312,52 @@ function extractFact(text) {
   };
 }
 
+/* ============ 对错：矛盾检测与判定 ============ */
+
+function checkFactConflict(uid, cache, fact) {
+  const factSubj = tokenize(fact.subject);
+  if (!factSubj.length) return null;
+  const rows = store.all("SELECT id, subject, statement FROM brain_facts WHERE user_id = ? AND status = 'ok' ORDER BY id DESC LIMIT 200", uid);
+  for (const row of rows) {
+    const subjSim = similarity(cache, tokenize(row.subject), factSubj);
+    if (subjSim >= 0.5 && row.statement !== fact.statement) {
+      return { oldId: row.id, oldStatement: row.statement };
+    }
+  }
+  return null;
+}
+
+function verify(uid, type, newId, verdict) {
+  const good = verdict === 'right';
+  if (type === 'fact') {
+    const row = store.get('SELECT id, user_id FROM brain_facts WHERE id = ? AND user_id = ?', newId, uid);
+    if (!row) return false;
+    if (good) {
+      store.run('UPDATE brain_facts SET status = ? WHERE id = ?', 'ok', newId);
+      const oldId = Number(getMeta('conflict_old_' + newId, '0'));
+      if (oldId) {
+        store.run('UPDATE brain_facts SET status = ? WHERE id = ? AND user_id = ?', 'wrong', oldId, uid);
+        setMeta('conflict_old_' + newId, '0');
+      }
+    } else {
+      store.run('UPDATE brain_facts SET status = ? WHERE id = ?', 'wrong', newId);
+    }
+    return true;
+  }
+  if (type === 'qa') {
+    if (good) store.run('UPDATE brain_qa SET score = score + 2 WHERE id = ? AND user_id = ?', newId, uid);
+    else store.run("UPDATE brain_qa SET status = 'wrong', score = 0 WHERE id = ? AND user_id = ?", newId, uid);
+    return true;
+  }
+  return false;
+}
+
 /* ============ 反思：产生自主想法 ============ */
 
-function reflect() {
-  const asked = getMeta('thought_keys', '');
+function reflect(uid) {
+  const asked = getMeta('thought_keys_' + uid, '');
   const askedSet = new Set(asked ? asked.split('|') : []);
-  const pairs = store.all('SELECT a, b, w FROM assoc WHERE w >= 2.5 ORDER BY w DESC LIMIT 40');
+  const pairs = store.all('SELECT a, b, w FROM brain_assoc WHERE user_id = ? AND w >= 2.5 ORDER BY w DESC LIMIT 40', uid);
   const newKeys = [];
   let thought = null;
   for (const p of pairs) {
@@ -315,7 +370,7 @@ function reflect() {
     }
   }
   if (!thought) {
-    const rare = store.all('SELECT word FROM lex WHERE freq <= 2 ORDER BY word LIMIT 60');
+    const rare = store.all('SELECT word FROM brain_lex WHERE user_id = ? AND freq <= 2 ORDER BY word LIMIT 60', uid);
     for (const r of rare) {
       const key = 'word+' + r.word;
       if (!askedSet.has(key)) {
@@ -327,134 +382,154 @@ function reflect() {
     }
   }
   if (newKeys.length) {
-    setMeta('thought_keys', [...askedSet].slice(-200).join('|'));
-    store.run('INSERT INTO memories (role, text, tokens, strength) VALUES (?, ?, ?, ?)',
-      'thought', thought, tokenize(thought).join(' '), 1.0);
+    setMeta('thought_keys_' + uid, [...askedSet].slice(-200).join('|'));
+    store.run('INSERT INTO brain_memories (user_id, role, text, tokens, strength) VALUES (?, ?, ?, ?, ?)',
+      uid, 'thought', thought, tokenize(thought).join(' '), 1.0);
   }
   return thought;
 }
 
-function reflectIfDue() {
-  const n = Number(getMeta('total_utterances', '0'));
-  if (n > 0 && n % 8 === 0) return reflect();
+function reflectIfDue(uid) {
+  const n = Number(getMeta('total_utterances_' + uid, '0'));
+  if (n > 0 && n % 8 === 0) return reflect(uid);
   return null;
 }
 
 /* ============ 主入口：思考并回应 ============ */
 
-function respond(rawText, sessionId) {
+function respond(rawText, sessionId, uid) {
   const text = String(rawText || '').trim().slice(0, 1000);
+  uid = uid || 0;
   if (!text) return { reply: '……', thought: null };
 
-  const sid = sessionId || 'default';
+  const sid = (sessionId || 'default');
   const lang = detectLang(text);
   const pack = tplPack(lang);
   const tokens = tokenize(text);
-  pushContext(sid, tokens, lang);
-  const ctx = sessionContext(sid);
+  pushContext(uid + '_' + sid, tokens, lang);
+  const ctx = sessionContext(uid + '_' + sid);
+  const cache = lexCache(uid);
 
-  const pending = getMeta('pending_' + sid, '');
+  const pending = getMeta('pending_' + uid + '_' + sid, '');
 
   if (pending) {
-    setMeta('pending_' + sid, '');
+    setMeta('pending_' + uid + '_' + sid, '');
     store.batch([
-      { sql: 'INSERT INTO qa (pattern, answer, score) VALUES (?, ?, 9)', params: [pending, text] },
-      { sql: 'INSERT INTO memories (role, text, tokens, strength) VALUES (?, ?, ?, ?)', params: ['mind', text, tokens.join(' '), 1.2] },
+      { sql: 'INSERT INTO brain_qa (user_id, pattern, answer, score) VALUES (?, ?, ?, 9)', params: [uid, pending, text] },
+      { sql: 'INSERT INTO brain_memories (user_id, role, text, tokens, strength) VALUES (?, ?, ?, ?, ?)', params: [uid, 'mind', text, tokens.join(' '), 1.2] },
     ]);
-    bumpMetaCounter('total_utterances', 1);
-    loadLexCache();
-    return { reply: pack.learned.replace('{q}', pending.slice(0, 60)).replace('{a}', text.slice(0, 60)), thought: reflectIfDue() };
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: pack.learned.replace('{q}', pending.slice(0, 60)).replace('{a}', text.slice(0, 60)), thought: reflectIfDue(uid) };
   }
 
-  const val = learnUtterance(text, tokens, sid);
-  bumpMetaCounter('total_utterances', 1);
-  loadLexCache();
+  const val = learnUtterance(uid, text, tokens, sid);
+  bumpMetaCounter('total_utterances_' + uid, 1);
 
   if (isQuestion(text)) {
-    const qa = bestQaMatch(tokens);
+    const qa = bestQaMatch(uid, cache, tokens);
     if (qa) {
-      store.run('UPDATE qa SET uses = uses + 1, score = score - 0.05 WHERE id = ?', qa.id);
-      return { reply: qa.answer, thought: reflectIfDue() };
+      store.run('UPDATE brain_qa SET uses = uses + 1, score = score - 0.05 WHERE id = ?', qa.id);
+      return { reply: qa.answer, ref: { type: 'qa', id: qa.id }, thought: reflectIfDue(uid) };
     }
-    const fact = bestFactMatch(tokens);
+    if (/什么意思|什么含义|什么意思啊/.test(normalize(text))) {
+      const hit = dict.explain(text);
+      if (hit) {
+        return { reply: pack.dictHit.replace('{word}', hit.word).replace('{pinyin}', hit.p).replace('{defs}', hit.d.slice(0, 200)), thought: reflectIfDue(uid) };
+      }
+    }
+    const fact = bestFactMatch(uid, cache, tokens);
     if (fact) {
-      return { reply: fact.statement, thought: reflectIfDue() };
+      return { reply: fact.statement, ref: { type: 'fact', id: fact.id }, thought: reflectIfDue(uid) };
     }
-    const mems = bestMemoryMatches(tokens, text, ctx.tokens);
+    const mems = bestMemoryMatches(uid, cache, tokens, text, ctx.tokens);
     if (mems.length && mems[0].sim >= 0.25) {
-      return { reply: composeRecall(pack, tokens, mems[0]), thought: reflectIfDue() };
+      return { reply: composeRecall(pack, cache, tokens, mems[0]), thought: reflectIfDue(uid) };
     }
-    setMeta('pending_' + sid, tokens.join(' '));
-    return { reply: pack.unknown, thought: reflectIfDue() };
+    setMeta('pending_' + uid + '_' + sid, tokens.join(' '));
+    return { reply: pack.unknown, thought: reflectIfDue(uid) };
   }
 
   const fact = extractFact(text);
   if (fact) {
+    const conflict = checkFactConflict(uid, cache, fact);
+    if (conflict) {
+      store.run("INSERT INTO brain_facts (user_id, subject, statement, tokens, status) VALUES (?, ?, ?, ?, 'pending')", uid, fact.subject, fact.statement, fact.tokens.join(' '));
+      const newId = Number(store.get('SELECT id FROM brain_facts WHERE user_id = ? AND status = ? ORDER BY id DESC LIMIT 1', uid, 'pending').id);
+      setMeta('conflict_old_' + newId, conflict.oldId);
+      return {
+        reply: pack.conflict.replace('{old}', conflict.oldStatement.slice(0, 80)).replace('{new}', fact.statement.slice(0, 80)),
+        ref: { type: 'fact', id: newId },
+        thought: reflectIfDue(uid),
+      };
+    }
     store.batch([
-      { sql: 'INSERT INTO facts (subject, statement, tokens) VALUES (?, ?, ?)', params: [fact.subject, fact.statement, fact.tokens.join(' ')] },
-      { sql: 'INSERT INTO memories (role, text, tokens, strength, valence) VALUES (?, ?, ?, ?, ?)', params: ['mind', fact.statement, fact.tokens.join(' '), 1.2, val] },
+      { sql: 'INSERT INTO brain_facts (user_id, subject, statement, tokens) VALUES (?, ?, ?, ?)', params: [uid, fact.subject, fact.statement, fact.tokens.join(' ')] },
+      { sql: 'INSERT INTO brain_memories (user_id, role, text, tokens, strength, valence) VALUES (?, ?, ?, ?, ?, ?)', params: [uid, 'mind', fact.statement, fact.tokens.join(' '), 1.2, val] },
     ]);
-    return { reply: pick(pack.feel.mid), thought: reflectIfDue() };
+    return { reply: pick(pack.feel.mid), thought: reflectIfDue(uid) };
   }
 
-  const mems = bestMemoryMatches(tokens, text, ctx.tokens);
+  const mems = bestMemoryMatches(uid, cache, tokens, text, ctx.tokens);
   let reply;
   if (mems.length && mems[0].sim >= 0.3) {
-    reply = composeRecall(pack, tokens, mems[0]);
+    reply = composeRecall(pack, cache, tokens, mems[0]);
   } else if (val <= -0.4) {
     reply = pick(pack.feel.neg);
   } else if (val >= 0.4) {
     reply = pick(pack.feel.pos);
   } else {
-    const novel = tokens.filter(t => (lexCache.get(t) || { freq: 1 }).freq <= 2);
-    reply = novel.length
-      ? pick(pack.guess).replace('{topic}', novel[0])
-      : pick(pack.feel.mid);
+    const novel = tokens.filter(t => (cache.get(t) || { freq: 1 }).freq <= 2);
+    const dictHit = novel.length ? dict.explain(novel[0]) : null;
+    if (dictHit) {
+      reply = pack.dictHit.replace('{word}', dictHit.word).replace('{pinyin}', dictHit.p).replace('{defs}', dictHit.d.slice(0, 120));
+    } else {
+      reply = novel.length
+        ? pick(pack.guess).replace('{topic}', novel[0])
+        : pick(pack.feel.mid);
+    }
   }
-  associateWithReply(tokens, reply);
-  store.run('INSERT INTO memories (role, text, tokens, strength, valence) VALUES (?, ?, ?, ?, ?)',
-    'mind', reply, tokenize(reply).join(' '), 0.8, val);
-  return { reply, thought: reflectIfDue() };
+  associateWithReply(uid, tokens, reply);
+  store.run('INSERT INTO brain_memories (user_id, role, text, tokens, strength, valence) VALUES (?, ?, ?, ?, ?, ?)',
+    uid, 'mind', reply, tokenize(reply).join(' '), 0.8, val);
+  return { reply, thought: reflectIfDue(uid) };
 }
 
 /* ============ 教学、反馈、状态 ============ */
 
-function teach(pattern, answer) {
+function teach(uid, pattern, answer) {
   const p = tokenize(pattern).join(' ');
   if (!p || !answer) return false;
-  store.run('INSERT INTO qa (pattern, answer, score) VALUES (?, ?, 9)', p, String(answer).slice(0, 1000));
+  store.run('INSERT INTO brain_qa (user_id, pattern, answer, score) VALUES (?, ?, ?, 9)', uid || 0, p, String(answer).slice(0, 1000));
   return true;
 }
 
-function feedback(text, delta) {
+function feedback(uid, text, delta) {
   const tokens = tokenize(text).slice(0, 10);
   if (!tokens.length) return false;
   const stmts = tokens.map(t => ({
-    sql: 'INSERT INTO lex (word, freq, valence) VALUES (?, 1, ?) ON CONFLICT(word) DO UPDATE SET valence = MAX(-1, MIN(1, valence + ?))',
-    params: [t, delta * 0.2, delta * 0.2],
+    sql: 'INSERT INTO brain_lex (user_id, word, freq, valence) VALUES (?, ?, 1, ?) ON CONFLICT(user_id, word) DO UPDATE SET valence = MAX(-1, MIN(1, valence + ?))',
+    params: [uid, t, delta * 0.2, delta * 0.2],
   }));
   store.batch(stmts);
-  loadLexCache();
+  loadLexCache(uid);
   return true;
 }
 
-function history(limit = 50) {
+function history(uid, limit = 50) {
   return store.all(
-    'SELECT id, role, text, created_at FROM memories WHERE role IN (?, ?, ?) ORDER BY id DESC LIMIT ?',
-    'user', 'mind', 'thought', Math.min(limit, 200)
+    "SELECT id, role, text, created_at FROM brain_memories WHERE user_id = ? AND role IN ('user', 'mind', 'thought') ORDER BY id DESC LIMIT ?",
+    uid, Math.min(limit, 200)
   ).reverse();
 }
 
-function stats() {
-  const m = store.get('SELECT COUNT(*) AS n FROM memories');
-  const v = store.get('SELECT COUNT(*) AS n FROM lex');
-  const q = store.get('SELECT COUNT(*) AS n FROM qa');
-  const a = store.get('SELECT COUNT(*) AS n FROM assoc');
-  const t = store.get('SELECT COUNT(*) AS n FROM memories WHERE role = ?', 'thought');
-  const f = store.get('SELECT COUNT(*) AS n FROM facts');
-  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n };
+function stats(uid) {
+  const m = store.get('SELECT COUNT(*) AS n FROM brain_memories WHERE user_id = ?', uid);
+  const v = store.get('SELECT COUNT(*) AS n FROM brain_lex WHERE user_id = ?', uid);
+  const q = store.get('SELECT COUNT(*) AS n FROM brain_qa WHERE user_id = ?', uid);
+  const a = store.get('SELECT COUNT(*) AS n FROM brain_assoc WHERE user_id = ?', uid);
+  const t = store.get("SELECT COUNT(*) AS n FROM brain_memories WHERE user_id = ? AND role = 'thought'", uid);
+  const f = store.get('SELECT COUNT(*) AS n FROM brain_facts WHERE user_id = ?', uid);
+  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size() };
 }
 
-loadLexCache();
-
-module.exports = { respond, teach, feedback, pendingFor: (s) => getMeta('pending_' + (s || 'default'), ''), history, stats, tokenize, normalize, detectLang, isQuestion };
+module.exports = { respond, teach, feedback, verify, history, stats, tokenize, normalize, detectLang, isQuestion };

@@ -4,47 +4,131 @@
   const input = document.getElementById('input');
   const sendBtn = document.getElementById('send');
   const statsEl = document.getElementById('stats');
+  const userArea = document.getElementById('userArea');
   const intro = document.getElementById('intro');
+  const authMask = document.getElementById('authMask');
+  const authTitle = document.getElementById('authTitle');
+  const authUser = document.getElementById('authUser');
+  const authPass = document.getElementById('authPass');
+  const authError = document.getElementById('authError');
+  const authGo = document.getElementById('authGo');
+  const authSwitch = document.getElementById('authSwitch');
+  const authClose = document.getElementById('authClose');
 
   let sessionId = localStorage.getItem('mind_session');
   if (!sessionId) {
     sessionId = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     localStorage.setItem('mind_session', sessionId);
   }
+  let token = localStorage.getItem('mind_token') || '';
+  let authMode = 'login';
+
+  function api(path, opts) {
+    opts = opts || {};
+    opts.headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+    if (token) opts.headers['Authorization'] = 'Bearer ' + token;
+    if (opts.body && typeof opts.body !== 'string') opts.body = JSON.stringify(opts.body);
+    return fetch(path, opts);
+  }
 
   let lastUserText = '';
   let lastTook = null;
 
-  function addBubble(role, text) {
+  function renderUserArea(user) {
+    userArea.textContent = '';
+    if (user) {
+      const name = document.createElement('span');
+      name.textContent = '👤 ' + user.username;
+      name.style.cursor = 'default';
+      const out = document.createElement('span');
+      out.textContent = '退出';
+      out.onclick = () => {
+        api('/api/logout', { method: 'POST' });
+        token = '';
+        localStorage.removeItem('mind_token');
+        renderUserArea(null);
+        loadHistory();
+      };
+      userArea.append(name, out);
+    } else {
+      const btn = document.createElement('span');
+      btn.textContent = '登录 / 注册';
+      btn.onclick = () => openAuth('login');
+      userArea.appendChild(btn);
+    }
+  }
+
+  function openAuth(mode) {
+    authMode = mode;
+    authTitle.textContent = mode === 'login' ? '登录' : '注册新账号';
+    authGo.textContent = mode === 'login' ? '登录' : '注册并登录';
+    authSwitch.textContent = mode === 'login' ? '没有账号？去注册' : '已有账号？去登录';
+    authError.textContent = '';
+    authMask.hidden = false;
+  }
+  authSwitch.onclick = () => openAuth(authMode === 'login' ? 'register' : 'login');
+  authClose.onclick = () => { authMask.hidden = true; };
+  authGo.onclick = async () => {
+    authError.textContent = '';
+    try {
+      const r = await api('/api/' + authMode, {
+        method: 'POST',
+        body: { username: authUser.value.trim(), password: authPass.value },
+      });
+      const data = await r.json();
+      if (data.error) { authError.textContent = data.error; return; }
+      token = data.token;
+      localStorage.setItem('mind_token', token);
+      authMask.hidden = true;
+      renderUserArea(data.user);
+      loadHistory();
+      refreshStats();
+    } catch (e) {
+      authError.textContent = '网络错误，再试一次';
+    }
+  };
+
+  function addBubble(role, text, ref) {
     if (intro.parentNode) intro.remove();
     const div = document.createElement('div');
     div.className = 'msg ' + role;
     div.textContent = text;
-    if (role === 'mind') attachMindTools(div, text);
+    if (role === 'mind') attachMindTools(div, text, ref);
     chat.appendChild(div);
     chat.scrollTop = chat.scrollHeight;
     return div;
   }
 
-  function attachMindTools(div, text) {
+  function attachMindTools(div, text, ref) {
     const tools = document.createElement('div');
     tools.className = 'tools';
+    if (ref && ref.id) {
+      const right = document.createElement('span');
+      right.className = 'v-right';
+      right.textContent = '✓ 对';
+      right.onclick = (e) => { e.stopPropagation(); sendVerify(ref, 'right'); };
+      const wrong = document.createElement('span');
+      wrong.className = 'v-wrong';
+      wrong.textContent = '✗ 错';
+      wrong.onclick = (e) => { e.stopPropagation(); sendVerify(ref, 'wrong'); };
+      tools.append(right, wrong);
+    }
     const up = document.createElement('span');
+    up.className = 'fb';
     up.textContent = '👍';
-    up.onclick = () => sendFeedback(text, 'up');
+    up.onclick = (e) => { e.stopPropagation(); sendFeedback(text, 'up'); };
     const down = document.createElement('span');
+    down.className = 'fb';
     down.textContent = '👎';
-    down.onclick = () => sendFeedback(text, 'down');
+    down.onclick = (e) => { e.stopPropagation(); sendFeedback(text, 'down'); };
     const teach = document.createElement('span');
+    teach.className = 'teach';
     teach.textContent = '✏️ 教我';
-    teach.onclick = () => {
+    teach.onclick = (e) => {
+      e.stopPropagation();
       const better = prompt('它应该怎么回答？\n\n（针对你这句话：「' + lastUserText.slice(0, 40) + '」）');
       if (better && better.trim()) {
-        fetch('/api/teach', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ pattern: lastUserText, answer: better.trim() }),
-        }).then(refreshStats);
+        api('/api/teach', { method: 'POST', body: { pattern: lastUserText, answer: better.trim() } }).then(refreshStats);
       }
     };
     tools.append(up, down, teach);
@@ -52,12 +136,12 @@
     div.onclick = () => div.classList.toggle('selected');
   }
 
+  function sendVerify(ref, verdict) {
+    api('/api/verify', { method: 'POST', body: { type: ref.type, id: ref.id, verdict } }).then(refreshStats);
+  }
+
   function sendFeedback(text, kind) {
-    fetch('/api/feedback', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, kind }),
-    });
+    api('/api/feedback', { method: 'POST', body: { text, kind } });
   }
 
   let busy = false;
@@ -74,20 +158,13 @@
     chat.appendChild(typing);
     chat.scrollTop = chat.scrollHeight;
 
-    fetch('/api/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sessionId, text }),
-    })
+    api('/api/chat', { method: 'POST', body: { sessionId, text } })
       .then(r => r.json())
       .then(data => {
         typing.remove();
-        if (data.reply) addBubble('mind', data.reply);
+        if (data.reply) addBubble('mind', data.reply, data.ref);
         if (data.thought) addBubble('thought', data.thought);
-        if (typeof data.took_ms === 'number') {
-          statsEl.setAttribute('data-took', '');
-          lastTook = data.took_ms;
-        }
+        if (typeof data.took_ms === 'number') lastTook = data.took_ms;
         refreshStats();
       })
       .catch(() => {
@@ -98,11 +175,30 @@
   }
 
   function refreshStats() {
-    fetch('/api/state')
+    api('/api/state')
       .then(r => r.json())
       .then(s => {
-        statsEl.textContent = '记忆 ' + s.memories + ' · 词汇 ' + s.vocab + ' · 问答 ' + s.qa + ' · 联想 ' + s.associations + ' · 知识 ' + (s.facts || 0) +
+        statsEl.textContent = '词典 ' + s.dict + ' · 记忆 ' + s.memories + ' · 词汇 ' + s.vocab +
+          ' · 问答 ' + s.qa + ' · 知识 ' + s.facts + ' · 联想 ' + s.associations +
           (lastTook !== null ? ' · 反应 ' + lastTook + 'ms' : '');
+      })
+      .catch(() => {});
+  }
+
+  function loadHistory() {
+    api('/api/history')
+      .then(r => r.json())
+      .then(data => {
+        chat.querySelectorAll('.msg').forEach(el => el.remove());
+        const msgs = data.messages || [];
+        for (const m of msgs) {
+          if (m.role === 'user') addBubble('user', m.text);
+          else if (m.role === 'mind') addBubble('mind', m.text);
+          else if (m.role === 'thought') addBubble('thought', m.text);
+        }
+        if (!msgs.length) {
+          addBubble('mind', '你好。我是一张白纸，什么都不懂。但你说的话我都会记住，也会自己想问题。你愿意教我吗？');
+        }
       })
       .catch(() => {});
   }
@@ -110,19 +206,18 @@
   sendBtn.onclick = send;
   input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
 
-  fetch('/api/history')
-    .then(r => r.json())
-    .then(data => {
-      for (const m of (data.messages || [])) {
-        if (m.role === 'user') addBubble('user', m.text);
-        else if (m.role === 'mind') addBubble('mind', m.text);
-        else if (m.role === 'thought') addBubble('thought', m.text);
-      }
-      if (!data.messages || !data.messages.length) {
-        addBubble('mind', '你好。我是一张白纸，什么都不懂。但你说的话我都会记住，也会自己想问题。你愿意教我吗？');
-      }
-    })
-    .catch(() => {});
-
+  token = localStorage.getItem('mind_token') || '';
+  if (token) {
+    api('/api/me').then(r => r.json()).then(me => {
+      if (me.guest) { token = ''; localStorage.removeItem('mind_token'); renderUserArea(null); openAuth('login'); }
+      else renderUserArea({ username: me.username });
+      loadHistory();
+      refreshStats();
+    }).catch(() => { loadHistory(); });
+  } else {
+    renderUserArea(null);
+    openAuth('login');
+    loadHistory();
+  }
   refreshStats();
 })();

@@ -6,6 +6,8 @@
   --text: #e8e9ee;
   --dim: #8a8fa3;
   --accent: #7aa2f7;
+  --good: #7dc98f;
+  --bad: #e08282;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; }
@@ -21,7 +23,11 @@ header {
   background: var(--panel);
   border-bottom: 1px solid #262935;
 }
+.header-row { display: flex; justify-content: space-between; align-items: center; }
 .title { font-size: 17px; font-weight: 600; }
+.user-area { font-size: 13px; color: var(--dim); }
+.user-area span { cursor: pointer; margin-left: 10px; }
+.user-area span:hover { color: var(--accent); }
 .stats { margin-top: 4px; font-size: 12px; color: var(--dim); }
 main {
   flex: 1;
@@ -34,7 +40,7 @@ main {
 .intro {
   color: var(--dim);
   font-size: 13px;
-  line-height: 1.8;
+  line-height: 1.9;
   text-align: center;
   padding: 20px 10px;
   border: 1px dashed #2c2f3d;
@@ -74,12 +80,14 @@ main {
   display: none;
   gap: 12px;
   margin-top: 6px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--dim);
 }
 .msg.mind:hover .tools, .msg.mind.selected .tools { display: flex; }
 .msg .tools span { cursor: pointer; user-select: none; }
-.msg .tools span:hover { color: var(--accent); }
+.msg .tools .v-right:hover { color: var(--good); }
+.msg .tools .v-wrong:hover { color: var(--bad); }
+.msg .tools .teach:hover, .msg .tools .fb:hover { color: var(--accent); }
 footer {
   display: flex;
   gap: 8px;
@@ -110,3 +118,46 @@ footer {
   flex-shrink: 0;
 }
 .typing { color: var(--dim); font-size: 13px; align-self: flex-start; padding: 4px 8px; }
+
+.modal-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+.modal {
+  background: var(--panel);
+  border: 1px solid #2f3342;
+  border-radius: 16px;
+  padding: 24px;
+  width: min(92vw, 340px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.modal-title { font-size: 18px; font-weight: 600; text-align: center; }
+.modal input {
+  background: #22242e;
+  border: 1px solid #2f3342;
+  border-radius: 10px;
+  padding: 11px 14px;
+  color: var(--text);
+  font-size: 15px;
+  outline: none;
+}
+.modal input:focus { border-color: var(--accent); }
+.auth-error { color: var(--bad); font-size: 13px; min-height: 16px; }
+.auth-btn {
+  border: 1px solid #2f3342;
+  background: #22242e;
+  color: var(--text);
+  border-radius: 10px;
+  padding: 11px;
+  font-size: 15px;
+  cursor: pointer;
+}
+.auth-btn.primary { background: var(--accent); color: #0e0f13; border: none; font-weight: 600; }
+.auth-btn.ghost { border: none; background: transparent; color: var(--dim); font-size: 13px; }

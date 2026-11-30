@@ -8,20 +8,37 @@
 </head>
 <body>
   <header>
-    <div class="title">🤍 白纸之心</div>
-    <div class="stats" id="stats">记忆 0 · 词汇 0 · 问答 0</div>
+    <div class="header-row">
+      <div class="title">🤍 白纸之心</div>
+      <div class="user-area" id="userArea"></div>
+    </div>
+    <div class="stats" id="stats"></div>
   </header>
   <main id="chat">
     <div class="intro" id="intro">
       这是一个完全空白的 AI：没有性格，没有记忆，不借用任何别的 AI。<br>
-      它天生只有学习、记忆、联想、情绪感知和思考的能力。<br>
-      你说的每一句话都会成为它的一部分。直接开始聊天吧。
+      它天生只有学习、记忆、联想、情绪感知、对错判断和思考的能力。<br>
+      内置 19 万条中文词典，可以随时查词义。<br>
+      <b>登录</b>后它的大脑只属于你，聊天记录永久保存。直接开始聊天吧。
     </div>
   </main>
   <footer>
     <input id="input" type="text" placeholder="说点什么…" autocomplete="off" maxlength="500">
     <button id="send" aria-label="发送">➤</button>
   </footer>
+
+  <div class="modal-mask" id="authMask" hidden>
+    <div class="modal">
+      <div class="modal-title" id="authTitle">登录</div>
+      <input id="authUser" type="text" placeholder="用户名（2-20位）" autocomplete="username">
+      <input id="authPass" type="password" placeholder="密码（至少6位）" autocomplete="current-password">
+      <div class="auth-error" id="authError"></div>
+      <button class="auth-btn primary" id="authGo">登录</button>
+      <button class="auth-btn" id="authSwitch">没有账号？去注册</button>
+      <button class="auth-btn ghost" id="authClose">先逛逛（游客模式）</button>
+    </div>
+  </div>
+
   <script src="/app.js"></script>
 </body>
 </html>

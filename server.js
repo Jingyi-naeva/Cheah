@@ -3,6 +3,8 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const mind = require('./src/mind');
+const auth = require('./src/auth');
+const store = require('./src/store');
 
 const PORT = Number(process.env.PORT || 3000);
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -59,39 +61,63 @@ function serveStatic(req, res, urlPath) {
   });
 }
 
-async function handleApi(req, res, urlPath) {
+async function handleApi(req, res, urlPath, uid) {
   let body = {};
   if (req.method === 'POST') {
     try { body = JSON.parse(await readBody(req) || '{}'); }
     catch { return json(res, 400, { error: 'bad json' }); }
   }
 
+  if (urlPath === '/api/register' && req.method === 'POST') {
+    const out = auth.register(String(body.username || '').trim(), String(body.password || ''));
+    return json(res, out.error ? 400 : 200, out);
+  }
+
+  if (urlPath === '/api/login' && req.method === 'POST') {
+    const out = auth.login(String(body.username || '').trim(), String(body.password || ''));
+    return json(res, out.error ? 400 : 200, out);
+  }
+
+  if (urlPath === '/api/logout' && req.method === 'POST') {
+    return json(res, 200, { ok: auth.logout(req) });
+  }
+
+  if (urlPath === '/api/me' && req.method === 'GET') {
+    const user = uid ? store.get('SELECT username FROM users WHERE id = ?', uid) : null;
+    return json(res, 200, { uid, guest: uid === 0, username: user ? user.username : null });
+  }
+
   if (urlPath === '/api/chat' && req.method === 'POST') {
     const text = String(body.text || '').trim();
     if (!text) return json(res, 400, { error: 'empty' });
     const t0 = Date.now();
-    const out = mind.respond(text, String(body.sessionId || ''));
+    const out = mind.respond(text, String(body.sessionId || ''), uid);
     out.took_ms = Date.now() - t0;
     return json(res, 200, out);
   }
 
   if (urlPath === '/api/teach' && req.method === 'POST') {
-    const ok = mind.teach(String(body.pattern || ''), String(body.answer || '').trim());
+    const ok = mind.teach(uid, String(body.pattern || ''), String(body.answer || '').trim());
     return json(res, ok ? 200 : 400, { ok });
   }
 
   if (urlPath === '/api/feedback' && req.method === 'POST') {
     const delta = body.kind === 'up' ? 1 : body.kind === 'down' ? -1 : 0;
     if (!delta) return json(res, 400, { error: 'kind must be up or down' });
-    return json(res, 200, { ok: mind.feedback(String(body.text || ''), delta) });
+    return json(res, 200, { ok: mind.feedback(uid, String(body.text || ''), delta) });
+  }
+
+  if (urlPath === '/api/verify' && req.method === 'POST') {
+    const ok = mind.verify(uid, String(body.type || ''), Number(body.id || 0), body.verdict === 'right' ? 'right' : 'wrong');
+    return json(res, ok ? 200 : 400, { ok });
   }
 
   if (urlPath === '/api/history' && req.method === 'GET') {
-    return json(res, 200, { messages: mind.history(60) });
+    return json(res, 200, { messages: mind.history(uid, 60) });
   }
 
   if (urlPath === '/api/state' && req.method === 'GET') {
-    return json(res, 200, mind.stats());
+    return json(res, 200, mind.stats(uid));
   }
 
   return json(res, 404, { error: 'not found' });
@@ -103,7 +129,8 @@ const server = http.createServer(async (req, res) => {
     if (urlPath.startsWith('/api/')) {
       const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '?').split(',')[0].trim();
       if (rateLimited(ip)) return json(res, 429, { error: '太快了，休息一下' });
-      return await handleApi(req, res, urlPath);
+      const uid = auth.authUid(req);
+      return await handleApi(req, res, urlPath, uid);
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); res.end(); return; }
     return serveStatic(req, res, urlPath);

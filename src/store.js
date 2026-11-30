@@ -7,8 +7,21 @@ const TURSO_URL = (process.env.TURSO_DATABASE_URL || '').trim().replace(/\/+$/, 
 const TURSO_TOKEN = process.env.TURSO_AUTH_TOKEN || '';
 
 const SCHEMA = `
-CREATE TABLE IF NOT EXISTS memories (
+CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
+  username TEXT UNIQUE NOT NULL,
+  pass_hash TEXT NOT NULL,
+  salt TEXT NOT NULL,
+  created_at TEXT DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS sessions (
+  token TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL,
+  expires_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS brain_memories (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER DEFAULT 0,
   role TEXT NOT NULL,
   text TEXT NOT NULL,
   tokens TEXT DEFAULT '',
@@ -17,33 +30,41 @@ CREATE TABLE IF NOT EXISTS memories (
   session_id TEXT DEFAULT '',
   created_at TEXT DEFAULT (datetime('now'))
 );
-CREATE INDEX IF NOT EXISTS idx_mem_id ON memories(id DESC);
-CREATE TABLE IF NOT EXISTS assoc (
-  a TEXT NOT NULL,
-  b TEXT NOT NULL,
-  w REAL DEFAULT 1,
-  PRIMARY KEY (a, b)
-);
-CREATE TABLE IF NOT EXISTS qa (
+CREATE INDEX IF NOT EXISTS idx_bmem_uid ON brain_memories(user_id, id DESC);
+CREATE TABLE IF NOT EXISTS brain_qa (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER DEFAULT 0,
   pattern TEXT NOT NULL,
   answer TEXT NOT NULL,
   score REAL DEFAULT 8,
   uses INTEGER DEFAULT 0,
+  status TEXT DEFAULT 'ok',
   created_at TEXT DEFAULT (datetime('now'))
 );
-CREATE INDEX IF NOT EXISTS idx_qa_score ON qa(score DESC);
-CREATE TABLE IF NOT EXISTS facts (
+CREATE INDEX IF NOT EXISTS idx_bqa_uid ON brain_qa(user_id, score DESC);
+CREATE TABLE IF NOT EXISTS brain_facts (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER DEFAULT 0,
   subject TEXT NOT NULL,
   statement TEXT NOT NULL,
   tokens TEXT DEFAULT '',
+  status TEXT DEFAULT 'ok',
   created_at TEXT DEFAULT (datetime('now'))
 );
-CREATE TABLE IF NOT EXISTS lex (
-  word TEXT PRIMARY KEY,
+CREATE INDEX IF NOT EXISTS idx_bfacts_uid ON brain_facts(user_id, id DESC);
+CREATE TABLE IF NOT EXISTS brain_assoc (
+  user_id INTEGER DEFAULT 0,
+  a TEXT NOT NULL,
+  b TEXT NOT NULL,
+  w REAL DEFAULT 1,
+  PRIMARY KEY (user_id, a, b)
+);
+CREATE TABLE IF NOT EXISTS brain_lex (
+  user_id INTEGER DEFAULT 0,
+  word TEXT NOT NULL,
   freq INTEGER DEFAULT 1,
-  valence REAL DEFAULT 0
+  valence REAL DEFAULT 0,
+  PRIMARY KEY (user_id, word)
 );
 CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);
 `;
@@ -127,8 +148,7 @@ function makeSyncHttpDriver(baseUrl, token) {
     const data = JSON.parse(text);
     const r0 = data.results && data.results[0];
     if (!r0 || r0.type !== 'ok') throw new Error('Turso: ' + JSON.stringify(r0 || data).slice(0, 200));
-    const result = r0.response.result;
-    return { changes: result.affected_row_count || 0, lastInsertRowid: 0, rows: result };
+    return { changes: r0.response.result.affected_row_count || 0, rows: r0.response.result };
   }
   function rowToObj(result) {
     if (!result || !result.rows || !result.rows.length) return null;
@@ -143,27 +163,25 @@ function makeSyncHttpDriver(baseUrl, token) {
     return result.rows.map(r => { const o = {}; names.forEach((n, i) => o[n] = fromVal(r[i])); return o; });
   }
 
-  function executeBatch(statements) {
-    const stmts = statements.map(s => ({ type: 'execute', stmt: { sql: s.sql, args: s.params.map(toArg) } }));
-    stmts.push({ type: 'close' });
-    const { status, text } = syncFetch(baseUrl + '/v2/pipeline', {
-      method: 'POST',
-      headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ requests: stmts }),
-    });
-    if (status !== 200) throw new Error('Turso HTTP ' + status + ': ' + String(text).slice(0, 200));
-    const data = JSON.parse(text);
-    for (const r of (data.results || [])) {
-      if (r.type !== 'ok') throw new Error('Turso batch: ' + JSON.stringify(r).slice(0, 200));
-    }
-    return data.results || [];
-  }
-
   return {
     all(sql, ...p) { return rowsToObjs(execute(sql, p).rows); },
     get(sql, ...p) { return rowToObj(execute(sql, p).rows); },
     run(sql, ...p) { return execute(sql, p); },
-    batch(statements) { return executeBatch(statements); },
+    batch(statements) {
+      const stmts = statements.map(s => ({ type: 'execute', stmt: { sql: s.sql, args: s.params.map(toArg) } }));
+      stmts.push({ type: 'close' });
+      const { status, text } = syncFetch(baseUrl + '/v2/pipeline', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ requests: stmts }),
+      });
+      if (status !== 200) throw new Error('Turso HTTP ' + status + ': ' + String(text).slice(0, 200));
+      const data = JSON.parse(text);
+      for (const r of (data.results || [])) {
+        if (r.type !== 'ok') throw new Error('Turso batch: ' + JSON.stringify(r).slice(0, 200));
+      }
+      return data.results || [];
+    },
     init() {
       for (const stmt of SCHEMA.split(';').map(s => s.trim()).filter(Boolean)) {
         const { status, text } = syncFetch(baseUrl + '/v2/pipeline', {
