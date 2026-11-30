@@ -13,6 +13,7 @@
   }
 
   let lastUserText = '';
+  let lastTook = null;
 
   function addBubble(role, text) {
     if (intro.parentNode) intro.remove();
@@ -83,6 +84,10 @@
         typing.remove();
         if (data.reply) addBubble('mind', data.reply);
         if (data.thought) addBubble('thought', data.thought);
+        if (typeof data.took_ms === 'number') {
+          statsEl.setAttribute('data-took', '');
+          lastTook = data.took_ms;
+        }
         refreshStats();
       })
       .catch(() => {
@@ -96,7 +101,8 @@
     fetch('/api/state')
       .then(r => r.json())
       .then(s => {
-        statsEl.textContent = '记忆 ' + s.memories + ' · 词汇 ' + s.vocab + ' · 问答 ' + s.qa + ' · 联想 ' + s.associations;
+        statsEl.textContent = '记忆 ' + s.memories + ' · 词汇 ' + s.vocab + ' · 问答 ' + s.qa + ' · 联想 ' + s.associations + ' · 知识 ' + (s.facts || 0) +
+          (lastTook !== null ? ' · 反应 ' + lastTook + 'ms' : '');
       })
       .catch(() => {});
   }

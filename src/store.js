@@ -33,6 +33,13 @@ CREATE TABLE IF NOT EXISTS qa (
   created_at TEXT DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_qa_score ON qa(score DESC);
+CREATE TABLE IF NOT EXISTS facts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  subject TEXT NOT NULL,
+  statement TEXT NOT NULL,
+  tokens TEXT DEFAULT '',
+  created_at TEXT DEFAULT (datetime('now'))
+);
 CREATE TABLE IF NOT EXISTS lex (
   word TEXT PRIMARY KEY,
   freq INTEGER DEFAULT 1,

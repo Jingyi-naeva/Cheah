@@ -69,7 +69,9 @@ async function handleApi(req, res, urlPath) {
   if (urlPath === '/api/chat' && req.method === 'POST') {
     const text = String(body.text || '').trim();
     if (!text) return json(res, 400, { error: 'empty' });
+    const t0 = Date.now();
     const out = mind.respond(text, String(body.sessionId || ''));
+    out.took_ms = Date.now() - t0;
     return json(res, 200, out);
   }
 
