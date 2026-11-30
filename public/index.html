@@ -1,90 +1,27 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>🏠 AI 之家 — 从零创造并训练你自己的 AI</title>
-<link rel="stylesheet" href="/style.css">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>白纸之心</title>
+  <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<div id="auth-screen" class="auth-screen hidden">
-  <div class="auth-card">
-    <div class="auth-logo">🏠 <span>AI 之家</span></div>
-    <div class="auth-sub">从零创造并训练你自己的 AI</div>
-    <div class="tabs">
-      <button id="tab-login" class="tab active">登录</button>
-      <button id="tab-register" class="tab">注册</button>
-    </div>
-    <input id="auth-username" placeholder="用户名" autocomplete="username">
-    <input id="auth-password" type="password" placeholder="密码（至少 6 位）" autocomplete="current-password">
-    <button id="auth-submit" class="btn primary big">登录</button>
-    <div id="auth-error" class="error"></div>
-  </div>
-</div>
-
-<div id="app" class="app hidden">
-  <aside class="sidebar">
-    <div class="side-head">
-      <span class="logo">🏠 AI 之家</span>
-      <button id="logout-btn" class="icon-btn" title="退出">⎋</button>
-    </div>
-    <div class="side-section">
-      <div class="side-label"><span>住户</span>
-        <button id="new-bot-btn" class="mini-btn" title="从零创造新 AI">＋</button>
-        <button id="import-btn" class="mini-btn" title="导入大脑文件">🧠</button></div>
-      <div id="bot-list" class="bot-list"></div>
-    </div>
-    <div class="side-foot hint">🧠 = 导入大脑文件（从其他网站搬家来的 AI 也能住进来）</div>
-  </aside>
-
-  <main class="main">
-    <div id="empty-state" class="empty-state">
-      <div class="empty-inner">
-        <div class="empty-logo">🏠</div>
-        <h2>AI 之家</h2>
-        <p class="hint">从零创造一个 AI，和它聊天、教它东西——它越学越像你想要的样子。<br>训练好还能导出「大脑文件」，带去任何别的网站。</p>
-        <button id="empty-new-bot" class="btn primary">🧬 从零创造你的 AI</button>
-      </div>
-    </div>
-
-    <div id="chat-view" class="chat-view hidden">
-      <header class="chat-head">
-        <div class="chat-title-wrap">
-          <div id="bot-title" class="chat-title">—</div>
-          <div id="bot-sub" class="chat-scene">—</div>
-        </div>
-        <div class="chat-head-actions">
-          <button id="bot-export-btn" class="mini-btn" title="导出大脑文件">🧠 导出</button>
-          <button id="bot-settings-btn" class="icon-btn" title="AI 设置">⚙</button>
-        </div>
-      </header>
-      <div class="chat-body">
-        <div class="chat-left">
-          <div class="chat-left-head">
-            <b>🎓 训练 <span id="train-count" class="sub"></span></b>
-            <button id="bot-teach-btn" class="mini-btn">＋ 教它</button>
-          </div>
-          <div id="training-list" class="training-list"></div>
-          <button id="bot-clear-chat" class="mini-btn chat-clear">🗑 清空聊天记录</button>
-        </div>
-        <div class="chat-main">
-          <div id="messages" class="messages"></div>
-          <div class="input-area">
-            <div class="input-row">
-              <textarea id="chat-input" rows="2" placeholder="和你的 AI 聊聊，不满意就教它…（Enter 发送，Shift+Enter 换行）"></textarea>
-              <button id="send-btn" class="btn primary send-btn">发送</button>
-            </div>
-          </div>
-        </div>
-      </div>
+  <header>
+    <div class="title">🤍 白纸之心</div>
+    <div class="stats" id="stats">记忆 0 · 词汇 0 · 问答 0</div>
+  </header>
+  <main id="chat">
+    <div class="intro" id="intro">
+      这是一个完全空白的 AI：没有性格，没有记忆，不借用任何别的 AI。<br>
+      它天生只有学习、记忆、联想、情绪感知和思考的能力。<br>
+      你说的每一句话都会成为它的一部分。直接开始聊天吧。
     </div>
   </main>
-</div>
-
-<div id="modal-root" class="modal-root hidden"><div class="modal-card" id="modal-card"></div></div>
-<div id="toast" class="toast hidden"></div>
-
-<script src="/app.js"></script>
+  <footer>
+    <input id="input" type="text" placeholder="说点什么…" autocomplete="off" maxlength="500">
+    <button id="send" aria-label="发送">➤</button>
+  </footer>
+  <script src="/app.js"></script>
 </body>
 </html>

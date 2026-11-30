@@ -1,10 +1,11 @@
 {
-  "name": "ai-home",
+  "name": "blank-mind",
   "version": "1.0.0",
-  "description": "AI 之家 — 从零创造、训练你的角色 AI，并让它们住在这里（零依赖，Node 22+）",
+  "description": "白纸之心 — 一个从零开始自己学习的聊天 AI（零依赖，Node 22+，不调用任何外部 AI）",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node test.js"
   },
   "engines": { "node": ">=22.5" },
   "license": "MIT"
