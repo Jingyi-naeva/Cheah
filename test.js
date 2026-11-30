@@ -17,8 +17,9 @@ assert(r2.reply === '天空是蓝色的', '教过的问答应召回, got: ' + r2
 
 mind.respond('今天天气真好，我很开心', 's1', 0);
 
+const HONEST_RE = /(不会|不知道|答不上来|空白|不太确定|不确定|编)/;
 const r4 = mind.respond('1加1等于几？', 's1', 0);
-assert(r4.reply.includes('还不会'), '未知问题应请求教学, got: ' + r4.reply);
+assert(HONEST_RE.test(r4.reply), '未知问题应诚实承认不编造, got: ' + r4.reply);
 
 const r5 = mind.respond('1加1等于2', 's1', 0);
 assert(r5.reply.includes('学会'), '紧随其后的答案应被学会, got: ' + r5.reply);
@@ -65,6 +66,30 @@ assert(re3.reply.toLowerCase().includes('animal'), '英文问答应能学会并�
 assert(mind.tokenize('猫は可愛いです').length > 0, '日文应可分词');
 assert(mind.respond('안녕하세요', 's6', 0).reply.length > 0, '韩文输入应有回应');
 assert(mind.respond('Привет', 's6', 0).reply.length > 0, '俄文输入应有回应');
+
+/* 诚实系统：同一会话连续问未知的是非题，措辞不重复 */
+const h1 = mind.respond('薛定谐的猫是程序员吗？', 's11', 0);
+const h2 = mind.respond('薛定谐的猫是程序员吗？', 's11', 0);
+assert(HONEST_RE.test(h1.reply) && HONEST_RE.test(h2.reply), '未知是非题应诚实承认, got: ' + h1.reply + ' / ' + h2.reply);
+assert(h1.reply !== h2.reply, '诚实表达不应重复同一句, got: ' + h1.reply + ' / ' + h2.reply);
+
+/* 逻辑推理：直接确认 + 传递推理 + 已知异议 */
+mind.respond('金鱼是一种动物', 's8', 0);
+const rright = mind.respond('金鱼是动物吗？', 's8', 0);
+assert(rright.reply.includes('对'), '已知事实应直接确认, got: ' + rright.reply);
+
+mind.respond('动物是一种生物', 's8', 0);
+const rinfer = mind.respond('金鱼是生物吗？', 's8', 0);
+assert(rinfer.reply.includes('推理') && rinfer.reply.includes('生物'), '应能传递推理并声明是自己推的, got: ' + rinfer.reply);
+
+const rdis = mind.respond('金鱼是矿物吗？', 's8', 0);
+assert(rdis.reply.includes('不一样') && rdis.reply.includes('矿物'), '与已知事实矛盾应诚实指出而不附和, got: ' + rdis.reply);
+
+/* 理性+感性中立：正反两面的记忆 → 不下结论 */
+mind.respond('我喜欢猫', 's10', 0);
+mind.respond('我讨厌猫', 's10', 0);
+const rop = mind.respond('猫好不好？', 's10', 0);
+assert(rop.reply.includes('中立'), '正反意见并存时应保持中立不下结论, got: ' + rop.reply);
 
 mind.feedback(0, '今天天气真好', 1);
 const s = mind.stats(0);

@@ -35,6 +35,24 @@ const TEMPLATES = {
     },
     learned: '学会了。下次再问「{q}」我就知道怎么答了。',
     unknown: '这个我还不会。把答案直接发给我，我就学会了；或者换个说法再问一次。',
+    honest: [
+      '老实说，这个我不知道。我不想乱猜。',
+      '这个我还没学会，先承认：我不会。',
+      '我的脑袋里还没有这块，答不上来。',
+      '这超出我目前学过的范围了，我编不出来。',
+      '我不确定，与其瞎说不如承认不懂。',
+      '这里我一片空白。你教我，我就学会了。',
+      '这个问题我不会。我不会编答案骗你。',
+    ],
+    uncertain: '我不太确定。我只记得：「{mem}」',
+    confirmRight: '对。我学到的是：{statement}',
+    disagreeKnown: '不对吧？我学到的却是：「{statement}」，跟你说的「{o}」不一样。我不会乱改答案，你再教教我？',
+    infer: '我没直接学过，但我试着推理：{a}，而且{b}，所以我推断「{s}」很可能是「{o}」。这是我自己推的，不一定对，请你判定。',
+    opinion: {
+      both: '关于「{topic}」，我听过两种说法。有人说「{p}」，也有人说「{n}」。我保持中立，不下结论，由你自己判断。',
+      posOnly: '关于「{topic}」，我只听过正面的说法：「{p}」。反面我没学过，所以我不下结论。',
+      negOnly: '关于「{topic}」，我只听过负面的说法：「{n}」。正面我没学过，所以我不下结论。',
+    },
   },
   en: {
     recall: [
@@ -56,6 +74,22 @@ const TEMPLATES = {
     },
     learned: 'Learned. Next time someone asks "{q}" I will know.',
     unknown: 'I do not know this yet. Send me the answer and I will learn it, or ask another way.',
+    honest: [
+      'To be honest, I do not know this yet.',
+      'I have not learned that — I would rather admit it than make things up.',
+      'That is beyond what I have learned so far.',
+      'My mind is blank here. Teach me and I will learn.',
+      'I am not sure, so I will not guess.',
+    ],
+    uncertain: 'I am not sure. I only recall: "{mem}"',
+    confirmRight: 'Right — what I learned is: {statement}',
+    disagreeKnown: 'Hmm, what I learned is "{statement}", which differs from "{o}". I will not change my answer without being taught.',
+    infer: 'I never learned this directly, but let me reason: {a}, and {b}, so I infer "{s}" is probably "{o}". This is my own inference — please judge.',
+    opinion: {
+      both: 'About "{topic}": some said "{p}", others said "{n}". I stay neutral and leave it to you.',
+      posOnly: 'About "{topic}" I only heard positive things: "{p}". No counterpoint learned, so I will not conclude.',
+      negOnly: 'About "{topic}" I only heard negative things: "{n}". No counterpoint learned, so I will not conclude.',
+    },
   },
   mirror: {
     recall: ['{mem}'],
@@ -65,8 +99,16 @@ const TEMPLATES = {
     feel: { pos: ['{mem}'], neg: ['{mem}'], mid: ['{mem}'] },
     learned: '{q} → {a}',
     unknown: '?',
+    honest: ['?'],
+    uncertain: '{mem}',
+    confirmRight: '{statement}',
+    disagreeKnown: '{statement} ≠ {o}',
+    infer: '{a} + {b} → {s} = {o}?',
+    opinion: { both: '{p} / {n}', posOnly: '{p}', negOnly: '{n}' },
   },
 };
+
+const OPINION_RE = /(好不好|好吗|对不对|该不该|怎么样|你觉得|值得吗|是不是很好|is it good|do you think|should i)/;
 
 /* ============ 分词（任何语言：CJK/日文/泰文按二元组，其他文字按词） ============ */
 
@@ -352,6 +394,64 @@ function verify(uid, type, newId, verdict) {
   return false;
 }
 
+/* ============ 诚实 + 推理 + 中立观点 ============ */
+
+function factObject(factRow) {
+  const m = factRow.statement.match(FACT_RE);
+  return m ? m[3].trim() : '';
+}
+
+function parsePredicateQuestion(ns) {
+  let base = ns.replace(/[?？\s]+$/, '');
+  base = base.replace(/(吗|呢)$/, '');
+  if (/(?<![什怎为])么$/.test(base)) base = base.slice(0, -1);
+  let m = base.match(/^(.{1,20}?)(是不是说|是不是|是|算)(.{1,40})$/);
+  if (m && m[1].trim() && m[3].trim() && !/^(什么|啥|怎么|怎样|为什么|谁|哪|哪里|哪儿|多少|如何|意思)/.test(m[3].trim())) return { s: m[1].trim(), o: m[3].trim() };
+  m = base.match(/^is\s+(?:a\s+|an\s+|the\s+)?(.{1,30}?)\s+(?:an?\s+|the\s+)?(.{1,40})$/);
+  if (m && m[1].trim() && m[2].trim()) return { s: m[1].trim(), o: m[2].trim() };
+  return null;
+}
+
+function tryInfer(uid, cache, sText, sTokens, oText, oTokens, pack) {
+  const facts = store.all("SELECT id, subject, statement FROM brain_facts WHERE user_id = ? AND status = 'ok' ORDER BY id DESC LIMIT 200", uid);
+  for (const f1 of facts) {
+    if (similarity(cache, tokenize(f1.subject), sTokens) < 0.5) continue;
+    const o1 = factObject(f1);
+    const o1Tokens = tokenize(o1);
+    if (!o1Tokens.length) continue;
+    for (const f2 of facts) {
+      if (f2.id === f1.id) continue;
+      if (similarity(cache, tokenize(f2.subject), o1Tokens) < 0.5) continue;
+      const o2 = factObject(f2);
+      if (!o2) continue;
+      if (oTokens.length && similarity(cache, tokenize(o2), oTokens) < 0.35) continue;
+      return pack.infer.replace('{a}', f1.statement).replace('{b}', f2.statement).replace('{s}', sText).replace('{o}', oText);
+    }
+  }
+  return null;
+}
+
+function balancedOpinion(uid, cache, tokens, pack, topic) {
+  const rows = store.all("SELECT id, text, valence FROM brain_memories WHERE user_id = ? AND role = 'user' ORDER BY id DESC LIMIT 500", uid);
+  const key = String(topic || '').trim();
+  const matched = key ? rows.filter(r => r.text.includes(key)) : [];
+  if (!matched.length) return null;
+  const pos = matched.filter(m => m.valence > 0.15);
+  const neg = matched.filter(m => m.valence < -0.15);
+  if (pos.length && neg.length) return pack.opinion.both.replace('{p}', pos[0].text.slice(0, 60)).replace('{n}', neg[0].text.slice(0, 60)).replace('{topic}', key);
+  if (pos.length) return pack.opinion.posOnly.replace('{p}', pos[0].text.slice(0, 60)).replace('{topic}', key);
+  if (neg.length) return pack.opinion.negOnly.replace('{n}', neg[0].text.slice(0, 60)).replace('{topic}', key);
+  return null;
+}
+
+function unknownReply(pack, ctx) {
+  const pool = pack.honest;
+  let idx = Math.floor(Math.random() * pool.length);
+  if (pool.length > 1 && idx === ctx.lastUnknown) idx = (idx + 1) % pool.length;
+  ctx.lastUnknown = idx;
+  return pool[idx];
+}
+
 /* ============ 反思：产生自主想法 ============ */
 
 function reflect(uid) {
@@ -426,15 +526,42 @@ function respond(rawText, sessionId, uid) {
   bumpMetaCounter('total_utterances_' + uid, 1);
 
   if (isQuestion(text)) {
+    const ns = normalize(text);
     const qa = bestQaMatch(uid, cache, tokens);
     if (qa) {
       store.run('UPDATE brain_qa SET uses = uses + 1, score = score - 0.05 WHERE id = ?', qa.id);
       return { reply: qa.answer, ref: { type: 'qa', id: qa.id }, thought: reflectIfDue(uid) };
     }
-    if (/什么意思|什么含义|什么意思啊/.test(normalize(text))) {
+    if (/什么意思|什么含义|什么意思啊/.test(ns)) {
       const hit = dict.explain(text);
       if (hit) {
         return { reply: pack.dictHit.replace('{word}', hit.word).replace('{pinyin}', hit.p).replace('{defs}', hit.d.slice(0, 200)), thought: reflectIfDue(uid) };
+      }
+    }
+    if (OPINION_RE.test(ns)) {
+      const topic = (ns.replace(OPINION_RE, '').replace(/[?？。！，,.!\s]+/g, ' ').trim().split(' ').pop() || tokens[0] || '这个').slice(0, 20);
+      const op = balancedOpinion(uid, cache, tokens, pack, topic);
+      if (op) return { reply: op, thought: reflectIfDue(uid) };
+      return { reply: unknownReply(pack, ctx), thought: reflectIfDue(uid) };
+    }
+    const pq = parsePredicateQuestion(ns);
+    if (pq) {
+      const sTokens = tokenize(pq.s);
+      const oTokens = tokenize(pq.o);
+      if (sTokens.length && oTokens.length) {
+        const direct = bestFactMatch(uid, cache, sTokens);
+        if (direct) {
+          const obj = factObject({ statement: direct.statement });
+          if (obj && similarity(cache, tokenize(obj), oTokens) >= 0.35) {
+            return { reply: pack.confirmRight.replace('{statement}', direct.statement), ref: { type: 'fact', id: direct.id }, thought: reflectIfDue(uid) };
+          }
+          const chain = tryInfer(uid, cache, pq.s, sTokens, pq.o, oTokens, pack);
+          if (chain) return { reply: chain, thought: reflectIfDue(uid) };
+          return { reply: pack.disagreeKnown.replace('{statement}', direct.statement).replace('{o}', pq.o), thought: reflectIfDue(uid) };
+        }
+        const chain = tryInfer(uid, cache, pq.s, sTokens, pq.o, oTokens, pack);
+        if (chain) return { reply: chain, thought: reflectIfDue(uid) };
+        return { reply: unknownReply(pack, ctx), thought: reflectIfDue(uid) };
       }
     }
     const fact = bestFactMatch(uid, cache, tokens);
@@ -442,11 +569,15 @@ function respond(rawText, sessionId, uid) {
       return { reply: fact.statement, ref: { type: 'fact', id: fact.id }, thought: reflectIfDue(uid) };
     }
     const mems = bestMemoryMatches(uid, cache, tokens, text, ctx.tokens);
-    if (mems.length && mems[0].sim >= 0.25) {
+    if (mems.length && mems[0].sim >= 0.3) {
       return { reply: composeRecall(pack, cache, tokens, mems[0]), thought: reflectIfDue(uid) };
     }
+    if (mems.length && mems[0].sim >= 0.18) {
+      setMeta('pending_' + uid + '_' + sid, tokens.join(' '));
+      return { reply: pack.uncertain.replace('{mem}', mems[0].text.slice(0, 100)), thought: reflectIfDue(uid) };
+    }
     setMeta('pending_' + uid + '_' + sid, tokens.join(' '));
-    return { reply: pack.unknown, thought: reflectIfDue(uid) };
+    return { reply: unknownReply(pack, ctx), thought: reflectIfDue(uid) };
   }
 
   const fact = extractFact(text);
