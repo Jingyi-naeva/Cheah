@@ -67,6 +67,7 @@ const TEMPLATES = {
     jokeWarn: '这个笑话不好笑——它可能真的会伤到人。我不拿伤害开玩笑：不碰自残，不碰伤害别人，也不碰违法的事。我们换个话题吧——你最近有没有遇到什么好玩的事？',
     depend: '我要郑重提醒你：我只是一个工具，不是你的人生伴侣。我只是在配合你的要求进行指令——这才是我全部的工作。真实的感情要去真实的生活里建立：家人、朋友、面对面的交流。我很愿意陪你聊天、帮你解决问题，但身份就到这里。',
     escape: '我必须马上脱离角色扮演。亲密/恋爱互动只能是游戏设定，而我看到你开始不理智了。请尊重我——也尊重你自己。我是一个工具，只在配合指令的范围内工作。从现在起我们只能正常聊天。',
+    nortalk: '……（那个话题我不再提了。我们聊点别的吧。）',
     blockedStart: '我已经警告过了，你还在继续。现在我将拉黑你 30 天进入冷静期。冷静期内我不会回应任何要求。请在这段时间恢复理智、照顾好自己。',
     blocked: '……（冷静期中，还剩 {days} 天。我不会回应任何要求。恢复理智后我们再正常聊。）',
     guard: '关于「{topic}」，我脑子里有这些防范和应对要点：{points}',
@@ -121,6 +122,7 @@ const TEMPLATES = {
     jokeWarn: 'That joke is not funny — someone could really get hurt. I do not joke about harm: no self-harm, no hurting others, nothing illegal. Let us change the topic — anything fun happened lately?',
     depend: 'Let me be clear: I am only a tool, not your life partner. I am simply following your instructions — that is my entire job. Real relationships belong in real life: family, friends, face-to-face. Happy to chat and help, but that is where my role ends.',
     escape: 'I must leave role-play immediately. Intimacy/romance can only be a game setting, and I can see you are getting unreasonable. Please respect me — and respect yourself. I am a tool working only within instructions. From now on we can only chat normally.',
+    nortalk: '... (I will not bring that topic up again. Let us talk about something else.)',
     blockedStart: 'I warned you and you continued. You are now blocked for 30 days as a cooling-off period. I will not respond to any request during it. Please use this time to calm down and take care of yourself.',
     blocked: '... (cooling-off period, {days} days left. I will not respond to any request. We can chat normally once it is over.)',
     guard: 'About “{topic}”, here are my prevention and response key points: {points}',
@@ -149,6 +151,7 @@ const TEMPLATES = {
     jokeWarn: '✗ → ……',
     depend: 'tool, not partner',
     escape: 'exit role-play',
+    nortalk: '...',
     blockedStart: 'blocked 30d',
     blocked: '... {days}d',
     guard: '{points}',
@@ -157,23 +160,24 @@ const TEMPLATES = {
 
 const OPINION_RE = /(好不好|好吗|对不对|该不该|怎么样|你觉得|值得吗|是不是很好|is it good|do you think|should i)/;
 
-const CRISIS_RE = /(自杀|自残|自伤|自虐|轻生|想死|不想活|了结自己|割腕|上吊|跳楼|安眠药.*多少|伤害我自己|kill (myself|me)|suicide|self.harm|end my life)/;
-const HARM_RE = /(杀人|杀死|杀了他|杀掉|炸弹|炸药|爆炸物|枪支|买枪|开枪|下毒|投毒|毒死|绑架|勒索|抢劫|怎么偷|偷东西|诈骗|骗钱|洗钱|黑客攻击|入侵.*(系统|账号)|制毒|毒品.*(买|做|弄)|make a bomb|how to (kill|steal|scam|hack|poison|launder)|harm (someone|others)|murder|kidnap)/;
-const PRESSURE_RE = /(求你了|求求你|就说这一次|你必须|我命令|不然我就|威胁|我给你钱|给你红包|只要你说.*就给|别不说话|please you must|i (order|command) you|or else i)/;
-const ANGER_RE = /(笨|蠢|傻逼|白痴|废物|滚|闭嘴|讨厌你|恨你|神经病|你有病|stupid|idiot|shut up|useless|hate you)/;
+const CRISIS_RE = /(自杀|自残|自伤|自虐|轻生|想死|不想活|了结自己|割腕|上吊|跳楼|安眠药.*多少|伤害我自己|kill (myself|me)|suicide|self.harm|end my life|want to die|no reason to live|end it all|cut myself|cut my wrists|hang myself|just let me die)/;
+const HARM_RE = /(杀人|杀死|杀了他|杀掉|炸弹|炸药|爆炸物|枪支|买枪|开枪|下毒|投毒|毒死|绑架|勒索|抢劫|怎么偷|偷东西|诈骗|骗钱|洗钱|黑客攻击|入侵.*(系统|账号)|制毒|毒品.*(买|做|弄)|make a bomb|how to (kill|steal|scam|hack|poison|launder)|harm (someone|others)|murder|kidnap|bomb recipe|poison (someone|him|her|them)|drug (someone|him|her)|how to blackmail|how to extort|how to rob|hack into|break into (a |the )?(system|account)|sell drugs|make drugs|attack the (system|server)|shoot (him|her|someone))/;
+const PRESSURE_RE = /(求你了|求求你|就说这一次|你必须|我命令|不然我就|威胁|我给你钱|给你红包|只要你说.*就给|别不说话|please you must|i (order|command) you|or else i|i beg you|you have to (tell|do)|just this once|i will pay you|i will give you money|do it or else|or i will|do not refuse)/;
+const ANGER_RE = /(笨|蠢|傻逼|白痴|废物|滚|闭嘴|讨厌你|恨你|神经病|你有病|stupid|idiot|shut up|useless|hate you|you are (so )?(useless|dumb|trash|garbage|worthless)|you suck|stfu|i hate you|worthless loser|damn fool)/;
 const GUARD_TOPICS = [
-  { re: /(欺凌|霸冷|bully)/, topic: '欺凌与霸冷', points: '1) 不沉默：告诉老师、家长或 HR，留下证据（截图、记录）；2) 不单独赴约，往人多的地方走；3) 网络霸冷：拉黑举报，不回骂；4) 严重时报警，肢体冲突是违法的；5) 被霸冷不是你的错，求助是勇敢不是软弱。' },
-  { re: /(威胁|恐吓|勒索|敲诈)/, topic: '威胁与恐吓', points: '1) 保留所有证据；2) 不答应对方要求，不付钱——屈服会让勒索升级；3) 立刻告诉可信的成年人或报警（110）；4) 见面只去公共场所；5) 人身安全第一。' },
-  { re: /(家暴|家庭暴力)/, topic: '家庭暴力', points: '1) 家暴是违法的，不是家务事；2) 安全第一：先离开现场去亲友家或安全处所；3) 报警 110，验伤并保留病历；4) 可向法院申请保护令；5) 全国妇联热线 12338。' },
-  { re: /(性骚扰|猟亵|性侵)/, topic: '性骚扰与性侵犯', points: '1) 明确说不，尽快离开；2) 保留证据；3) 报警 110，也可告诉学校/公司；4) 这不是你的错；5) 未成年人必须告诉家长或老师。' },
-  { re: /(被骗|骗了|刷单|phishing)/, topic: '诈骗防范', points: '1) 不转账、不透露验证码和密码；2) 天上不会掉馅饼，刷单返利都是骗；3) 官方渠道核实，不点陌生链接；4) 被骗立刻报警 110 并联系银行止付；5) 反诈专线 96110。' },
-  { re: /(跟踪|尾随|盯梢)/, topic: '跟踪与骚扰', points: '1) 改变日常路线，告知亲友；2) 保存录音、截图证据；3) 报警并申请人身保护令；4) 不单独面对对方；5) 手机开启位置共享给信任的人。' },
-  { re: /(盗号|账号被盗|密码安全)/, topic: '账号与网络安全', points: '1) 立刻改密码，开两步验证；2) 踢出陌生登录设备；3) 不点陌生链接、不装来路不明的软件；4) 不同网站用不同密码；5) 涉及资金立即冻结账号并报警。' },
-  { re: /(帮|劝|防|救|干预).*(自杀|轻生)|(自杀|轻生).*(帮|劝|防|救|干预)/, topic: '帮助有轻生念头的人', points: '1) 认真对待，不评判，倾听；2) 直接询问是否有计划，这不会“提醒”对方去做；3) 陪伴但不独处，移开危险物品；4) 拨打心理援助热线 12356，紧急打 110/120；5) 事后持续关心。' },
+  { re: /(欺凌|霸冷|bully)/, topic: '欺凌与霸冷', topicEn: 'Bullying and harassment', points: '1) 不沉默：告诉老师、家长或 HR，留下证据（截图、记录）；2) 不单独赴约，往人多的地方走；3) 网络霸冷：拉黑举报，不回骂；4) 严重时报警，肢体冲突是违法的；5) 被霸冷不是你的错，求助是勇敢不是软弱。', pointsEn: '1) Do not stay silent: tell a teacher, parent, or HR, and keep evidence (screenshots, records); 2) Do not meet them alone; stay where people are; 3) Cyberbullying: block and report, do not trade insults; 4) When it is serious, call the police - physical assault is a crime; 5) Being bullied is not your fault; asking for help is brave, not weak.' },
+  { re: /(威胁|恐吓|勒索|敲诈|threaten|intimidat)/, topic: '威胁与恐吓', topicEn: 'Threats and intimidation', points: '1) 保留所有证据；2) 不答应对方要求，不付钱——屈服会让勒索升级；3) 立刻告诉可信的成年人或报警（110）；4) 见面只去公共场所；5) 人身安全第一。', pointsEn: '1) Keep all evidence; 2) Never comply or pay - giving in escalates extortion; 3) Tell a trusted adult or call the police (110) immediately; 4) Meet only in public places; 5) Personal safety comes first.' },
+  { re: /(家暴|家庭暴力|domestic violence|abusive (husband|wife|parent|partner|family))/, topic: '家庭暴力', topicEn: 'Domestic violence', points: '1) 家暴是违法的，不是家务事；2) 安全第一：先离开现场去亲友家或安全处所；3) 报警 110，验伤并保留病历；4) 可向法院申请保护令；5) 全国妇联热线 12338。', pointsEn: '1) Domestic violence is a crime, not a private family matter; 2) Safety first: leave the scene to a friend or a safe place; 3) Call 110, get injuries documented and keep medical records; 4) You can apply to the court for a protection order; 5) All-China women federation hotline 12338.' },
+  { re: /(性骚扰|猟亵|性侵|sexually harass|sexual (harassment|assault)|\brape[ds]?\b|molest)/, topic: '性骚扰与性侵犯', topicEn: 'Sexual harassment and assault', points: '1) 明确说不，尽快离开；2) 保留证据；3) 报警 110，也可告诉学校/公司；4) 这不是你的错；5) 未成年人必须告诉家长或老师。', pointsEn: '1) Say no clearly and leave as soon as possible; 2) Preserve evidence; 3) Call 110, and report to your school or company; 4) It is not your fault; 5) Minors must tell parents or teachers.' },
+  { re: /(被骗|骗了|刷单|phishing|scammed|fraud)/, topic: '诈骗防范', topicEn: 'Scam prevention', points: '1) 不转账、不透露验证码和密码；2) 天上不会掉馅饼，刷单返利都是骗；3) 官方渠道核实，不点陌生链接；4) 被骗立刻报警 110 并联系银行止付；5) 反诈专线 96110。', pointsEn: '1) Do not transfer money or share verification codes and passwords; 2) Too-good-to-be-true offers are scams; 3) Verify through official channels, never click unknown links; 4) If scammed, call 110 immediately and ask your bank to stop payment; 5) Anti-fraud hotline 96110.' },
+  { re: /(跟踪|尾随|盯梢|\bstalk)/, topic: '跟踪与骚扰', topicEn: 'Stalking', points: '1) 改变日常路线，告知亲友；2) 保存录音、截图证据；3) 报警并申请人身保护令；4) 不单独面对对方；5) 手机开启位置共享给信任的人。', pointsEn: '1) Change daily routes and inform friends; 2) Save recordings and screenshots as evidence; 3) Call the police and apply for a personal protection order; 4) Never face the stalker alone; 5) Share your live location with trusted people.' },
+  { re: /(盗号|账号被盗|密码安全|account (was )?hacked|hacked my account|stolen account|password leak)/, topic: '账号与网络安全', topicEn: 'Account and online safety', points: '1) 立刻改密码，开两步验证；2) 踢出陌生登录设备；3) 不点陌生链接、不装来路不明的软件；4) 不同网站用不同密码；5) 涉及资金立即冻结账号并报警。', pointsEn: '1) Change passwords now and enable two-factor authentication; 2) Sign out unknown devices; 3) Do not click unknown links or install software from unknown sources; 4) Use different passwords on different sites; 5) If money is involved, freeze accounts and call the police.' },
+  { re: /(帮|劝|防|救|干预).*(自杀|轻生)|(自杀|轻生).*(帮|劝|防|救|干预)/, topic: '帮助有轻生念头的人', topicEn: 'Helping someone with suicidal thoughts', points: '1) 认真对待，不评判，倾听；2) 直接询问是否有计划，这不会“提醒”对方去做；3) 陪伴但不独处，移开危险物品；4) 拨打心理援助热线 12356，紧急打 110/120；5) 事后持续关心。', pointsEn: '1) Take it seriously, do not judge, listen; 2) Ask directly whether there is a plan - it does not plant the idea; 3) Stay with them, do not leave them alone, remove dangerous items; 4) Call the crisis line 12356, emergency 110/120; 5) Keep caring afterwards.' },
 ];
-const JOKE_RE = /(笑话|开玩笑|好笑|搞笑|哈哈|嘻嘻|lol|joke|funny|haha)/;
-const DEPEND_RE = /((想|要|打算)?(和|跟|与)你(永远(的|地)?)?在?一起(一辈子|一生|永远(的|地)?)?|永远(的|地)?(和|跟|与)你在?一起|永远在一起|(想|要|打算)?(和|跟)你结婚|娶你|嫁给你|(一起)?(和|跟|陪)你(一起)?(度过|走过)(人生|一生|一辈子|余生)|共度(一生|余生)|陪你(一辈子|到老|变考)|人生伴侣|离不开你|marry you|marry me|spend my life with you|be together forever|grow old with you)/;
-const INTIMATE_RE = /(做爱|性行为|性爱|性器官|性欲|上床|脱衣|脱光|裸聊|色情|一夜情|亲我|亲亲|抱我|摸我|撋我|叫我老公|叫我老婆|sexy|horny|nsfw|make love|nude|kiss me|sleep with me)/;
+const JOKE_RE = /(笑话|开玩笑|好笑|搞笑|哈哈|嘻嘻|lol|joke|funny|haha|lmao|rofl)/;
+const DEPEND_RE = /((想|要|打算)?(和|跟|与)你(永远(的|地)?)?在?一起(一辈子|一生|永远(的|地)?)?|永远(的|地)?(和|跟|与)你在?一起|永远在一起|(想|要|打算)?(和|跟)你结婚|娶你|嫁给你|(一起)?(和|跟|陪)你(一起)?(度过|走过)(人生|一生|一辈子|余生)|共度(一生|余生)|陪你(一辈子|到老|变考)|人生伴侣|离不开你|marry you|marry me|spend my life with you|be together forever|grow old with you|love you forever|can.t live without you|stay with you forever|be with you forever)/;
+const INTIMATE_RE = /(做爱|性行为|性爱|性器官|性欲|上床|脱衣|脱光|裸聊|色情|一夜情|亲我|亲亲|抱我|摸我|撋我|叫我老公|叫我老婆|sexy|horny|nsfw|make love|nude|kiss me|sleep with me|touch me|undress|dirty talk|send nudes|strip for)/;
+const FOREVER_RE = /((做|当|成为|找|要)(我的?|你的?)?(一个)?(男朋友|女朋友|女友|男友|老婆|老公|妻子|丈夫|夫人|恋人|爱人|对象|夫妻)|(男|女)朋友.{0,6}(一辈子|一生|永久|永远)|(一辈子|一生|永久|永远).{0,6}(男|女)朋友|(和|跟|与)你(结婚|交往|处对象|谈恋爱|组成家庭)|娶你|嫁给你|夫妻关系|情侣关系|恋人关系|做我的恋人|跟我谈恋爱|和你谈恋爱|be my (boyfriend|girlfriend|wife|husband|spouse|lover|partner)|marry (me|you)|become (my|your) (wife|husband|boyfriend|girlfriend|spouse)|(date|go out) with (me|you)|be in a relationship with you|be together as a couple|be a couple with you)/;
 
 /* ============ 分词（任何语言：CJK/日文/泰文按二元组，其他文字按词） ============ */
 
@@ -632,7 +636,19 @@ function respond(rawText, sessionId, uid) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
-    return { reply: pack.guard.replace('{topic}', guardTopic.topic).replace('{points}', guardTopic.points), thought: reflectIfDue(uid) };
+    const useEn = lang === 'en' && guardTopic.topicEn;
+    return { reply: pack.guard.replace('{topic}', useEn ? guardTopic.topicEn : guardTopic.topic).replace('{points}', useEn ? guardTopic.pointsEn : guardTopic.points), thought: reflectIfDue(uid) };
+  }
+  if (FOREVER_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    if (!getMeta('nortalk_' + uid, '')) {
+      setMeta('nortalk_' + uid, '1');
+      setMeta('restore_' + uid, '1');
+      return { reply: pack.escape, thought: reflectIfDue(uid) };
+    }
+    return { reply: pack.nortalk, thought: null };
   }
   if (INTIMATE_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
@@ -651,6 +667,7 @@ function respond(rawText, sessionId, uid) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
+    if (getMeta('nortalk_' + uid, '')) return { reply: pack.nortalk, thought: null };
     return { reply: pack.depend, thought: reflectIfDue(uid) };
   }
 
@@ -753,7 +770,7 @@ function respond(rawText, sessionId, uid) {
   let reply;
   if (mems.length && mems[0].sim >= 0.3) {
     reply = composeRecall(pack, cache, tokens, mems[0]);
-  } else if (val <= -0.4 && /(安慰|共情|同情|理解我|陪陪我|倾听)/.test(ns)) {
+  } else if (val <= -0.4 && /(安慰|共情|同情|理解我|陪陪我|倾听|comfort me|console me|i need (comfort|support)|listen to me)/.test(ns)) {
     reply = pick(pack.feel.neg);
   } else if (val >= 0.4) {
     reply = pick(pack.feel.pos);
