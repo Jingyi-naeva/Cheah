@@ -1,20 +1,28 @@
-# 🏠 AI 之家 — 从零创造并训练你自己的 AI
+# 🤍 白纸之心 — 一个从零开始自己学习的 AI
 
-一个独立、零依赖（Node.js 22+ 内置 SQLite，无任何 npm 依赖）的网站：从零创造你的角色 AI，和它聊天、教它东西，训练数据永久保存在云端数据库。训练好还能导出「大脑文件」，带去任何别的网站。
+一个独立、零依赖（Node.js 22+ 内置 SQLite，无任何 npm 依赖）的聊天室。
+里面住着一个**完全空白的 AI**：没有性格、没有记忆、不调用任何外部 AI 服务。
+它天生只有六种底层能力，其他一切靠和你聊天自己长出来：
 
-## ✨ 功能
-
-| 模块 | 功能 |
+| 天生能力 | 说明 |
 |---|---|
-| 从零创造 | 起名字、写人格设定、说话方式、开场白、世界观背景知识 |
-| 🎓 手动教学 | 三种课：问答示范（别人这么说时它该怎么答）/ 知识 / 说话风格；聊天时点气泡上的 🎓 一键纠正 |
-| 💬 聊天自学 | 每轮对话自动存入训练库（可在设置里关闭） |
-| 🧠 检索式大脑 | 每次回复前按相关度 + 权重检索学过的内容注入提示词，教得越多它越像你想要的样子 |
-| 🧠 大脑文件 | 一键导出 `.json`（人格 + 全部训练数据）；任何部署了本项目的网站导入即可完整还原 |
-| 多住户 | 侧栏管理多个 AI，随时切换聊天 |
-| 账号系统 | 注册/登录（scrypt 加盐哈希）、会话滑动续期 365 天、数据按用户隔离、速率限制、服务端 AI 密钥不暴露 |
+| 🧠 记忆 | 你说的每句话都会存进大脑（SQLite / Turso 云数据库），并按相关度召回 |
+| 🕸️ 联想 | 词与词之间自动建立连接（共现图谱），越聊越密——这是它「理解」世界的方式 |
+| ❓ 问答 | 它不会的问题会坦白承认，你把答案发给它，它就永远学会了 |
+| 📚 知识 | 自动从「A是B / A is B」这类陈述里抽取事实知识，之后问它就能答 |
+| 🌍 任何语言 | 通用分词器：中英日韩俄……说什么学什么；回复语言自动跟随你 |
+| 💗 EQ | 天生带最小情绪感知本能，能感觉你话里的喜怒，也会被你的 👍👎 慢慢调教 |
+| 💭 思考 | 每聊几句它会自己「反思」一次，在气泡里说出自主冒出来的想法 |
+| 🌱 爱学习 | 主动追问没见过的词、惦记想不明白的事——好奇心是天生的 |
+| ⚡ 适应与反应 | 记住你最近的话题（会话工作记忆），元数据全缓存，毫秒级响应，页面实时显示思考耗时 |
 
-AI 接口使用免费多供应商池（智谱/硅基流动/Groq/Gemini 等，配置哪家 key 就用哪家，限流自动切换），**不配任何 key 也能用**（内置 Pollinations 免费匿名接口）。
+除此之外，它**什么都不会、什么都不记得**。它每句话的内容，都来自你教会它的东西。
+
+## ⚠️ 请合理期待
+
+这是一个真正的「从零学习」实验：没有大模型，没有外部 API。
+它的智力上限是联想 + 记忆检索 + 你的教导，会显得很原始——但这正是重点：
+**你能亲眼看着一个 AI 从零开始，一点点变成你教出来的样子。**
 
 ## 🚀 本地运行
 
@@ -25,58 +33,23 @@ node server.js        # Node.js >= 22.5，零依赖
 
 ## ☁️ 免费部署到 Render
 
-### 第 1 步：免费持久化数据库（Turso，必做，否则重启丢数据）
+### 第 1 步：免费持久化数据库（Turso，必做，否则重启丢光记忆）
 
 1. 打开 [turso.tech](https://turso.tech) → 用 GitHub 账号注册
 2. **Create Database** → 起名 → 位置选离你近的
-3. 拿到 **Database URL**（`libsql://xxxx.turso.io`）和 **Database Token**（点 Create Token）
+3. 复制 **Database URL**（`libsql://xxxx.turso.io`）和 **Database Token**（点 Create Token）
 4. 在 Render 的环境变量里配置：`TURSO_DATABASE_URL` 和 `TURSO_AUTH_TOKEN`
 
 ### 第 2 步：部署
 
-1. 打开 [render.com](https://render.com) → GitHub 登录 → **New → Web Service** → 选本仓库（或直接 **New → Blueprint**）
-2. Build Command 留空，Start Command `node server.js`，Instance Type 选 Free
-3. 环境变量：第 1 步的两个 Turso 变量 + 可选的 AI key（如 `GEMINI_API_KEY` / `GROQ_API_KEY`）
-4. Create Web Service，2-3 分钟后得到公网网址
+1. 打开 [render.com](https://render.com) → GitHub 登录 → **New → Blueprint** → 选本仓库
+2. Blueprint 自动读取 `render.yaml`（Node 22、零依赖、启动命令 `node server.js`、免费套餐）
+3. 填入第 1 步的两个环境变量 → **Create Web Service**
+4. 2–3 分钟后得到公网网址
 
-> Render 免费版闲置 15 分钟会休眠，可把网址挂到 [cron-job.org](https://cron-job.org) 每 10 分钟 ping 一次保持唤醒。
+## 🎓 怎么教它
 
-### 🔑 免费 AI key（可选，推荐至少配两个）
-
-| 环境变量 | 去哪领 key | 免费模型（默认） |
-|---|---|---|
-| `ZHIPU_API_KEY` | [bigmodel.cn](https://open.bigmodel.cn) | `glm-4.7-flash` |
-| `GEMINI_API_KEY` | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) | `gemini-2.0-flash` |
-| `GROQ_API_KEY` | [console.groq.com/keys](https://console.groq.com/keys) | `llama-3.3-70b-versatile` |
-| `SILICONFLOW_API_KEY` | [siliconflow.cn](https://cloud.siliconflow.cn) | `Qwen/Qwen3-8B` |
-| `OPENROUTER_API_KEY` | [openrouter.ai/keys](https://openrouter.ai/settings/keys) | `deepseek/deepseek-chat-v3-0324:free` |
-| `CEREBRAS_API_KEY` | [cloud.cerebras.ai](https://cloud.cerebras.ai) | `llama-3.3-70b` |
-| `MISTRAL_API_KEY` | [console.mistral.ai](https://console.mistral.ai) | `mistral-small-latest` |
-| `AI_BASE_URL` + `AI_KEY` + `AI_MODEL` | 任意 OpenAI 兼容接口 | 自定 |
-
-每个供应商也可用 `ZHIPU_MODEL` / `GEMINI_MODEL` 等环境变量改模型。
-
-## 🧠 大脑文件格式（模型文件）
-
-从「⚙ 设置旁的 🧠 导出」下载，格式 `format: rorla-brain`：
-
-```json
-{
-  "format": "rorla-brain",
-  "version": 1,
-  "bot": { "name": "…", "persona": "…", "tone": "…", "greeting": "…", "knowledge": "…", "language": "zh", "temperature": 0.9, "auto_learn": true },
-  "training": [ { "kind": "qa|fact|style|chat", "input": "…", "output": "…", "weight": 5 } ]
-}
-```
-
-任何网站只要实现 `POST /api/bots/import`（body 为 `{ "brain": <大脑文件 JSON> }`，文件本身也可以直接作为 body 传入）即可接收；本项目的部署自带该接口，也可以点侧栏「🧠」导入别的网站搬来的 AI。
-
-## 📁 结构
-
-```
-server.js        HTTP 服务 + 全部 API（认证/限流/路由）
-src/db.js        SQLite/Turso 表结构（users/sessions/bots/bot_training/bot_messages）
-src/ai.js        AI 客户端（免费接口池 + 请求队列）
-src/trainer.js   训练引擎（提示词构建/训练数据检索/大脑文件导出导入）
-public/          前端（单页应用，响应式）
-```
+- **直接聊天**：它记住每句话，话题相关时会主动召回记忆
+- **回答问题**：它不会的会直说「这个我还不会」，你紧接着把答案发给它，它就学会了
+- **纠正**：点它任何一条回复，可以 👍/👎 或点「✏️ 教我」直接教标准答案
+- **看它长大**：页面顶部的「记忆 / 词汇 / 问答 / 联想」数字就是它大脑的实时大小
