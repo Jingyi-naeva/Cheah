@@ -88,6 +88,7 @@ function personaCard(char, story, rels) {
     `来历：${p.origin || story.country || '未知'}；时代：${story.era === 'ancient' ? '古代' : '现代'}`,
     `当前状态：情绪=${char.mood}(${char.mood_score}/100) 体力=${char.energy} 健康=${char.health} 饥饿=${char.hunger} 运势=${char.luck} 所在=${char.location || story.current_location}`,
     char.status !== 'active' ? `注意：该角色当前状态为【${char.status}】${char.status_note}` : '',
+    (char.tagged || char.favorited) ? `【与用户的关系】该角色认识并记得用户（主人公），清楚记得他们之间发生过的事情、聊过的话题和彼此的约定，重逢或对话时自然地表现出认识对方。` : '',
     relTxt ? `人物关系：${relTxt}` : '人物关系：暂无',
   ].filter(Boolean);
   return lines.join('\n');
@@ -201,14 +202,20 @@ function maybeEncounter(story, chars, turn) {
     const fresh = spawnFreshNpc(story, turn);
     if (fresh) spawn.push({ charId: fresh.id, reason: `${fresh.name} 出现在了 ${story.current_location}` });
   }
-  if (Math.random() < rate * 0.4) {
+  const rememberedOff = chars.filter(c => c.status === 'away' && !c.is_npc && (c.tagged || c.favorited)).length;
+  if (Math.random() < rate * 0.4 + (rememberedOff ? 0.15 : 0)) {
     const offstage = chars.filter(c => c.status === 'away' && !c.is_npc);
     if (offstage.length) {
-      const c = offstage[Math.floor(Math.random() * offstage.length)];
+      const remembered = offstage.filter(c => c.tagged || c.favorited);
+      const pool = remembered.length && Math.random() < 0.65 ? remembered : offstage;
+      const c = pool[Math.floor(Math.random() * pool.length)];
       let p = {}; try { p = JSON.parse(c.persona || '{}'); } catch {}
+      const reason = (c.tagged || c.favorited)
+        ? `${c.name}又出现在了 ${story.current_location}，像是特意回来看看`
+        : `${c.name}因为自己的目标（${p.goal_now || '未说明'}）来到了 ${story.current_location}`;
       q.run(`UPDATE characters SET status = 'active', location = ?, last_active_turn = ? WHERE id = ?`,
         story.current_location, turn, c.id);
-      spawn.push({ charId: c.id, reason: `${c.name}因为自己的目标（${p.goal_now || '未说明'}）来到了 ${story.current_location}` });
+      spawn.push({ charId: c.id, reason });
     }
   }
   if (soloPair && Math.random() < 0.5) {
@@ -603,8 +610,74 @@ async function maybeSummarize(story) {
   return false;
 }
 
+/* ============ 私聊（收藏角色一对一，共享故事记忆） ============ */
+
+function dmHistory(storyId, charId, limit = 20) {
+  return q.all(`SELECT * FROM dm_messages WHERE story_id = ? AND char_id = ? ORDER BY id DESC LIMIT ?`, storyId, charId, limit).reverse();
+}
+
+async function dmRound(story, char, userText) {
+  const turn = story.turn_count || 0;
+  q.run(`INSERT INTO dm_messages (story_id, char_id, sender_type, content) VALUES (?,?,?,?)`,
+    story.id, char.id, 'user', String(userText).slice(0, 3000));
+  const rels = q.all(
+    `SELECT r.*, cb.name AS otherName FROM character_relationships r JOIN characters cb ON cb.id = CASE WHEN r.a_id = ? THEN r.b_id ELSE r.a_id END WHERE r.story_id = ? AND (r.a_id = ? OR r.b_id = ?)`,
+    char.id, story.id, char.id, char.id
+  );
+  const query = `${userText} ${char.mood || ''} ${story.current_scene || ''} ${story.current_location || ''}`;
+  const mems = retrieveMemories(story, char, query, 12);
+  const hallRecent = q.all(`SELECT * FROM messages WHERE story_id = ? ORDER BY id DESC LIMIT 80`, story.id)
+    .filter(m => m.sender_type === 'user' || m.sender_type === 'system' || (m.sender_type === 'char' && m.sender_id === char.id))
+    .slice(0, 12).reverse();
+  const dmMsgs = dmHistory(story.id, char.id, 20);
+  const worldRows = q.all(`SELECT key, value FROM world_states WHERE story_id = ?`, story.id);
+  const summaries = q.all(`SELECT content FROM summaries WHERE story_id = ? ORDER BY id DESC LIMIT 2`, story.id).reverse();
+  const sys = [
+    `你是 RorLaDream 多角色 AI 互动小说引擎中的单个角色扮演核心。现在是一对一私聊场景。`,
+    localeRules(story), knowledgeText(story), psychologyText(), relationshipRule(), nsfwRule(story),
+    `输出语言：${story.language === 'en' ? 'English' : '中文'}。`,
+    `故事：《${story.title}》主题：${story.theme || '自由创作'}`,
+    story.instructions ? `用户给全系统的创作指令（必须遵守）：${story.instructions}` : '',
+    `=== 你的角色档案 ===`,
+    personaCard(char, story, rels),
+    `=== 世界状态 ===`,
+    `当前时间：${story.world_time || '未设定'}；主场景地点：${story.current_location || '未设定'}`,
+    worldRows.length ? worldRows.map(w => `${w.key}: ${w.value}`).join('\n') : '',
+    summaries.length ? `此前剧情摘要：\n` + summaries.join('\n---\n') : '',
+    mems.length ? `=== 你想起的有关记忆 ===\n` + mems.map(m => `- [${m.kind}·重要${m.importance}]${m.content}${m.resolved ? '（已解决）' : ''}`).join('\n') : '',
+    hallRecent.length ? `=== 主题聊天室里最近发生的事（你亲历的部分） ===\n` + hallRecent.map(m => {
+      const who = m.sender_type === 'user' ? '用户/主人公' : m.sender_type === 'system' ? '（事件）' : (m.sender_name || '');
+      return `${who}: ${m.content}`;
+    }).join('\n') : '',
+    `=== 私聊规则（最高优先级） ===`,
+    `现在只有你和用户两个人独处。用 ${char.name} 的第一人称口吻直接和用户对话；只写角色自己的话语与动作，不要输出 JSON，不要长篇旁白，不要替用户说话或行动。`,
+    `保持角色性格与说话风格一致；可以自然提起主题聊天室里你们共同经历的事和你记得的事；其他角色不在场，不得声称其他角色在场或转述他们的反应。`,
+    `其他角色的秘密只有在你通过正当途径得知时才能提及；你自己人格档案里的秘密不要主动全部吐露。`,
+    `回复 20-300 字，符合情境与你当前的心情（情绪=${char.mood}）。`,
+  ].filter(Boolean).join('\n');
+  const user = [
+    `=== 私聊记录（最近） ===\n${dmMsgs.map(m => `${m.sender_type === 'user' ? '用户' : char.name}: ${m.content}`).join('\n') || '（私聊刚开始）'}`,
+    `用户刚刚说：${userText}`,
+    `请以 ${char.name} 的身份直接回复。`,
+  ].join('\n\n');
+  let text = '';
+  try {
+    text = await ai.chat([{ role: 'system', content: sys }, { role: 'user', content: user }], { temperature: 0.9 });
+  } catch (e) {
+    return { error: String(e.message || '').includes('额度') ? e.message : 'AI 服务暂时不可用：' + e.message };
+  }
+  text = String(text || '').trim();
+  if (!text) return { error: 'AI 返回为空，请重试。' };
+  q.run(`INSERT INTO dm_messages (story_id, char_id, sender_type, content) VALUES (?,?,?,?)`,
+    story.id, char.id, 'char', text.slice(0, 3000));
+  addMemory(story.id, char.id, 'conversation',
+    `${char.name}（私聊）和用户聊过：用户说「${String(userText).slice(0, 150)}」，${char.name}回应「${text.slice(0, 150)}」`,
+    { importance: 4, turn, visibility: 'private', known_by: String(char.id) });
+  return { ok: true, reply: text };
+}
+
 module.exports = {
   retrieveMemories, addMemory, personaCard, scheduleSpeakers, dailyLifeTick, maybeEncounter,
   applyRelationshipUpdates, runRound, bootstrapStory, insertCharacter, maybeSummarize, buildSystemPrompt,
-  buildUserPrompt, speakerMemories, referenceBlock,
+  buildUserPrompt, speakerMemories, referenceBlock, dmRound, dmHistory,
 };

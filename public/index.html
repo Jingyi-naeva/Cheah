@@ -91,6 +91,29 @@
       </div>
     </div>
 
+    <div id="dm-view" class="dm-view hidden">
+      <header class="chat-head">
+        <button id="dm-back" class="icon-btn" title="返回主题聊天室">←</button>
+        <div class="chat-title-wrap">
+          <div id="dm-title" class="chat-title">💬 私聊</div>
+          <div id="dm-sub" class="chat-scene">—</div>
+        </div>
+        <div class="chat-head-actions">
+          <button id="dm-fav" class="icon-btn" title="收藏角色">☆</button>
+          <button id="dm-tag" class="icon-btn" title="标记记得我">🏷</button>
+          <button id="dm-clear" class="icon-btn" title="清空私聊记录">🗑</button>
+        </div>
+      </header>
+      <div id="dm-messages" class="messages"></div>
+      <div class="input-area">
+        <div class="input-row">
+          <textarea id="dm-input" rows="2" placeholder="和 TA 单独聊聊…（Enter 发送，Shift+Enter 换行）"></textarea>
+          <button id="dm-send" class="btn primary send-btn">发送</button>
+          <button id="dm-stop" class="btn stop-btn hidden">■ 停止</button>
+        </div>
+      </div>
+    </div>
+
     <div id="editor-view" class="editor-view hidden">
       <header class="chat-head">
         <button id="editor-back" class="icon-btn">←</button>

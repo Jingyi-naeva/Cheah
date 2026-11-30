@@ -62,6 +62,26 @@ async function api(method, url, body) {
   ok('刷新后消息仍在', r.data.messages.length >= 3, `got ${r.data.messages.length}`);
   ok('世界状态持久化', !!r.data.story.current_location);
 
+  console.log('— 收藏 / 标签 / 私聊 —');
+  r = await api('GET', `/api/stories/${storyId}`);
+  const dmChar = r.data.characters[0];
+  ok('角色带收藏与标签字段', 'favorited' in dmChar && 'tagged' in dmChar);
+  r = await api('PATCH', `/api/characters/${dmChar.id}`, { favorited: true, tagged: true });
+  ok('收藏+标记记住我', r.data.character.favorited === 1 && r.data.character.tagged === 1, JSON.stringify(r.data).slice(0, 120));
+  r = await api('GET', `/api/stories/${storyId}/dm/${dmChar.id}`);
+  ok('私聊初始为空', r.status === 200 && r.data.messages.length === 0);
+  r = await api('POST', `/api/stories/${storyId}/dm/${dmChar.id}`, { content: '还记得我们在书店第一次见面吗？你当时说了什么？' });
+  ok('私聊有 AI 回复', r.status === 200 && (r.data.reply || '').length >= 4, JSON.stringify(r.data).slice(0, 160));
+  r = await api('GET', `/api/stories/${storyId}/dm/${dmChar.id}`);
+  ok('私聊记录已保存', r.data.messages.length >= 2 && r.data.messages.some(m => m.sender_type === 'char'));
+  const memAfterDm = await api('GET', `/api/stories/${storyId}/memories`);
+  ok('私聊内容进入角色记忆', memAfterDm.data.memories.some(m => m.char_id === dmChar.id && (m.content || '').includes('私聊')));
+  r = await api('DELETE', `/api/stories/${storyId}/dm/${dmChar.id}`);
+  r = await api('GET', `/api/stories/${storyId}/dm/${dmChar.id}`);
+  ok('清空私聊记录', r.data.messages.length === 0);
+  r = await api('PATCH', `/api/characters/${dmChar.id}`, { favorited: false, tagged: false });
+  ok('取消收藏与标记', r.data.character.favorited === 0 && r.data.character.tagged === 0);
+
   console.log('— 约束检查 —');
   const memResp = await api('GET', `/api/stories/${storyId}/memories`);
   const privateMems = memResp.data.memories.filter(m => m.visibility === 'private');

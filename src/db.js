@@ -189,6 +189,15 @@ CREATE TABLE IF NOT EXISTS summaries (
   content TEXT NOT NULL,
   created_at TEXT DEFAULT (datetime('now'))
 );
+CREATE TABLE IF NOT EXISTS dm_messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  story_id INTEGER NOT NULL REFERENCES stories(id) ON DELETE CASCADE,
+  char_id INTEGER NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
+  sender_type TEXT NOT NULL,
+  content TEXT NOT NULL,
+  created_at TEXT DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_dm_story_char ON dm_messages(story_id, char_id, id);
 `;
 
 /* ============ Turso HTTP 同步驱动（worker + Atomics 实现同步请求） ============ */
@@ -368,5 +377,15 @@ const q = {
 function touchStory(id) {
   q.run(`UPDATE stories SET updated_at = datetime('now'), turn_count = turn_count + 1 WHERE id = ?`, id);
 }
+
+function migrate() {
+  for (const stmt of [
+    `ALTER TABLE characters ADD COLUMN favorited INTEGER DEFAULT 0`,
+    `ALTER TABLE characters ADD COLUMN tagged INTEGER DEFAULT 0`,
+  ]) {
+    try { q.run(stmt); } catch {}
+  }
+}
+migrate();
 
 module.exports = { db: null, q, touchStory };

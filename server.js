@@ -255,6 +255,7 @@ route('PATCH', '/api/characters/:id', async (req, res, p, body, user) => {
   if (!c) return json(res, 404, { error: '角色不存在' });
   const simple = ['name', 'avatar', 'color', 'mood', 'location', 'status', 'status_note'];
   for (const f of simple) if (f in body) q.run(`UPDATE characters SET ${f} = ? WHERE id = ?`, String(body[f]).slice(0, 120), c.id);
+  for (const f of ['favorited', 'tagged']) if (f in body) q.run(`UPDATE characters SET ${f} = ? WHERE id = ?`, body[f] ? 1 : 0, c.id);
   if ('persona' in body && typeof body.persona === 'object') {
     q.run(`UPDATE characters SET persona = ? WHERE id = ?`, JSON.stringify(body.persona), c.id);
   }
@@ -265,6 +266,37 @@ route('DELETE', '/api/characters/:id', async (req, res, p, b, user) => {
   const c = q.get(`SELECT c.* FROM characters c JOIN stories s ON s.id = c.story_id WHERE c.id = ? AND s.user_id = ?`, p.id, user.id);
   if (!c) return json(res, 404, { error: '角色不存在' });
   q.run(`DELETE FROM characters WHERE id = ?`, c.id);
+  json(res, 200, { ok: true });
+});
+
+route('GET', '/api/stories/:id/dm/:cid', async (req, res, p, b, user) => {
+  const s = ownedStory(user, p.id);
+  if (!s) return json(res, 404, { error: '故事不存在' });
+  const c = q.get(`SELECT * FROM characters WHERE id = ? AND story_id = ?`, p.cid, s.id);
+  if (!c) return json(res, 404, { error: '角色不存在' });
+  json(res, 200, { character: c, messages: q.all(`SELECT * FROM dm_messages WHERE story_id = ? AND char_id = ? ORDER BY id ASC LIMIT 200`, s.id, c.id) });
+});
+
+route('POST', '/api/stories/:id/dm/:cid', async (req, res, p, body, user) => {
+  const s = ownedStory(user, p.id);
+  if (!s) return json(res, 404, { error: '故事不存在' });
+  const c = q.get(`SELECT * FROM characters WHERE id = ? AND story_id = ?`, p.cid, s.id);
+  if (!c) return json(res, 404, { error: '角色不存在' });
+  const content = String(body.content || '').trim();
+  if (!content) return json(res, 400, { error: '消息不能为空' });
+  try {
+    const r = await engines.dmRound(s, c, content.slice(0, 4000));
+    if (r.error) return json(res, 502, { error: r.error });
+    json(res, 200, { reply: r.reply });
+  } catch (e) {
+    json(res, 500, { error: e.message });
+  }
+});
+
+route('DELETE', '/api/stories/:id/dm/:cid', async (req, res, p, b, user) => {
+  const s = ownedStory(user, p.id);
+  if (!s) return json(res, 404, { error: '故事不存在' });
+  q.run(`DELETE FROM dm_messages WHERE story_id = ? AND char_id = ?`, s.id, Number(p.cid));
   json(res, 200, { ok: true });
 });
 

@@ -20,12 +20,13 @@ const $$ = sel => [...document.querySelectorAll(sel)];
 function saveToken(tok) {
   if (tok) localStorage.setItem('rls_token', tok);
 }
-async function api(method, url, body) {
+async function api(method, url, body, extra = null) {
   const headers = { 'Content-Type': 'application/json' };
   const tok = localStorage.getItem('rls_token');
   if (tok) headers['Authorization'] = 'Bearer ' + tok;
   const opts = { method, headers };
   if (body) opts.body = JSON.stringify(body);
+  if (extra) Object.assign(opts, extra);
   const res = await fetch(url, opts);
   const data = await res.json().catch(() => ({}));
   if (res.status === 401) {
@@ -102,6 +103,7 @@ function showEmpty() {
   $('#empty-state').classList.remove('hidden');
   $('#chat-view').classList.add('hidden');
   $('#editor-view').classList.add('hidden');
+  $('#dm-view').classList.add('hidden');
   $('#right-panel').classList.add('hidden');
   document.querySelector('.sidebar').classList.remove('open');
 }
@@ -240,6 +242,7 @@ function showChat() {
   S.view = 'chat';
   $('#empty-state').classList.add('hidden');
   $('#editor-view').classList.add('hidden');
+  $('#dm-view').classList.add('hidden');
   $('#chat-view').classList.remove('hidden');
 }
 async function refreshStory() {
@@ -411,16 +414,146 @@ function renderCharList() {
   for (const c of S.cur.characters.filter(c => !kw || c.name.toLowerCase().includes(kw))) {
     let p = {}; try { p = JSON.parse(c.persona || '{}'); } catch {}
     const el = document.createElement('div');
-    el.className = 'char-item';
+    el.className = 'char-item' + (c.favorited ? ' is-fav' : '');
     el.innerHTML = `
       <span class="avatar-sm">${esc(c.avatar)}</span>
       <div class="cmeta"><div class="cname">${esc(c.name)} ${c.is_npc ? `<span class="ctag">· ${t('npcNote')}</span>` : ''}</div>
         <div class="ctag">${esc(p.core || c.archetype || '')}</div></div>
-      <span class="cstatus ${c.status === 'active' ? 'on' : 'off'}" title="${c.status === 'active' ? t('active') : t('left')}"></span>`;
+      <div class="char-actions">
+        <button class="cact dm" title="${t('dmOpen')}">💬</button>
+        <button class="cact fav ${c.favorited ? 'on' : ''}" title="${t('favAdd')}">${c.favorited ? '⭐' : '☆'}</button>
+        <button class="cact tag ${c.tagged ? 'on' : ''}" title="${t('tagAdd')}">🏷</button>
+        <span class="cstatus ${c.status === 'active' ? 'on' : 'off'}" title="${c.status === 'active' ? t('active') : t('left')}"></span>
+      </div>`;
+    el.querySelector('.cact.dm').onclick = e => { e.stopPropagation(); openDm(c); };
+    el.querySelector('.cact.fav').onclick = e => { e.stopPropagation(); toggleCharFlag(c, 'favorited'); };
+    el.querySelector('.cact.tag').onclick = e => { e.stopPropagation(); toggleCharFlag(c, 'tagged'); };
     el.onclick = () => charDetailModal(c);
     box.appendChild(el);
   }
 }
+
+/* ================= DM（收藏角色私聊） ================= */
+S.dmChar = null;
+S.dmAbort = null;
+
+async function toggleCharFlag(c, field) {
+  try {
+    const d = await api('PATCH', `/api/characters/${c.id}`, { [field]: !c[field] });
+    const updated = d.character;
+    const i = S.cur.characters.findIndex(x => x.id === c.id);
+    if (i >= 0) S.cur.characters[i] = updated;
+    if (S.dmChar && S.dmChar.id === c.id) { S.dmChar = updated; renderDmHead(); }
+    renderCharList();
+    toast(field === 'favorited' ? (updated.favorited ? '⭐ ' + t('favOn') : t('favOff')) : (updated.tagged ? '🏷 ' + t('tagOn') : t('tagOff')));
+  } catch (e) { toast(e.message); }
+}
+
+function openDm(c) {
+  S.dmChar = c;
+  S.view = 'dm';
+  $('#empty-state').classList.add('hidden');
+  $('#chat-view').classList.add('hidden');
+  $('#editor-view').classList.add('hidden');
+  $('#right-panel').classList.add('hidden');
+  $('#dm-view').classList.remove('hidden');
+  renderDmHead();
+  $('#dm-messages').innerHTML = '';
+  loadDm();
+}
+
+function closeDm() {
+  if (S.dmAbort) { S.dmAbort.abort(); S.dmAbort = null; dmBusy(false); }
+  S.dmChar = null;
+  S.view = 'chat';
+  $('#dm-view').classList.add('hidden');
+  if (S.cur) $('#chat-view').classList.remove('hidden');
+  else $('#empty-state').classList.remove('hidden');
+}
+
+function renderDmHead() {
+  const c = S.dmChar;
+  if (!c) return;
+  $('#dm-title').textContent = `${c.avatar} ${t('dmWith')} ${c.name}`;
+  $('#dm-sub').textContent = (c.favorited ? '⭐ ' : '') + (c.tagged ? t('tagRemember') : t('tagForget'));
+  $('#dm-fav').textContent = c.favorited ? '⭐' : '☆';
+  $('#dm-tag').style.opacity = c.tagged ? '1' : '0.45';
+}
+
+async function loadDm() {
+  const c = S.dmChar;
+  if (!c) return;
+  try {
+    const d = await api('GET', `/api/stories/${S.cur.story.id}/dm/${c.id}`);
+    if (S.dmChar !== c) return;
+    const box = $('#dm-messages');
+    box.innerHTML = '';
+    if (!d.messages.length) box.innerHTML = `<div class="dm-empty">${t('dmEmpty')}</div>`;
+    else for (const m of d.messages) box.appendChild(renderDmMsg(m));
+    box.scrollTop = box.scrollHeight;
+  } catch (e) { toast(e.message); }
+}
+
+function renderDmMsg(m) {
+  const isUser = m.sender_type === 'user';
+  const el = document.createElement('div');
+  el.className = `msg ${isUser ? 'user dialogue' : 'character dialogue'}`;
+  const color = S.dmChar.color || '#4f8cff';
+  el.innerHTML = `
+    <div class="mavatar" style="border-color:${color}55">${isUser ? '🧑‍🚀' : esc(S.dmChar.avatar)}</div>
+    <div class="mbubble">
+      <div class="mname">${isUser ? t('user') : esc(S.dmChar.name)}</div>
+      ${esc(m.content).replace(/\n/g, '<br>')}
+    </div>`;
+  return el;
+}
+
+function dmBusy(b) {
+  $('#dm-send').classList.toggle('hidden', b);
+  $('#dm-stop').classList.toggle('hidden', !b);
+}
+
+async function dmSend() {
+  const c = S.dmChar;
+  if (!c || S.dmAbort) return;
+  const input = $('#dm-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  dmBusy(true);
+  const box = $('#dm-messages');
+  const empty = box.querySelector('.dm-empty');
+  if (empty) empty.remove();
+  box.appendChild(renderDmMsg({ sender_type: 'user', content: text }));
+  box.scrollTop = box.scrollHeight;
+  S.dmAbort = new AbortController();
+  try {
+    const d = await api('POST', `/api/stories/${S.cur.story.id}/dm/${c.id}`, { content: text }, { signal: S.dmAbort.signal });
+    box.appendChild(renderDmMsg({ sender_type: 'char', content: d.reply }));
+    box.scrollTop = box.scrollHeight;
+  } catch (e) {
+    box.appendChild(renderDmMsg({ sender_type: 'char', content: '（' + e.message + '）' }));
+    box.scrollTop = box.scrollHeight;
+  } finally {
+    S.dmAbort = null;
+    dmBusy(false);
+  }
+}
+
+$('#dm-back').onclick = closeDm;
+$('#dm-send').onclick = dmSend;
+$('#dm-input').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); dmSend(); } });
+$('#dm-stop').onclick = () => { if (S.dmAbort) { S.dmAbort.abort(); S.dmAbort = null; dmBusy(false); } };
+$('#dm-fav').onclick = () => { if (S.dmChar) toggleCharFlag(S.dmChar, 'favorited'); };
+$('#dm-tag').onclick = () => { if (S.dmChar) toggleCharFlag(S.dmChar, 'tagged'); };
+$('#dm-clear').onclick = async () => {
+  if (!S.dmChar || !confirm(t('dmClearConfirm'))) return;
+  try {
+    await api('DELETE', `/api/stories/${S.cur.story.id}/dm/${S.dmChar.id}`);
+    await loadDm();
+    toast(t('dmCleared'));
+  } catch (e) { toast(e.message); }
+};
 
 function charDetailModal(c) {
   let p = {}; try { p = JSON.parse(c.persona || '{}'); } catch {}
