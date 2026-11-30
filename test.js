@@ -46,6 +46,17 @@ assert(rmean.reply.includes('词典') || rmean.reply.includes('Ping') || rmean.r
 const ren = mind.respond('what does happiness mean', 's3', 0);
 assert(ren.reply.includes('well-being') || ren.reply.includes('emotions'), '英语问句应命中英语词典, got: ' + ren.reply);
 
+const sentR = mind.respond('用幸福造句', 's5z', 0);
+assert(sentR.reply.includes('例句') && sentR.reply.includes('幸福'), '造句请求应给例句, got: ' + sentR.reply);
+
+const sentEn = mind.respond('make a sentence with happiness', 's5e', 0);
+assert(sentEn.reply.includes('Example') && sentEn.reply.includes('happiness'), '英语造句应给英文例句, got: ' + sentEn.reply);
+
+const sentAsk = mind.respond('给我造个句子', 's5n', 0);
+assert(sentAsk.reply.includes('哪个词') || sentAsk.reply.includes('word'), '无词造句应反问, got: ' + sentAsk.reply);
+
+assert(rmean.reply.includes('造句') || rmean.reply.includes('Example'), '查词回复应自动带例句, got: ' + rmean.reply);
+
 const reg = auth.register('小明', 'password123');
 assert(reg.token && reg.user.username === '小明', '注册应成功');
 const dup = auth.register('小明', 'password123');

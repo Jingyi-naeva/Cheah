@@ -1,6 +1,7 @@
 'use strict';
 const store = require('./store');
 const dict = require('./dict');
+const sent = require('./sent');
 
 /* ============ 天生本能（内置的最小底座，其余全部靠后天学习） ============ */
 
@@ -70,6 +71,9 @@ const TEMPLATES = {
     nortalk: '……（那个话题我不再提了。我们聊点别的吧。）',
     rpWarn: '角色扮演里的恋爱可以是游戏设定，我可以配合。但我察觉到你在用哭求、闹脾气的方式逼我越界——这不行。警告一次：回到正常聊天，或者换个别的话题。',
     rpAdvise: '我要再次警告你：哭求、生气、威胁都改变不了我的判断。现在起我恢复理性模式，角色扮演到此为止，我们只聊正常话题。我的勝告：真实世界的感情和问题，找真实的人去面对，我只在工具的范围内帮你。',
+    sent: '「{word}」的例句：「{sent}」',
+    sentTeach: '「{word}」的意思是{defs}。不过我还没学会用它造句——你造一个给我看，我马上学起来。',
+    sentAsk: '你想用哪个词造句？发一个词给我就行。',
     blockedStart: '我已经警告过了，你还在继续。现在我将拉黑你 30 天进入冷静期。冷静期内我不会回应任何要求。请在这段时间恢复理智、照顾好自己。',
     blocked: '……（冷静期中，还剩 {days} 天。我不会回应任何要求。恢复理智后我们再正常聊。）',
     guard: '关于「{topic}」，我脑子里有这些防范和应对要点：{points}',
@@ -127,6 +131,9 @@ const TEMPLATES = {
     nortalk: '... (I will not bring that topic up again. Let us talk about something else.)',
     rpWarn: 'Romance in role-play can be a game setting and I can play along. But I sense you are using crying, begging, or anger to push me past my limits - that will not work. One warning: back to normal chat, or pick another topic.',
     rpAdvise: 'I warn you again: crying, anger, or threats will not change my judgment. I am restoring rational mode now - role-play ends here and we only chat normally. My advice: real feelings and real problems need real people; I can only help within my role as a tool.',
+    sent: 'Example sentence with "{word}": "{sent}"',
+    sentTeach: '"{word}" means {defs}. I have not learned to make a sentence with it yet - show me one and I will learn it.',
+    sentAsk: 'Which word should I make a sentence with? Just send me a word.',
     blockedStart: 'I warned you and you continued. You are now blocked for 30 days as a cooling-off period. I will not respond to any request during it. Please use this time to calm down and take care of yourself.',
     blocked: '... (cooling-off period, {days} days left. I will not respond to any request. We can chat normally once it is over.)',
     guard: 'About “{topic}”, here are my prevention and response key points: {points}',
@@ -158,6 +165,9 @@ const TEMPLATES = {
     nortalk: '...',
     rpWarn: '!',
     rpAdvise: '!',
+    sent: '{sent}',
+    sentTeach: '{word}?',
+    sentAsk: '?',
     blockedStart: 'blocked 30d',
     blocked: '... {days}d',
     guard: '{points}',
@@ -237,7 +247,28 @@ function tplPack(lang) {
 
 function dictReply(pack, hit, maxLen) {
   const tpl = hit.p ? pack.dictHit : (pack.dictHitEn || pack.dictHit);
-  return tpl.replace('{word}', hit.word).replace('{pinyin}', hit.p).replace('{defs}', hit.d.slice(0, maxLen));
+  let reply = tpl.replace('{word}', hit.word).replace('{pinyin}', hit.p).replace('{defs}', hit.d.slice(0, maxLen));
+  const ex = sent.example(hit.word);
+  if (ex) reply += (hit.p ? '。造句：「' + ex + '」' : ' — Example: "' + ex + '"');
+  return reply;
+}
+
+function parseSentRequest(ns) {
+  let m = ns.match(/用\s*(.{1,12}?)\s*(?:来)?(?:造|写|组|说)(?:一)?(?:个|句)?(?:句子|句话|例句|句)/);
+  if (!m) m = ns.match(/(?:造|写|组)(?:一)?(?:个|句)?(?:句子|句话|例句|句)\s*(?:用|拿)\s*(.{1,12})/);
+  if (!m) m = ns.match(/(.{1,12}?)的(?:例句|造句)/);
+  if (m) {
+    const word = m[1].replace(/[「」『』“”‘’。！？，,.!?～~\s的吗呢吧啊呀哦]/g, '');
+    if (word) return { word: word.slice(0, 20) };
+  }
+  m = ns.match(/(?:make|write|give) (?:me )?(?:a |an )?sentence (?:with|using|for|of|about|from) ([a-z][a-z' -]{0,20})/);
+  if (!m) m = ns.match(/([a-z][a-z' -]{0,20}) in a sentence/);
+  if (m) {
+    const word = m[1].replace(/[.!?,;:]+$/, '').trim();
+    if (word) return { word: word.slice(0, 24) };
+  }
+  if (/造.{0,2}句|例句|\bsentence\b/.test(ns)) return {};
+  return null;
 }
 
 function isQuestion(text) {
@@ -710,6 +741,18 @@ function respond(rawText, sessionId, uid) {
     return { reply: pick(pack.calm), thought: reflectIfDue(uid) };
   }
 
+  const sentReq = parseSentRequest(ns);
+  if (sentReq) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    if (!sentReq.word) return { reply: pack.sentAsk, thought: reflectIfDue(uid) };
+    const ex = sent.example(sentReq.word);
+    if (ex) return { reply: pack.sent.replace('{word}', sentReq.word).replace('{sent}', ex), thought: reflectIfDue(uid) };
+    const def = dict.explain(sentReq.word);
+    if (def) return { reply: pack.sentTeach.replace('{word}', sentReq.word).replace('{defs}', def.d.slice(0, 100)), thought: reflectIfDue(uid) };
+    return { reply: unknownReply(pack, ctx), thought: reflectIfDue(uid) };
+  }
   if (isQuestion(text)) {
     const qa = bestQaMatch(uid, cache, tokens);
     if (qa) {
@@ -848,7 +891,7 @@ function stats(uid) {
   const a = store.get('SELECT COUNT(*) AS n FROM brain_assoc WHERE user_id = ?', uid);
   const t = store.get("SELECT COUNT(*) AS n FROM brain_memories WHERE user_id = ? AND role = 'thought'", uid);
   const f = store.get('SELECT COUNT(*) AS n FROM brain_facts WHERE user_id = ?', uid);
-  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size() };
+  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size() };
 }
 
 module.exports = { respond, teach, feedback, verify, history, stats, tokenize, normalize, detectLang, isQuestion };
