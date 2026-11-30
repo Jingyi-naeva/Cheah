@@ -1,8 +1,8 @@
-# 白纸之心 — Render Blueprint（免费部署）
+# RorLa — Render Blueprint（免费部署）
 # 在 Render 选择 New → Blueprint → 选中本仓库即可自动创建。
 services:
   - type: web
-    name: blank-mind
+    name: rorla
     runtime: node
     plan: free
     buildCommand: echo "no build needed (zero dependencies)"

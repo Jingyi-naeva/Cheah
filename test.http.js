@@ -36,7 +36,7 @@ async function waitFor(fn, ms) {
   await waitFor(() => fetch('http://127.0.0.1:' + PORT + '/api/state'), 15000);
 
   const home = await req('GET', '/');
-  assert(home.status === 200 && home.text.includes('白纸之心'), 'index 应可访问');
+  assert(home.status === 200 && home.text.includes('RorLa'), 'index 应可访问');
 
   let r = await req('POST', '/api/register', { username: 'tester', password: 'secret66' });
   assert(r.status === 200 && JSON.parse(r.text).token, '注册应成功: ' + r.text);
@@ -67,11 +67,11 @@ async function waitFor(fn, ms) {
   r = await req('POST', '/api/chat', { sessionId: 'sA', text: '天空是什么意思' }, token);
   assert(r.status === 200, '词典查询应可用');
 
-  r = await req('POST', '/api/teach', { pattern: '你是谁', answer: '我是白纸之心' }, token);
+  r = await req('POST', '/api/teach', { pattern: '你是谁', answer: '我是RorLa' }, token);
   assert(r.status === 200, 'teach 应成功');
 
   r = await req('POST', '/api/chat', { sessionId: 'sC', text: '你是谁？' }, token);
-  assert(JSON.parse(r.text).reply === '我是白纸之心', 'teach 后应答对');
+  assert(JSON.parse(r.text).reply === '我是RorLa', 'teach 后应答对');
 
   r = await req('POST', '/api/feedback', { kind: 'up', text: '很好很棒' }, token);
   assert(r.status === 200, 'feedback 应成功');

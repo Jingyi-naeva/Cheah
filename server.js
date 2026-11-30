@@ -141,5 +141,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log('[server] 白纸之心已启动: http://0.0.0.0:' + PORT);
+  console.log('[server] RorLa已启动: http://0.0.0.0:' + PORT);
 });
