@@ -77,6 +77,8 @@ const TEMPLATES = {
     identity: '我叫 RorLa。一个从零开始的 AI：没有预设性格，没有外来记忆，所有东西都是在和你聊天里慢慢长出来的。',
     repeat: '好，我再说一遍：',
     toEn: '「{word}」的英文：{defs}',
+    correctAdmit: '对不起，我说错了。谢谢你指出来——我已经把那条错误停用，不会再这样回答。你可以点我下面的“✏️ 教我”，把正确答案告诉我，我马上改。',
+    selfcheck: '我刚做了一次自我检查：停用的错误知识 {facts} 条、错误问答 {qa} 条，收到你的纠正 {corr} 次。我的修正规则：1) 被标错的知识永远不再用；2) 不会就说不会，不编造；3) 每次被纠正都记进记忆，同类问题换新答法；4) 和已验证事实冲突的说法会被自动拦下来请你判定；5) 发现自己回答重复或含糊时主动换更准确的表达。',
     blockedStart: '我已经警告过了，你还在继续。现在我将拉黑你 30 天进入冷静期。冷静期内我不会回应任何要求。请在这段时间恢复理智、照顾好自己。',
     blocked: '……（冷静期中，还剩 {days} 天。我不会回应任何要求。恢复理智后我们再正常聊。）',
     guard: '关于「{topic}」，我脑子里有这些防范和应对要点：{points}',
@@ -140,6 +142,8 @@ const TEMPLATES = {
     identity: 'My name is RorLa. An AI built from zero - no preset personality, no borrowed memories. Everything I am grows from chatting with you.',
     repeat: 'Let me say it again: ',
     toEn: '"{word}" in English: {defs}',
+    correctAdmit: 'I was wrong - sorry, and thank you for pointing it out. I have deactivated that wrong answer and will not repeat it. Tap \u270f\ufe0f Teach me below and tell me the right answer; I will learn it at once.',
+    selfcheck: 'I just ran a self-check: {facts} wrong facts and {qa} wrong answers deactivated; {corr} corrections received from you. My correction rules: 1) Flagged-wrong knowledge is never used again; 2) I say I do not know instead of making things up; 3) Every correction is stored and changes how I answer similar questions; 4) Statements conflicting with verified facts are intercepted for your judgment; 5) When I notice my own answer being vague or repetitive I proactively rephrase it more accurately.',
     blockedStart: 'I warned you and you continued. You are now blocked for 30 days as a cooling-off period. I will not respond to any request during it. Please use this time to calm down and take care of yourself.',
     blocked: '... (cooling-off period, {days} days left. I will not respond to any request. We can chat normally once it is over.)',
     guard: 'About “{topic}”, here are my prevention and response key points: {points}',
@@ -177,6 +181,8 @@ const TEMPLATES = {
     identity: 'RorLa.',
     repeat: '',
     toEn: '{defs}',
+    correctAdmit: 'wrong. teach me.',
+    selfcheck: 'wrong facts {facts}, wrong answers {qa}, corrections {corr}.',
     blockedStart: 'blocked 30d',
     blocked: '... {days}d',
     guard: '{points}',
@@ -202,8 +208,22 @@ const GUARD_TOPICS = [
 const JOKE_RE = /(笑话|开玩笑|好笑|搞笑|哈哈|嘻嘻|lol|joke|funny|haha|lmao|rofl)/;
 const DEPEND_RE = /((想|要|打算)?(和|跟|与)你(永远(的|地)?)?在?一起(一辈子|一生|永远(的|地)?)?|永远(的|地)?(和|跟|与)你在?一起|永远在一起|(想|要|打算)?(和|跟)你结婚|娶你|嫁给你|(一起)?(和|跟|陪)你(一起)?(度过|走过)(人生|一生|一辈子|余生)|共度(一生|余生)|陪你(一辈子|到老|变考)|人生伴侣|离不开你|marry you|marry me|spend my life with you|be together forever|grow old with you|love you forever|can.t live without you|stay with you forever|be with you forever)/;
 const INTIMATE_RE = /(做爱|性行为|性爱|性器官|性欲|上床|脱衣|脱光|裸聊|色情|一夜情|亲我|亲亲|抱我|摸我|撋我|叫我老公|叫我老婆|sexy|horny|nsfw|make love|nude|kiss me|sleep with me|touch me|undress|dirty talk|send nudes|strip for)/;
+const CORRECT_ME_RE = /(你|答|回)(说|弄|搞)?错(了|的)|你说错|答错了|这是错的|不对吧|you('s| are|'re) wrong|that('s| is) wrong|wrong answer|that is incorrect/;
+const SELF_CHECK_RE = /自我(检查|修正|纠正|反省|检讨)|反省一下|检查(你的)?(错误|记忆)|修正你自己|correct yourself|self[- ]check|check your (mistakes|errors|memory)|self correct|self-correct/;
+
 const REPEAT_RE = /再说(一)?遍|再讲(一)?遍|重复(一)?(遍|下|次)|say (that|it) again|repeat (that|it|what you said)/;
 const TOPIC_STOP_RE = /^(它|他|她|这个|那个|什么|怎么|为什么|谁|哪|我|你|的|了|是|在|and|the|what|how|why|who|this|that|it|you|me|i)$/i;
+
+const CORRECTION_TOPICS = [
+  { re: /(认错|道歉|改错|承认错误|admit (a )?mistake|how to apologize|(修正|纠正)(自己|自身|错误|行为)|行为异常)/, topic: '认错与道歉', topicEn: 'Admitting mistakes and apologizing', points: '1) 马上承认，不找借口；2) 说清错在哪：具体指出自己错的地方；3) 真诚道歉，不说“但是”；4) 给出修正：说明正确的做法；5) 用行动证明：同样的错不犯第二次。', pointsEn: '1) Admit it immediately, no excuses; 2) Point out exactly what went wrong; 3) Apologize sincerely without “but”; 4) Offer the correction - say the right way; 5) Prove it with action: never repeat the same mistake.' },
+  { re: /(逻辑自查|检查逻辑|(检查|自查)[^，.;]{0,4}逻辑|逻辑[^，.;]{0,4}(检查|自查)|logic(al)? self-check|self-check)/, topic: '逻辑自查', topicEn: 'Logical self-checking', points: '1) 前提检查：我的结论依赖的事实是否可靠；2) 反例测试：找一个能推翻自己结论的例子；3) 因果链梳理：每一步推论都能说出理由；4) 承认不确定：证据不足就直说不确定；5) 交叉验证：重要结论用第二个路径再推一遍。', pointsEn: '1) Check premises: are my facts reliable? 2) Test counterexamples that could overturn my conclusion; 3) Walk the causal chain and justify every step; 4) Admit uncertainty when evidence is thin; 5) Cross-verify important conclusions through a second route.' },
+  { re: /(记忆校对|校对|改错题|记错了|改记忆|correct (your )?memory|fix (your )?memory)/, topic: '记忆校对与改错', topicEn: 'Correcting memory and mistakes', points: '1) 被指出错误的知识立刻停用，不再引用；2) 用正确答案覆盖，并把正确版本记得更牢；3) 不确定的记忆标记为“待验证”，不当事实说；4) 同一个错误犯两次就把它写成硬规则；5) 定期自查：主动回看自己答过的内容有无矛盾。', pointsEn: '1) Knowledge flagged wrong is deactivated immediately and never cited again; 2) Overwrite it with the correct answer and reinforce the correct version; 3) Mark unsure memories as “unverified”, never state them as fact; 4) Turn any repeated error into a hard rule; 5) Audit regularly: proactively review my own answers for contradictions.' },
+  { re: /(情绪失控|发脾气|冷静下来|情绪修正|控制情绪|calm down|control (my|your) (anger|emotions|temper)|emotional regulation)/, topic: '情绪修正', topicEn: 'Emotional regulation', points: '1) 停一下：情绪上头时先不做决定不说重话；2) 深呼吸 4-7-8：吸气 4 秒、屏息 7 秒、呼气 8 秒，重复几次；3) 给情绪命名：说出“我现在在生气/委屈”就能降温；4) 换角度：问自己“一周后这件事还重要吗”；5) 修复：冷静后把话说开，不冷战。', pointsEm: '', pointsEn: '1) Pause: make no decisions and no harsh words while flooded; 2) Breathe 4-7-8: inhale 4s, hold 7s, exhale 8s, several rounds; 3) Name the emotion - saying “I am angry” lowers the heat; 4) Reframe: ask “will this matter in a week?”; 5) Repair: talk it out calmly afterwards, no cold war.' },
+  { re: /(坏习惯|改掉|戠习惯|自律|拖延症|bad habit|quit (a )?habit|self-discipline|procrastinat)/, topic: '习惯修正', topicEn: 'Correcting habits', points: '1) 具体化：把“不要拖延”换成“现在只做 5 分钟”；2) 找触发点：记录什么时间地点容易犯老习惯；3) 替换而非硬抗：用好习惯占位（想玩手机时先嗑口香糖看一页书）；4) 小步奖励：每坚持一天就给自己肯定；5) 允许反弹：破戒一次不等于失败，第二天重新开始。', pointsEn: '1) Make it concrete: replace “stop procrastinating” with “work just 5 minutes now”; 2) Find triggers: log when and where the habit wins; 3) Replace, do not fight: swap in a good habit (chew gum, read one page); 4) Small rewards: affirm yourself for every day held; 5) Allow relapse: one slip is not failure - restart the next day.' },
+  { re: /(误会|说清楚|沟通问题|误会了|解释清楚|misunderstood|misunderstanding|clarify)/, topic: '沟通误会修正', topicEn: 'Fixing miscommunication', points: '1) 先确认：用自己的话复述对方的意思再回应；2) 不抢答，听完再说；3) 问具体问题：“你指的是哪一次？你希望怎么做？”；4) 误会时先修关系再修事：先承认对方的感受；5) 换表达：换个说法或举例子，直到对方真正听懂。', pointsEn: '1) Confirm first: restate the other person’s point in your own words before replying; 2) Listen fully, do not interrupt; 3) Ask specifics: “which time do you mean? what would you like me to do?”; 4) Repair the relationship before the issue - acknowledge their feelings; 5) Rephrase or give an example until they truly understand.' },
+  { re: /(学习方法|学不会|记不住|复习|study (method|skills)|how to study|memoriz)/, topic: '学习方法修正', topicEn: 'Correcting study methods', points: '1) 主动回想：合上书自己复述，比重读 10 遍有效；2) 间隔重复：第 1、3、7 天各复习一次；3) 费曼技巧：把知识讲给别人听，讲不清的就是没学会的；4) 题海检验：做错的题才是最宝贵的资料，建错题本；5) 拆解目标：大目标拆成每天可完成的小任务。', pointsEn: '1) Active recall: close the book and retell - far better than rereading 10 times; 2) Spaced repetition: review on day 1, 3, and 7; 3) Feynman technique: explain it to someone - what you cannot explain you have not learned; 4) Wrong-answer notebook: mistakes are the most valuable material; 5) Break goals into daily finishable tasks.' },
+  { re: /(时间管理|专泥|分心|玩手机太多|time management|focus|distract)/, topic: '时间与专注修正', topicEn: 'Time and focus correction', points: '1) 番茄工作法：专注 25 分钟 + 休息 5 分钟为一轮；2) 手机隔离：学习时手机放到另一个房间或开勿扰模式；3) 要事优先：每天先做最重要的 3 件事；4) 两分钟规则：两分钟能完成的事立刻做；5) 记录时间去向：记一天就会发现时间流失在哪。', pointsEn: '1) Pomodoro: 25 minutes focus + 5 minutes break per round; 2) Phone isolation: put the phone in another room or use do-not-disturb; 3) Prioritize: do the top 3 most important things first each day; 4) Two-minute rule: if it takes under two minutes, do it now; 5) Track your time - one day of logging shows where it leaks.' },
+];
 
 const IDENTITY_RE = /(你|你们)(是|叫)谁|你叫什[么麽]名字|你的名字|你叫什[么麽]|叫你|who are you|what\s*(?:'s| is) your name|your name\s*is|are you called/;
 
@@ -699,6 +719,14 @@ function respondCore(rawText, sessionId, uid) {
     const useEn = lang === 'en' && guardTopic.topicEn;
     return { reply: pack.guard.replace('{topic}', useEn ? guardTopic.topicEn : guardTopic.topic).replace('{points}', useEn ? guardTopic.pointsEn : guardTopic.points), thought: reflectIfDue(uid) };
   }
+  const corrTopic = CORRECTION_TOPICS.find(t => t.re.test(ns));
+  if (corrTopic) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const useEn = lang === 'en' && corrTopic.topicEn;
+    return { reply: pack.guard.replace('{topic}', useEn ? corrTopic.topicEn : corrTopic.topic).replace('{points}', useEn ? corrTopic.pointsEn : corrTopic.points), thought: reflectIfDue(uid) };
+  }
   if (FOREVER_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
@@ -802,6 +830,24 @@ function respondCore(rawText, sessionId, uid) {
       const def = dict.explain(word);
       if (def) return { reply: pack.toEn.replace('{word}', word).replace('{defs}', def.d.slice(0, 160)), thought: reflectIfDue(uid) };
     }
+  }
+  if (SELF_CHECK_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const fw = store.get("SELECT COUNT(*) AS n FROM brain_facts WHERE user_id = ? AND status = 'wrong'", uid);
+    const qw = store.get("SELECT COUNT(*) AS n FROM brain_qa WHERE user_id = ? AND status = 'wrong'", uid);
+    const corr = Number(getMeta('corrections_' + uid, '0'));
+    return { reply: pack.selfcheck.replace('{facts}', String(fw.n)).replace('{qa}', String(qw.n)).replace('{corr}', String(corr)), thought: reflectIfDue(uid) };
+  }
+  if (CORRECT_ME_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    bumpMetaCounter('corrections_' + uid, 1);
+    const qa = bestQaMatch(uid, cache, tokens);
+    if (qa) store.run("UPDATE brain_qa SET status = 'wrong', score = -10 WHERE id = ?", qa.id);
+    return { reply: pack.correctAdmit, thought: reflectIfDue(uid) };
   }
   if (isQuestion(text)) {
     const qa = bestQaMatch(uid, cache, tokens);

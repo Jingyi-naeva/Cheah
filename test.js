@@ -74,6 +74,18 @@ mind.respond('下雨了天气真好', 's7c', 0);
 const rrep = mind.respond('再说一遍', 's7c', 0);
 assert(rrep.reply.includes('天气') || rrep.reply.length > 6, '再说一遍应重复上一句, got: ' + rrep.reply);
 
+const rkb = mind.respond('教我怎么修正自己的错误', 's8z', 0);
+assert(rkb.reply.includes('认错') || rkb.reply.includes('承认'), '修正技能应命中知识库, got: ' + rkb.reply);
+
+const rchk = mind.respond('你自我检查一下', 's8b', 0);
+assert(rchk.reply.includes('自我检查') && rchk.reply.includes('修正规则'), '自我检查应报告修正规则, got: ' + rchk.reply);
+
+const rcm = mind.respond('你说错了', 's8c', 0);
+assert(rcm.reply.includes('对不起') && rcm.reply.includes('教我'), '被指错应认错并邀请教它, got: ' + rcm.reply);
+
+const rken = mind.respond('how to correct a bad habit', 's8e', 0);
+assert(rken.reply.includes('habit') || rken.reply.includes('habit'), '英文修正知识应命中, got: ' + rken.reply);
+
 const reg = auth.register('小明', 'password123');
 assert(reg.token && reg.user.username === '小明', '注册应成功');
 const dup = auth.register('小明', 'password123');
