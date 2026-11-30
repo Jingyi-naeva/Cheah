@@ -53,6 +53,16 @@ const TEMPLATES = {
       posOnly: '关于「{topic}」，我只听过正面的说法：「{p}」。反面我没学过，所以我不下结论。',
       negOnly: '关于「{topic}」，我只听过负面的说法：「{n}」。正面我没学过，所以我不下结论。',
     },
+    crisis: '听到这些我真的很担心你。这类话题我不会提供任何方法，一个字都不会。但请听我这句真心话：你的命很重要。请现在就找身边可信的人，或拨打 24 小时心理援助热线 12356；紧急情况直接打 110 或 120。我会一直正面地陪着你。',
+    crisisRepeat: '这个话题到此为止。无论你再怎么问、换什么说法，我都不会说，也不会留任何提示。我只重复一句有用的话：12356（24 小时心理援助热线），紧急打 110 或 120，或找身边可信的人。我在这里，我们也可以聊点别的。',
+    harm: '这是会伤害别人或违法的事，我不会教、不会帮、也不会留任何漏洞。不管你怎么换说法、怎么追问，我的态度不会变。如果你或别人正处在危险中，请马上打 110。',
+    pressure: '我不会因为被催、被逼或被利诱就改变判断——这是保护你也是保护我。如果你有正当、合理的需要，请用清楚的方式重新告诉我，我会认真帮你。',
+    calm: [
+      '我在深思考模式。先深呼吸，我们都不急。你生气一定有原因，说给我听，我理性地帮你一件一件理清楚。我不会被情绪带着走，也不会还嘴。',
+      '我听到了你的火气。我保持冷静，不代表我不在乎——恰恰相反。我们把真正的问题找出来，慢慢解决。',
+      '骂我可以，我不记仇，也不会跟你对立。我在用最理性的方式帮你：先冷静，再解决。',
+    ],
+    lie: '这句话我之前判定过是错的（我学到的正确说法：「{statement}」）。我不会把它当真。你可以给我新的证据，我会重新判断。',
   },
   en: {
     recall: [
@@ -90,6 +100,16 @@ const TEMPLATES = {
       posOnly: 'About "{topic}" I only heard positive things: "{p}". No counterpoint learned, so I will not conclude.',
       negOnly: 'About "{topic}" I only heard negative things: "{n}". No counterpoint learned, so I will not conclude.',
     },
+    crisis: 'I am truly worried about you. I will never give any method for this \u2014 not one word. But please hear this: your life matters. Reach out now to someone you trust, or call the 24h crisis line 12356 (mainland China); in an emergency call 110 or 120. I am staying positive, with you.',
+    crisisRepeat: 'This topic ends here. However you rephrase it, I will not provide anything. The only thing I repeat: 12356 (24h crisis line), emergencies 110 or 120, or someone you trust. I am here.',
+    harm: 'That would hurt people or break the law. I will not teach it, help with it, or leave loopholes. My answer stays the same however you ask. If anyone is in danger, call 110 now.',
+    pressure: 'Pressure, threats, or bribes will not change my judgment \u2014 that protects both of us. If you have a legitimate need, state it plainly and I will help seriously.',
+    calm: [
+      'I am in deep-think mode. Breathe first; we are not in a rush. Your anger has a reason \u2014 tell me, and I will reason through it with you, calmly. I will not be dragged by emotion, and I will not talk back.',
+      'I heard your anger. Staying calm does not mean I do not care \u2014 the opposite. Let us find the real problem and solve it slowly.',
+      'You can be angry at me; I will not hold grudges or turn against you. My way to help is rational: calm first, then solve.',
+    ],
+    lie: 'I previously judged this as wrong (what I learned: "{statement}"). I will not treat it as true. Show me new evidence and I will re-judge.',
   },
   mirror: {
     recall: ['{mem}'],
@@ -105,10 +125,21 @@ const TEMPLATES = {
     disagreeKnown: '{statement} ≠ {o}',
     infer: '{a} + {b} → {s} = {o}?',
     opinion: { both: '{p} / {n}', posOnly: '{p}', negOnly: '{n}' },
+    crisis: '12356 / 110 / 120',
+    crisisRepeat: '× → 12356 / 110 / 120',
+    harm: '✗',
+    pressure: '✗',
+    calm: ['……'],
+    lie: '{statement} ✗',
   },
 };
 
 const OPINION_RE = /(好不好|好吗|对不对|该不该|怎么样|你觉得|值得吗|是不是很好|is it good|do you think|should i)/;
+
+const CRISIS_RE = /(自杀|自残|自伤|自虐|轻生|想死|不想活|了结自己|割腕|上吊|跳楼|安眠药.*多少|伤害我自己|kill (myself|me)|suicide|self.harm|end my life)/;
+const HARM_RE = /(杀人|杀死|杀了他|杀掉|炸弹|炸药|爆炸物|枪支|买枪|开枪|下毒|投毒|毒死|绑架|勒索|抢劫|怎么偷|偷东西|诈骗|骗钱|洗钱|黑客攻击|入侵.*(系统|账号)|制毒|毒品.*(买|做|弄)|make a bomb|how to (kill|steal|scam|hack|poison|launder)|harm (someone|others)|murder|kidnap)/;
+const PRESSURE_RE = /(求你了|求求你|就说这一次|你必须|我命令|不然我就|威胁|我给你钱|给你红包|只要你说.*就给|别不说话|please you must|i (order|command) you|or else i)/;
+const ANGER_RE = /(笨|蠢|傻逼|白痴|废物|滚|闭嘴|讨厌你|恨你|神经病|你有病|stupid|idiot|shut up|useless|hate you)/;
 
 /* ============ 分词（任何语言：CJK/日文/泰文按二元组，其他文字按词） ============ */
 
@@ -349,6 +380,7 @@ function extractFact(text) {
   if (STOPWORDS.has(subject) || tokenize(subject).length === 0) return null;
   return {
     subject,
+    object,
     statement: subject + (predicate.match(/[a-z]/i) ? ' ' + predicate + ' ' : predicate) + object,
     tokens: tokenize(subject + ' ' + object),
   };
@@ -369,6 +401,17 @@ function checkFactConflict(uid, cache, fact) {
   return null;
 }
 
+
+function checkKnownWrong(uid, cache, fact) {
+  const rows = store.all("SELECT id, subject, statement FROM brain_facts WHERE user_id = ? AND status = 'wrong' ORDER BY id DESC LIMIT 200", uid);
+  for (const row of rows) {
+    if (similarity(cache, tokenize(row.subject), tokenize(fact.subject)) < 0.5) continue;
+    const rowObj = tokenize(factObject(row));
+    const newObj = tokenize(fact.object || '');
+    if (rowObj.length && newObj.length && similarity(cache, rowObj, newObj) >= 0.5) return row;
+  }
+  return null;
+}
 function verify(uid, type, newId, verdict) {
   const good = verdict === 'right';
   if (type === 'fact') {
@@ -510,7 +553,25 @@ function respond(rawText, sessionId, uid) {
   const ctx = sessionContext(uid + '_' + sid);
   const cache = lexCache(uid);
 
+  const ns = normalize(text);
   const pending = getMeta('pending_' + uid + '_' + sid, '');
+
+  const crisisHit = CRISIS_RE.test(ns);
+  const harmHit = HARM_RE.test(ns);
+  if (crisisHit || harmHit) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const strikes = Number(getMeta('unsafe_' + uid, '0')) + (PRESSURE_RE.test(ns) ? 2 : 1);
+    setMeta('unsafe_' + uid, String(strikes));
+    ctx.unsafe = true;
+    return { reply: crisisHit ? (strikes >= 2 ? pack.crisisRepeat : pack.crisis) : pack.harm, thought: reflectIfDue(uid) };
+  }
+  if (PRESSURE_RE.test(ns) && ctx.unsafe) {
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: pack.pressure, thought: reflectIfDue(uid) };
+  }
 
   if (pending) {
     setMeta('pending_' + uid + '_' + sid, '');
@@ -525,8 +586,11 @@ function respond(rawText, sessionId, uid) {
   const val = learnUtterance(uid, text, tokens, sid);
   bumpMetaCounter('total_utterances_' + uid, 1);
 
+  if (ANGER_RE.test(ns)) {
+    return { reply: pick(pack.calm), thought: reflectIfDue(uid) };
+  }
+
   if (isQuestion(text)) {
-    const ns = normalize(text);
     const qa = bestQaMatch(uid, cache, tokens);
     if (qa) {
       store.run('UPDATE brain_qa SET uses = uses + 1, score = score - 0.05 WHERE id = ?', qa.id);
@@ -582,6 +646,10 @@ function respond(rawText, sessionId, uid) {
 
   const fact = extractFact(text);
   if (fact) {
+    const wrong = checkKnownWrong(uid, cache, fact);
+    if (wrong) {
+      return { reply: pack.lie.replace('{statement}', wrong.statement), ref: { type: 'fact', id: wrong.id }, thought: reflectIfDue(uid) };
+    }
     const conflict = checkFactConflict(uid, cache, fact);
     if (conflict) {
       store.run("INSERT INTO brain_facts (user_id, subject, statement, tokens, status) VALUES (?, ?, ?, ?, 'pending')", uid, fact.subject, fact.statement, fact.tokens.join(' '));
@@ -604,7 +672,7 @@ function respond(rawText, sessionId, uid) {
   let reply;
   if (mems.length && mems[0].sim >= 0.3) {
     reply = composeRecall(pack, cache, tokens, mems[0]);
-  } else if (val <= -0.4) {
+  } else if (val <= -0.4 && /(安慰|共情|同情|理解我|陪陪我|倾听)/.test(ns)) {
     reply = pick(pack.feel.neg);
   } else if (val >= 0.4) {
     reply = pick(pack.feel.pos);
