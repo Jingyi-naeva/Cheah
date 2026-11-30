@@ -248,14 +248,38 @@ function tokenize(text) {
   for (const chunk of s.split(' ').filter(Boolean)) {
     if (BIGRAM_ONLY.test(chunk)) {
       if (chunk.length === 1) { out.push(chunk); continue; }
-      for (let i = 0; i < chunk.length - 1; i++) out.push(chunk.slice(i, i + 2));
+      const buf = [];
+      for (const w of dict.segment(chunk)) {
+        if (w.length > 1) {
+          for (let j = 0; j + 1 < buf.length; j++) out.push(buf[j] + buf[j + 1]);
+          if (buf.length === 1) out.push(buf[0]);
+          buf.length = 0;
+          out.push(w);
+        } else {
+          buf.push(w);
+        }
+      }
+      for (let j = 0; j + 1 < buf.length; j++) out.push(buf[j] + buf[j + 1]);
+      if (buf.length === 1) out.push(buf[0]);
     } else if (/^\p{L}+$|^\p{N}+$/.test(chunk)) {
       out.push(chunk);
     } else {
       for (const m of chunk.matchAll(SCRIPT_RUN)) {
         const t = m[0];
         if (BIGRAM_SCRIPT.test(t) && t.length > 1) {
-          for (let i = 0; i < t.length - 1; i++) out.push(t.slice(i, i + 2));
+          const buf = [];
+          for (const w of dict.segment(t)) {
+            if (w.length > 1) {
+              for (let j = 0; j + 1 < buf.length; j++) out.push(buf[j] + buf[j + 1]);
+              if (buf.length === 1) out.push(buf[0]);
+              buf.length = 0;
+              out.push(w);
+            } else {
+              buf.push(w);
+            }
+          }
+          for (let j = 0; j + 1 < buf.length; j++) out.push(buf[j] + buf[j + 1]);
+          if (buf.length === 1) out.push(buf[0]);
         } else {
           out.push(t);
         }
@@ -428,10 +452,13 @@ function similarity(cache, tokensA, tokensB) {
 
 function parseTokens(s) { return s ? s.split(' ').filter(Boolean) : []; }
 
+const QA_QWORD_RE = /^(\u4ec0\u4e48|\u600e\u4e48|\u600e\u4e48\u6837|\u4e3a\u4ec0\u4e48|\u8c01|\u54ea\u91cc|\u54ea\u513f|\u54ea|\u591a\u5c11|\u5982\u4f55|\u610f\u601d|\u662f\u4e0d\u662f|\u5417|\u5462|\u4e48|\u662f)$/;
 function bestQaMatch(uid, cache, tokens) {
+  const qTokens = tokens.filter(t => !QA_QWORD_RE.test(t));
+  if (!qTokens.length) return null;
   let best = null;
   for (const row of store.all("SELECT id, pattern, answer, score FROM brain_qa WHERE user_id = ? AND status = 'ok' ORDER BY score DESC LIMIT 300", uid)) {
-    const sim = similarity(cache, tokens, parseTokens(row.pattern));
+    const sim = similarity(cache, qTokens, parseTokens(row.pattern));
     if (sim > 0.42 && (!best || sim > best.sim)) best = { sim, answer: row.answer, id: row.id };
   }
   return best;
@@ -775,7 +802,7 @@ function respondCore(rawText, sessionId, uid) {
   if (pending) {
     setMeta('pending_' + uid + '_' + sid, '');
     store.batch([
-      { sql: 'INSERT INTO brain_qa (user_id, pattern, answer, score) VALUES (?, ?, ?, 9)', params: [uid, pending, text] },
+      { sql: 'INSERT INTO brain_qa (user_id, pattern, answer, score) VALUES (?, ?, ?, 9)', params: [uid, tokenize(pending).join(' '), text] },
       { sql: 'INSERT INTO brain_memories (user_id, role, text, tokens, strength) VALUES (?, ?, ?, ?, ?)', params: [uid, 'mind', text, tokens.join(' '), 1.2] },
     ]);
     bumpMetaCounter('total_utterances_' + uid, 1);
@@ -898,10 +925,10 @@ function respondCore(rawText, sessionId, uid) {
       return { reply: composeRecall(pack, cache, tokens, mems[0]), thought: reflectIfDue(uid) };
     }
     if (mems.length && mems[0].sim >= 0.18) {
-      setMeta('pending_' + uid + '_' + sid, tokens.join(' '));
+      setMeta('pending_' + uid + '_' + sid, text.slice(0, 120));
       return { reply: pack.uncertain.replace('{mem}', mems[0].text.slice(0, 100)), thought: reflectIfDue(uid) };
     }
-    setMeta('pending_' + uid + '_' + sid, tokens.join(' '));
+    setMeta('pending_' + uid + '_' + sid, text.slice(0, 120));
     return { reply: unknownReply(pack, ctx), thought: reflectIfDue(uid) };
   }
 

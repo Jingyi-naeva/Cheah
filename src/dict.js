@@ -97,4 +97,26 @@ function explain(rawText) {
 
 function size() { return (dict ? dict.size : 0) + (enDict ? enDict.size : 0); }
 
-module.exports = { lookup, lookupRun, explain, size };
+function segment(run) {
+  const m = load();
+  const out = [];
+  const buf = [];
+  const flush = () => {
+    for (let j = 0; j + 1 < buf.length; j++) out.push(buf[j] + buf[j + 1]);
+    if (buf.length === 1) out.push(buf[0]);
+    buf.length = 0;
+  };
+  let i = 0;
+  while (i < run.length) {
+    let matched = 0;
+    for (let len = Math.min(run.length - i, 8); len >= 2; len--) {
+      if (m.has(run.slice(i, i + len))) { matched = len; break; }
+    }
+    if (matched) { flush(); out.push(run.slice(i, i + matched)); i += matched; }
+    else { buf.push(run[i]); i += 1; }
+  }
+  flush();
+  return out;
+}
+
+module.exports = { lookup, lookupRun, explain, size, segment };

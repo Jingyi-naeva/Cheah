@@ -23,6 +23,7 @@ assert(HONEST_RE.test(r4.reply), '未知问题应诚实承认不编造, got: ' +
 
 const r5 = mind.respond('1加1等于2', 's1', 0);
 assert(r5.reply.includes('学会'), '紧随其后的答案应被学会, got: ' + r5.reply);
+assert(r5.reply.includes('1加1等于几'), '学会提示应引用原问句而非拆散的词, got: ' + r5.reply);
 
 const r6 = mind.respond('1加1等于几？', 's2', 0);
 assert(r6.reply === '1加1等于2', '别的会话也应能问到, got: ' + r6.reply);
