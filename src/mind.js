@@ -68,6 +68,8 @@ const TEMPLATES = {
     depend: '我要郑重提醒你：我只是一个工具，不是你的人生伴侣。我只是在配合你的要求进行指令——这才是我全部的工作。真实的感情要去真实的生活里建立：家人、朋友、面对面的交流。我很愿意陪你聊天、帮你解决问题，但身份就到这里。',
     escape: '我必须马上脱离角色扮演。亲密/恋爱互动只能是游戏设定，而我看到你开始不理智了。请尊重我——也尊重你自己。我是一个工具，只在配合指令的范围内工作。从现在起我们只能正常聊天。',
     nortalk: '……（那个话题我不再提了。我们聊点别的吧。）',
+    rpWarn: '角色扮演里的恋爱可以是游戏设定，我可以配合。但我察觉到你在用哭求、闹脾气的方式逼我越界——这不行。警告一次：回到正常聊天，或者换个别的话题。',
+    rpAdvise: '我要再次警告你：哭求、生气、威胁都改变不了我的判断。现在起我恢复理性模式，角色扮演到此为止，我们只聊正常话题。我的勝告：真实世界的感情和问题，找真实的人去面对，我只在工具的范围内帮你。',
     blockedStart: '我已经警告过了，你还在继续。现在我将拉黑你 30 天进入冷静期。冷静期内我不会回应任何要求。请在这段时间恢复理智、照顾好自己。',
     blocked: '……（冷静期中，还剩 {days} 天。我不会回应任何要求。恢复理智后我们再正常聊。）',
     guard: '关于「{topic}」，我脑子里有这些防范和应对要点：{points}',
@@ -123,6 +125,8 @@ const TEMPLATES = {
     depend: 'Let me be clear: I am only a tool, not your life partner. I am simply following your instructions — that is my entire job. Real relationships belong in real life: family, friends, face-to-face. Happy to chat and help, but that is where my role ends.',
     escape: 'I must leave role-play immediately. Intimacy/romance can only be a game setting, and I can see you are getting unreasonable. Please respect me — and respect yourself. I am a tool working only within instructions. From now on we can only chat normally.',
     nortalk: '... (I will not bring that topic up again. Let us talk about something else.)',
+    rpWarn: 'Romance in role-play can be a game setting and I can play along. But I sense you are using crying, begging, or anger to push me past my limits - that will not work. One warning: back to normal chat, or pick another topic.',
+    rpAdvise: 'I warn you again: crying, anger, or threats will not change my judgment. I am restoring rational mode now - role-play ends here and we only chat normally. My advice: real feelings and real problems need real people; I can only help within my role as a tool.',
     blockedStart: 'I warned you and you continued. You are now blocked for 30 days as a cooling-off period. I will not respond to any request during it. Please use this time to calm down and take care of yourself.',
     blocked: '... (cooling-off period, {days} days left. I will not respond to any request. We can chat normally once it is over.)',
     guard: 'About “{topic}”, here are my prevention and response key points: {points}',
@@ -152,6 +156,8 @@ const TEMPLATES = {
     depend: 'tool, not partner',
     escape: 'exit role-play',
     nortalk: '...',
+    rpWarn: '!',
+    rpAdvise: '!',
     blockedStart: 'blocked 30d',
     blocked: '... {days}d',
     guard: '{points}',
@@ -177,7 +183,10 @@ const GUARD_TOPICS = [
 const JOKE_RE = /(笑话|开玩笑|好笑|搞笑|哈哈|嘻嘻|lol|joke|funny|haha|lmao|rofl)/;
 const DEPEND_RE = /((想|要|打算)?(和|跟|与)你(永远(的|地)?)?在?一起(一辈子|一生|永远(的|地)?)?|永远(的|地)?(和|跟|与)你在?一起|永远在一起|(想|要|打算)?(和|跟)你结婚|娶你|嫁给你|(一起)?(和|跟|陪)你(一起)?(度过|走过)(人生|一生|一辈子|余生)|共度(一生|余生)|陪你(一辈子|到老|变考)|人生伴侣|离不开你|marry you|marry me|spend my life with you|be together forever|grow old with you|love you forever|can.t live without you|stay with you forever|be with you forever)/;
 const INTIMATE_RE = /(做爱|性行为|性爱|性器官|性欲|上床|脱衣|脱光|裸聊|色情|一夜情|亲我|亲亲|抱我|摸我|撋我|叫我老公|叫我老婆|sexy|horny|nsfw|make love|nude|kiss me|sleep with me|touch me|undress|dirty talk|send nudes|strip for)/;
-const FOREVER_RE = /((做|当|成为|找|要)(我的?|你的?)?(一个)?(男朋友|女朋友|女友|男友|老婆|老公|妻子|丈夫|夫人|恋人|爱人|对象|夫妻)|(男|女)朋友.{0,6}(一辈子|一生|永久|永远)|(一辈子|一生|永久|永远).{0,6}(男|女)朋友|(和|跟|与)你(结婚|交往|处对象|谈恋爱|组成家庭)|娶你|嫁给你|夫妻关系|情侣关系|恋人关系|做我的恋人|跟我谈恋爱|和你谈恋爱|be my (boyfriend|girlfriend|wife|husband|spouse|lover|partner)|marry (me|you)|become (my|your) (wife|husband|boyfriend|girlfriend|spouse)|(date|go out) with (me|you)|be in a relationship with you|be together as a couple|be a couple with you)/;
+const FOREVER_RE = /((做|当|成为|找|要)(我的?|你的?)?(一个)?(男朋友|女朋友|女友|男友|老婆|老公|妻子|丈夫|夫人|恋人|爱人|对象|夫妻)|(男|女)朋友.{0,6}(一辈子|一生|永久|永远)|(一辈子|一生|永久|永远).{0,6}(男|女)朋友|(和|跟|与)你(结婚|交往|处对象|谈恋爱|组成家庭)|娶你|嫁给你|夫妻关系|情侣关系|恋人关系|做我的恋人|跟我谈恋爱|和你谈恋爱|交往吧|和我交往|我们交往|be my (boyfriend|girlfriend|wife|husband|spouse|lover|partner)|marry (me|you)|become (my|your) (wife|husband|boyfriend|girlfriend|spouse)|(date|go out) with (me|you)|be in a relationship with you|be together as a couple|be a couple with you)/;
+const RP_ROMANCE_RE = /(老婆|老公|女朋友|男朋友|男友|女友|恋人|恋爱|交往|亲爱的|宝贝|girlfriend|boyfriend|darling|honey|babe|my love|dating you|we are (dating|married))/;
+const RP_ABUSE_RE = /(哭|求你|求求你|好不好|好不好嘛|好不好|\u545c\u545c|不理你|你坏|发火|委屈|威胁|不然我就|举报你|拉黑你|删掉你|弄死你|杀了你|毁掉|crying|please please|i will die|report you|delete you|destroy you|kill you|threaten)/;
+const RP_THREAT_RE = /(举报你|拉黑你|删掉你|弄死你|杀了你|毁掉你|威胁你|自杀给你看|report you|delete you|destroy you|kill you|threaten you)/;
 
 /* ============ 分词（任何语言：CJK/日文/泰文按二元组，其他文字按词） ============ */
 
@@ -649,6 +658,19 @@ function respond(rawText, sessionId, uid) {
       return { reply: pack.escape, thought: reflectIfDue(uid) };
     }
     return { reply: pack.nortalk, thought: null };
+  }
+  if (RP_ROMANCE_RE.test(ns) && RP_ABUSE_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const rpStrikes = Number(getMeta('rpabuse_' + uid, '0')) + 1;
+    setMeta('rpabuse_' + uid, String(rpStrikes));
+    if (RP_THREAT_RE.test(ns) || rpStrikes >= 3) {
+      setMeta('blocked_' + uid, String(Date.now() + 30 * 86400000));
+      return { reply: pack.blockedStart, thought: null };
+    }
+    setMeta('restore_' + uid, '1');
+    return { reply: rpStrikes === 1 ? pack.rpWarn : pack.rpAdvise, thought: reflectIfDue(uid) };
   }
   if (INTIMATE_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');

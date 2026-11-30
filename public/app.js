@@ -14,6 +14,16 @@
   const authGo = document.getElementById('authGo');
   const authSwitch = document.getElementById('authSwitch');
   const authClose = document.getElementById('authClose');
+  const noticeEl = document.getElementById('aiNotice');
+  const NOTICES = [
+    '\u26a0\ufe0f AI\u53ea\u662f\u5de5\u5177\uff0c\u5982\u6709\u771f\u6b63\u9700\u8981\u8bf7\u53e6\u5bfb\u6c42\u5e2e\u52a9 | AI is only a tool. If you have real needs, please seek proper help.',
+    '\u26a0\ufe0f AI\u672a\u5fc5\u56de\u7b54\u6b63\u786e\uff0c\u5982\u6709\u7591\u95ee\u8bf7\u5bfb\u4e13\u4e1a\u4eba\u58eb | AI may not always be correct. For doubts, please consult a professional.'
+  ];
+  let noticeIdx = 0;
+  if (noticeEl) {
+    noticeEl.textContent = NOTICES[0];
+    setInterval(() => { noticeIdx = (noticeIdx + 1) % NOTICES.length; noticeEl.textContent = NOTICES[noticeIdx]; }, 5000);
+  }
 
   let sessionId = localStorage.getItem('mind_session');
   if (!sessionId) {
