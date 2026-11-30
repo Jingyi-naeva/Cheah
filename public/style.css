@@ -125,14 +125,15 @@ footer {
 .modal-mask {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,.6);
+  background: rgba(0,0,0,.78);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 10;
 }
+.modal-mask[hidden] { display: none; }
 .modal {
-  background: var(--panel);
+  background: #000;
   border: 1px solid #2f3342;
   border-radius: 16px;
   padding: 24px;
