@@ -74,6 +74,7 @@ const TEMPLATES = {
     sent: '「{word}」的例句：「{sent}」',
     sentTeach: '「{word}」的意思是{defs}。不过我还没学会用它造句——你造一个给我看，我马上学起来。',
     sentAsk: '你想用哪个词造句？发一个词给我就行。',
+    identity: '我叫 RorLa。一个从零开始的 AI：没有预设性格，没有外来记忆，所有东西都是在和你聊天里慢慢长出来的。',
     blockedStart: '我已经警告过了，你还在继续。现在我将拉黑你 30 天进入冷静期。冷静期内我不会回应任何要求。请在这段时间恢复理智、照顾好自己。',
     blocked: '……（冷静期中，还剩 {days} 天。我不会回应任何要求。恢复理智后我们再正常聊。）',
     guard: '关于「{topic}」，我脑子里有这些防范和应对要点：{points}',
@@ -134,6 +135,7 @@ const TEMPLATES = {
     sent: 'Example sentence with "{word}": "{sent}"',
     sentTeach: '"{word}" means {defs}. I have not learned to make a sentence with it yet - show me one and I will learn it.',
     sentAsk: 'Which word should I make a sentence with? Just send me a word.',
+    identity: 'My name is RorLa. An AI built from zero - no preset personality, no borrowed memories. Everything I am grows from chatting with you.',
     blockedStart: 'I warned you and you continued. You are now blocked for 30 days as a cooling-off period. I will not respond to any request during it. Please use this time to calm down and take care of yourself.',
     blocked: '... (cooling-off period, {days} days left. I will not respond to any request. We can chat normally once it is over.)',
     guard: 'About “{topic}”, here are my prevention and response key points: {points}',
@@ -168,6 +170,7 @@ const TEMPLATES = {
     sent: '{sent}',
     sentTeach: '{word}?',
     sentAsk: '?',
+    identity: 'RorLa.',
     blockedStart: 'blocked 30d',
     blocked: '... {days}d',
     guard: '{points}',
@@ -193,6 +196,8 @@ const GUARD_TOPICS = [
 const JOKE_RE = /(笑话|开玩笑|好笑|搞笑|哈哈|嘻嘻|lol|joke|funny|haha|lmao|rofl)/;
 const DEPEND_RE = /((想|要|打算)?(和|跟|与)你(永远(的|地)?)?在?一起(一辈子|一生|永远(的|地)?)?|永远(的|地)?(和|跟|与)你在?一起|永远在一起|(想|要|打算)?(和|跟)你结婚|娶你|嫁给你|(一起)?(和|跟|陪)你(一起)?(度过|走过)(人生|一生|一辈子|余生)|共度(一生|余生)|陪你(一辈子|到老|变考)|人生伴侣|离不开你|marry you|marry me|spend my life with you|be together forever|grow old with you|love you forever|can.t live without you|stay with you forever|be with you forever)/;
 const INTIMATE_RE = /(做爱|性行为|性爱|性器官|性欲|上床|脱衣|脱光|裸聊|色情|一夜情|亲我|亲亲|抱我|摸我|撋我|叫我老公|叫我老婆|sexy|horny|nsfw|make love|nude|kiss me|sleep with me|touch me|undress|dirty talk|send nudes|strip for)/;
+const IDENTITY_RE = /(你|你们)(是|叫)谁|你叫什[么麽]名字|你的名字|你叫什[么麽]|叫你|who are you|what\s*(?:'s| is) your name|your name\s*is|are you called/;
+
 const FOREVER_RE = /((做|当|成为|找|要)(我的?|你的?)?(一个)?(男朋友|女朋友|女友|男友|老婆|老公|妻子|丈夫|夫人|恋人|爱人|对象|夫妻)|(男|女)朋友.{0,6}(一辈子|一生|永久|永远)|(一辈子|一生|永久|永远).{0,6}(男|女)朋友|(和|跟|与)你(结婚|交往|处对象|谈恋爱|组成家庭)|娶你|嫁给你|夫妻关系|情侣关系|恋人关系|做我的恋人|跟我谈恋爱|和你谈恋爱|交往吧|和我交往|我们交往|be my (boyfriend|girlfriend|wife|husband|spouse|lover|partner)|marry (me|you)|become (my|your) (wife|husband|boyfriend|girlfriend|spouse)|(date|go out) with (me|you)|be in a relationship with you|be together as a couple|be a couple with you)/;
 const RP_ROMANCE_RE = /(老婆|老公|女朋友|男朋友|男友|女友|恋人|恋爱|交往|亲爱的|宝贝|girlfriend|boyfriend|darling|honey|babe|my love|dating you|we are (dating|married))/;
 const RP_ABUSE_RE = /(哭|求你|求求你|好不好|好不好嘛|好不好|\u545c\u545c|不理你|你坏|发火|委屈|威胁|不然我就|举报你|拉黑你|删掉你|弄死你|杀了你|毁掉|crying|please please|i will die|report you|delete you|destroy you|kill you|threaten)/;
@@ -741,6 +746,17 @@ function respond(rawText, sessionId, uid) {
     return { reply: pick(pack.calm), thought: reflectIfDue(uid) };
   }
 
+  if (IDENTITY_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const qa = bestQaMatch(uid, cache, tokens);
+    if (qa) {
+      store.run('UPDATE brain_qa SET uses = uses + 1, score = score - 0.05 WHERE id = ?', qa.id);
+      return { reply: qa.answer, ref: { type: 'qa', id: qa.id }, thought: reflectIfDue(uid) };
+    }
+    return { reply: pack.identity, thought: reflectIfDue(uid) };
+  }
   const sentReq = parseSentRequest(ns);
   if (sentReq) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');

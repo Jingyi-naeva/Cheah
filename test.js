@@ -57,6 +57,12 @@ assert(sentAsk.reply.includes('哪个词') || sentAsk.reply.includes('word'), '�
 
 assert(rmean.reply.includes('造句') || rmean.reply.includes('Example'), '查词回复应自动带例句, got: ' + rmean.reply);
 
+const idzh = mind.respond('你叫什么名字', 's6z', 0);
+assert(idzh.reply.includes('RorLa'), '应知道自己叫 RorLa, got: ' + idzh.reply);
+
+const iden = mind.respond('what is your name', 's6e', 0);
+assert(iden.reply.includes('RorLa'), 'should know its name is RorLa, got: ' + iden.reply);
+
 const reg = auth.register('小明', 'password123');
 assert(reg.token && reg.user.username === '小明', '注册应成功');
 const dup = auth.register('小明', 'password123');
