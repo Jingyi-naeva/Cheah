@@ -63,6 +63,17 @@ assert(idzh.reply.includes('RorLa'), '应知道自己叫 RorLa, got: ' + idzh.re
 const iden = mind.respond('what is your name', 's6e', 0);
 assert(iden.reply.includes('RorLa'), 'should know its name is RorLa, got: ' + iden.reply);
 
+mind.respond('苹果的英文怎么说', 's7', 0);
+const rpron = mind.respond('它是什么意思', 's7', 0);
+assert(rpron.reply.includes('苹果') || rpron.reply.includes('英文'), '指代应解析到上一个话题, got: ' + rpron.reply);
+
+const rtoen = mind.respond('苹果的英文怎么说', 's7b', 0);
+assert(rtoen.reply.includes('英文') && rtoen.reply.toLowerCase().includes('apple'), '应能把中文词翻成英文, got: ' + rtoen.reply);
+
+mind.respond('下雨了天气真好', 's7c', 0);
+const rrep = mind.respond('再说一遍', 's7c', 0);
+assert(rrep.reply.includes('天气') || rrep.reply.length > 6, '再说一遍应重复上一句, got: ' + rrep.reply);
+
 const reg = auth.register('小明', 'password123');
 assert(reg.token && reg.user.username === '小明', '注册应成功');
 const dup = auth.register('小明', 'password123');

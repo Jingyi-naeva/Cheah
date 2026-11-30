@@ -117,7 +117,7 @@ async function handleApi(req, res, urlPath, uid) {
   }
 
   if (urlPath === '/api/state' && req.method === 'GET') {
-    return json(res, 200, mind.stats(uid));
+    return json(res, 200, Object.assign(mind.stats(uid), { persist: store.persist }));
   }
 
   return json(res, 404, { error: 'not found' });

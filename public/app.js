@@ -56,6 +56,7 @@
         api('/api/logout', { method: 'POST' });
         token = '';
         localStorage.removeItem('mind_token');
+        localStorage.removeItem('mind_user');
         renderUserArea(null);
         loadHistory();
       };
@@ -73,6 +74,7 @@
     authTitle.textContent = mode === 'login' ? '登录' : '注册新账号';
     authGo.textContent = mode === 'login' ? '登录' : '注册并登录';
     authSwitch.textContent = mode === 'login' ? '没有账号？去注册' : '已有账号？去登录';
+    if (mode === 'login' && !authUser.value) authUser.value = localStorage.getItem('mind_user') || '';
     authError.textContent = '';
     authMask.hidden = false;
   }
@@ -89,6 +91,7 @@
       if (data.error) { authError.textContent = data.error; return; }
       token = data.token;
       localStorage.setItem('mind_token', token);
+      localStorage.setItem('mind_user', data.user.username);
       authMask.hidden = true;
       renderUserArea(data.user);
       loadHistory();
@@ -191,6 +194,8 @@
         statsEl.textContent = '词典 ' + s.dict + ' · 记忆 ' + s.memories + ' · 词汇 ' + s.vocab +
           ' · 问答 ' + s.qa + ' · 知识 ' + s.facts + ' · 联想 ' + s.associations +
           (lastTook !== null ? ' · 反应 ' + lastTook + 'ms' : '');
+        const pw = document.getElementById('persistWarn');
+        if (pw) pw.hidden = s.persist !== 'local';
       })
       .catch(() => {});
   }
@@ -207,7 +212,7 @@
           else if (m.role === 'thought') addBubble('thought', m.text);
         }
         if (!msgs.length) {
-          addBubble('mind', '你好。我是一张白纸，什么都不懂。但你说的话我都会记住，也会自己想问题。你愿意教我吗？');
+          addBubble('mind', '你好。我是 RorLa，一张刚展开的白纸，现在还什么都不懂。但你说的话我都会记住，也会自己想问题。你愿意教我吗？');
         }
       })
       .catch(() => {});
@@ -219,7 +224,11 @@
   token = localStorage.getItem('mind_token') || '';
   if (token) {
     api('/api/me').then(r => r.json()).then(me => {
-      if (me.guest) { token = ''; localStorage.removeItem('mind_token'); renderUserArea(null); openAuth('login'); }
+      if (me.guest) {
+        token = ''; localStorage.removeItem('mind_token');
+        renderUserArea(null); openAuth('login');
+        authError.textContent = '登录已过期，请重新登录（账号和资料仍保存在云端）。';
+      }
       else renderUserArea({ username: me.username });
       loadHistory();
       refreshStats();

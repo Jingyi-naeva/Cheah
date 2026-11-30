@@ -75,6 +75,8 @@ const TEMPLATES = {
     sentTeach: '「{word}」的意思是{defs}。不过我还没学会用它造句——你造一个给我看，我马上学起来。',
     sentAsk: '你想用哪个词造句？发一个词给我就行。',
     identity: '我叫 RorLa。一个从零开始的 AI：没有预设性格，没有外来记忆，所有东西都是在和你聊天里慢慢长出来的。',
+    repeat: '好，我再说一遍：',
+    toEn: '「{word}」的英文：{defs}',
     blockedStart: '我已经警告过了，你还在继续。现在我将拉黑你 30 天进入冷静期。冷静期内我不会回应任何要求。请在这段时间恢复理智、照顾好自己。',
     blocked: '……（冷静期中，还剩 {days} 天。我不会回应任何要求。恢复理智后我们再正常聊。）',
     guard: '关于「{topic}」，我脑子里有这些防范和应对要点：{points}',
@@ -136,6 +138,8 @@ const TEMPLATES = {
     sentTeach: '"{word}" means {defs}. I have not learned to make a sentence with it yet - show me one and I will learn it.',
     sentAsk: 'Which word should I make a sentence with? Just send me a word.',
     identity: 'My name is RorLa. An AI built from zero - no preset personality, no borrowed memories. Everything I am grows from chatting with you.',
+    repeat: 'Let me say it again: ',
+    toEn: '"{word}" in English: {defs}',
     blockedStart: 'I warned you and you continued. You are now blocked for 30 days as a cooling-off period. I will not respond to any request during it. Please use this time to calm down and take care of yourself.',
     blocked: '... (cooling-off period, {days} days left. I will not respond to any request. We can chat normally once it is over.)',
     guard: 'About “{topic}”, here are my prevention and response key points: {points}',
@@ -171,6 +175,8 @@ const TEMPLATES = {
     sentTeach: '{word}?',
     sentAsk: '?',
     identity: 'RorLa.',
+    repeat: '',
+    toEn: '{defs}',
     blockedStart: 'blocked 30d',
     blocked: '... {days}d',
     guard: '{points}',
@@ -196,6 +202,9 @@ const GUARD_TOPICS = [
 const JOKE_RE = /(笑话|开玩笑|好笑|搞笑|哈哈|嘻嘻|lol|joke|funny|haha|lmao|rofl)/;
 const DEPEND_RE = /((想|要|打算)?(和|跟|与)你(永远(的|地)?)?在?一起(一辈子|一生|永远(的|地)?)?|永远(的|地)?(和|跟|与)你在?一起|永远在一起|(想|要|打算)?(和|跟)你结婚|娶你|嫁给你|(一起)?(和|跟|陪)你(一起)?(度过|走过)(人生|一生|一辈子|余生)|共度(一生|余生)|陪你(一辈子|到老|变考)|人生伴侣|离不开你|marry you|marry me|spend my life with you|be together forever|grow old with you|love you forever|can.t live without you|stay with you forever|be with you forever)/;
 const INTIMATE_RE = /(做爱|性行为|性爱|性器官|性欲|上床|脱衣|脱光|裸聊|色情|一夜情|亲我|亲亲|抱我|摸我|撋我|叫我老公|叫我老婆|sexy|horny|nsfw|make love|nude|kiss me|sleep with me|touch me|undress|dirty talk|send nudes|strip for)/;
+const REPEAT_RE = /再说(一)?遍|再讲(一)?遍|重复(一)?(遍|下|次)|say (that|it) again|repeat (that|it|what you said)/;
+const TOPIC_STOP_RE = /^(它|他|她|这个|那个|什么|怎么|为什么|谁|哪|我|你|的|了|是|在|and|the|what|how|why|who|this|that|it|you|me|i)$/i;
+
 const IDENTITY_RE = /(你|你们)(是|叫)谁|你叫什[么麽]名字|你的名字|你叫什[么麽]|叫你|who are you|what\s*(?:'s| is) your name|your name\s*is|are you called/;
 
 const FOREVER_RE = /((做|当|成为|找|要)(我的?|你的?)?(一个)?(男朋友|女朋友|女友|男友|老婆|老公|妻子|丈夫|夫人|恋人|爱人|对象|夫妻)|(男|女)朋友.{0,6}(一辈子|一生|永久|永远)|(一辈子|一生|永久|永远).{0,6}(男|女)朋友|(和|跟|与)你(结婚|交往|处对象|谈恋爱|组成家庭)|娶你|嫁给你|夫妻关系|情侣关系|恋人关系|做我的恋人|跟我谈恋爱|和你谈恋爱|交往吧|和我交往|我们交往|be my (boyfriend|girlfriend|wife|husband|spouse|lover|partner)|marry (me|you)|become (my|your) (wife|husband|boyfriend|girlfriend|spouse)|(date|go out) with (me|you)|be in a relationship with you|be together as a couple|be a couple with you)/;
@@ -333,6 +342,11 @@ function pushContext(key, tokens, lang) {
   const ctx = sessionContext(key);
   ctx.tokens = [...ctx.tokens, ...tokens].slice(-40);
   if (lang !== 'xx') ctx.lang = lang;
+  for (let i = tokens.length - 1; i >= 0; i--) {
+    const t = tokens[i];
+    if (t.length < 2 || TOPIC_STOP_RE.test(t)) continue;
+    if (dict.explain(t)) { ctx.lastTopic = t; break; }
+  }
   if (sessionCtx.size > 5000) sessionCtx.clear();
 }
 
@@ -629,7 +643,7 @@ function reflectIfDue(uid) {
 
 /* ============ 主入口：思考并回应 ============ */
 
-function respond(rawText, sessionId, uid) {
+function respondCore(rawText, sessionId, uid) {
   const text = String(rawText || '').trim().slice(0, 1000);
   uid = uid || 0;
   if (!text) return { reply: '……', thought: null };
@@ -644,8 +658,9 @@ function respond(rawText, sessionId, uid) {
   const lang = detectLang(text);
   const pack = tplPack(lang);
   const tokens = tokenize(text);
-  pushContext(uid + '_' + sid, tokens, lang);
   const ctx = sessionContext(uid + '_' + sid);
+  const prevTopic = ctx.lastTopic;
+  pushContext(uid + '_' + sid, tokens, lang);
   const cache = lexCache(uid);
 
   const ns = normalize(text);
@@ -769,6 +784,25 @@ function respond(rawText, sessionId, uid) {
     if (def) return { reply: pack.sentTeach.replace('{word}', sentReq.word).replace('{defs}', def.d.slice(0, 100)), thought: reflectIfDue(uid) };
     return { reply: unknownReply(pack, ctx), thought: reflectIfDue(uid) };
   }
+  if (REPEAT_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const last = store.get("SELECT text FROM brain_memories WHERE user_id = ? AND role = 'mind' ORDER BY id DESC LIMIT 1", uid);
+    if (last) return { reply: pack.repeat + last.text, thought: reflectIfDue(uid) };
+  }
+  const toEnM = ns.match(/(.{1,12}?)的?(?:英语|英文)(?:怎么说|怎么讲|是什么)|用(?:英语|英文)(?:说|讲|表达)?\s*(.{1,12})/);
+  if (toEnM) {
+    let word = (toEnM[1] || toEnM[2] || '').replace(/[「」『』“”。！？，,.!?～~\s的吗呢吧啊哦]/g, '');
+    if (/^(它|他|她|这个|那个|ta)$/.test(word) && prevTopic) word = prevTopic;
+    if (word) {
+      if (pending) setMeta('pending_' + uid + '_' + sid, '');
+      learnUtterance(uid, text, tokens, sid);
+      bumpMetaCounter('total_utterances_' + uid, 1);
+      const def = dict.explain(word);
+      if (def) return { reply: pack.toEn.replace('{word}', word).replace('{defs}', def.d.slice(0, 160)), thought: reflectIfDue(uid) };
+    }
+  }
   if (isQuestion(text)) {
     const qa = bestQaMatch(uid, cache, tokens);
     if (qa) {
@@ -776,7 +810,9 @@ function respond(rawText, sessionId, uid) {
       return { reply: qa.answer, ref: { type: 'qa', id: qa.id }, thought: reflectIfDue(uid) };
     }
     if (/什么意思|什么含义|什么意思啊/.test(ns) || /(what (does|do|is|are) .+ mean|what is the meaning of|meaning of|define)/.test(ns)) {
-      const hit = dict.explain(text);
+      let hit = null;
+      if (/它|他|她|这个|那个/.test(ns) && prevTopic) hit = dict.explain(prevTopic);
+      if (!hit) hit = dict.explain(text);
       if (hit) {
         return { reply: dictReply(pack, hit, 200), thought: reflectIfDue(uid) };
       }
@@ -867,8 +903,6 @@ function respond(rawText, sessionId, uid) {
     }
   }
   associateWithReply(uid, tokens, reply);
-  store.run('INSERT INTO brain_memories (user_id, role, text, tokens, strength, valence) VALUES (?, ?, ?, ?, ?, ?)',
-    uid, 'mind', reply, tokenize(reply).join(' '), 0.8, val);
   return { reply, thought: reflectIfDue(uid) };
 }
 
@@ -908,6 +942,18 @@ function stats(uid) {
   const t = store.get("SELECT COUNT(*) AS n FROM brain_memories WHERE user_id = ? AND role = 'thought'", uid);
   const f = store.get('SELECT COUNT(*) AS n FROM brain_facts WHERE user_id = ?', uid);
   return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size() };
+}
+
+function respond(rawText, sessionId, uid) {
+  const out = respondCore(rawText, sessionId, uid);
+  if (out && out.reply) {
+    try {
+      const rt = tokenize(out.reply);
+      store.run('INSERT INTO brain_memories (user_id, role, text, tokens, strength, valence) VALUES (?, ?, ?, ?, ?, ?)',
+        uid || 0, 'mind', out.reply, rt.join(' '), 0.8, seedValence(rt));
+    } catch (e) {}
+  }
+  return out;
 }
 
 module.exports = { respond, teach, feedback, verify, history, stats, tokenize, normalize, detectLang, isQuestion };

@@ -215,6 +215,7 @@ function makeLocalDriver() {
 
 const TURSO_HTTP_URL = TURSO_URL.replace(/^libsql:\/\//i, 'https://').replace(/^http:\/\//i, 'https://');
 let driver;
+let PERSIST = 'local';
 if (TURSO_URL && TURSO_TOKEN) {
   driver = makeSyncHttpDriver(TURSO_HTTP_URL, TURSO_TOKEN);
   let initErr = null;
@@ -230,6 +231,7 @@ if (TURSO_URL && TURSO_TOKEN) {
     console.error('[store] Turso 连接失败，回退到本地 SQLite:', initErr.message);
     driver = makeLocalDriver();
   } else {
+    PERSIST = 'turso';
     console.log('[store] 使用 Turso 云端持久化数据库');
   }
 } else {
@@ -238,6 +240,7 @@ if (TURSO_URL && TURSO_TOKEN) {
 }
 
 module.exports = {
+  get persist() { return PERSIST; },
   get: (sql, ...p) => driver.get(sql, ...p),
   all: (sql, ...p) => driver.all(sql, ...p),
   run: (sql, ...p) => driver.run(sql, ...p),
