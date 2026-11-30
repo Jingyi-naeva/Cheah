@@ -27,6 +27,7 @@ const TEMPLATES = {
       '我在脑子里搜了一圈「{topic}」，什么都没找到。教教我？',
     ],
     dictHit: '我查了词典：「{word}」读 {pinyin}，意思是：{defs}',
+    dictHitEn: '我查了词典：「{word}」的意思是：{defs}',
     conflict: '这和我之前学的不一样。我记的是「{old}」，你现在说「{new}」。哪个对？点我下面的 ✓ 或 ✗ 告诉我。',
     feel: {
       pos: ['听起来不错，我也记下了。', '这样挺好。后来呢？', '嗯，这让我想到一些好的东西。'],
@@ -82,6 +83,7 @@ const TEMPLATES = {
       'I searched my mind for "{topic}" and found nothing. Teach me?',
     ],
     dictHit: 'Dictionary says: "{word}" ({pinyin}) — {defs}',
+    dictHitEn: 'Dictionary says: "{word}" — {defs}',
     conflict: 'That differs from what I learned. I have "{old}", you now say "{new}". Which is right? Use ✓ or ✗ below.',
     feel: {
       pos: ['Sounds good — noted.', 'Nice. Tell me more?', 'That makes me think of good things.'],
@@ -127,6 +129,7 @@ const TEMPLATES = {
     recall: ['{mem}'],
     guess: ['{topic}?'],
     dictHit: '{word} {pinyin} — {defs}',
+    dictHitEn: '{word} — {defs}',
     conflict: '{old} / {new}?',
     feel: { pos: ['{mem}'], neg: ['{mem}'], mid: ['{mem}'] },
     learned: '{q} → {a}',
@@ -219,11 +222,17 @@ function tplPack(lang) {
   return TEMPLATES[lang] || (lang === 'ja' || lang === 'ko' || lang === 'ru' ? TEMPLATES.en : TEMPLATES.mirror);
 }
 
+function dictReply(pack, hit, maxLen) {
+  const tpl = hit.p ? pack.dictHit : (pack.dictHitEn || pack.dictHit);
+  return tpl.replace('{word}', hit.word).replace('{pinyin}', hit.p).replace('{defs}', hit.d.slice(0, maxLen));
+}
+
 function isQuestion(text) {
   const s = normalize(text);
   return /[?？]$/.test(s) || /(吗|么)$/.test(s) ||
     /(是什么|怎么|为什么|什么样|多少|谁|哪里|哪儿|什么时候|如何|能不能|是不是|有没有|什么意思)/.test(s) ||
-    /\b(what|how|why|who|where|when|which)\b/.test(s);
+    /\b(what|how|why|who|where|when|which)\b/.test(s) ||
+    /\b(define|meaning of)\b/.test(s);
 }
 
 /* ============ 记忆与联想（每个账号一个独立的大脑，uid=0 为游客共用脑） ============ */
@@ -668,10 +677,10 @@ function respond(rawText, sessionId, uid) {
       store.run('UPDATE brain_qa SET uses = uses + 1, score = score - 0.05 WHERE id = ?', qa.id);
       return { reply: qa.answer, ref: { type: 'qa', id: qa.id }, thought: reflectIfDue(uid) };
     }
-    if (/什么意思|什么含义|什么意思啊/.test(ns)) {
+    if (/什么意思|什么含义|什么意思啊/.test(ns) || /(what (does|do|is|are) .+ mean|what is the meaning of|meaning of|define)/.test(ns)) {
       const hit = dict.explain(text);
       if (hit) {
-        return { reply: pack.dictHit.replace('{word}', hit.word).replace('{pinyin}', hit.p).replace('{defs}', hit.d.slice(0, 200)), thought: reflectIfDue(uid) };
+        return { reply: dictReply(pack, hit, 200), thought: reflectIfDue(uid) };
       }
     }
     if (OPINION_RE.test(ns)) {
@@ -752,7 +761,7 @@ function respond(rawText, sessionId, uid) {
     const novel = tokens.filter(t => (cache.get(t) || { freq: 1 }).freq <= 2);
     const dictHit = novel.length ? dict.explain(novel[0]) : null;
     if (dictHit) {
-      reply = pack.dictHit.replace('{word}', dictHit.word).replace('{pinyin}', dictHit.p).replace('{defs}', dictHit.d.slice(0, 120));
+      reply = dictReply(pack, dictHit, 120);
     } else {
       reply = novel.length
         ? pick(pack.guess).replace('{topic}', novel[0])

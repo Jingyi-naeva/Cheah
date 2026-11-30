@@ -43,6 +43,9 @@ assert(rafter.reply.includes('水果'), '判错的陈述不应再被采信, got:
 const rmean = mind.respond('苹果是什么意思', 's3', 0);
 assert(rmean.reply.includes('词典') || rmean.reply.includes('Ping') || rmean.reply.includes('ping'), '词典应能解释词义, got: ' + rmean.reply);
 
+const ren = mind.respond('what does happiness mean', 's3', 0);
+assert(ren.reply.includes('well-being') || ren.reply.includes('emotions'), '英语问句应命中英语词典, got: ' + ren.reply);
+
 const reg = auth.register('小明', 'password123');
 assert(reg.token && reg.user.username === '小明', '注册应成功');
 const dup = auth.register('小明', 'password123');
