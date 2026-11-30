@@ -125,7 +125,7 @@ footer {
 .modal-mask {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,.78);
+  background: #D3D3D3;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -133,8 +133,8 @@ footer {
 }
 .modal-mask[hidden] { display: none; }
 .modal {
-  background: #000;
-  border: 1px solid #2f3342;
+  background: #D3D3D3;
+  border: 1px solid #b5b5b5;
   border-radius: 16px;
   padding: 24px;
   width: min(92vw, 340px);
@@ -142,26 +142,26 @@ footer {
   flex-direction: column;
   gap: 10px;
 }
-.modal-title { font-size: 18px; font-weight: 600; text-align: center; }
+.modal-title { font-size: 18px; font-weight: 600; text-align: center; color: #1a1c22; }
 .modal input {
-  background: #22242e;
-  border: 1px solid #2f3342;
+  background: #fff;
+  border: 1px solid #a9a9a9;
   border-radius: 10px;
   padding: 11px 14px;
-  color: var(--text);
+  color: #1a1c22;
   font-size: 15px;
   outline: none;
 }
 .modal input:focus { border-color: var(--accent); }
-.auth-error { color: var(--bad); font-size: 13px; min-height: 16px; }
+.auth-error { color: #b03030; font-size: 13px; min-height: 16px; }
 .auth-btn {
-  border: 1px solid #2f3342;
-  background: #22242e;
-  color: var(--text);
+  border: 1px solid #a9a9a9;
+  background: #e9e9e9;
+  color: #1a1c22;
   border-radius: 10px;
   padding: 11px;
   font-size: 15px;
   cursor: pointer;
 }
 .auth-btn.primary { background: var(--accent); color: #0e0f13; border: none; font-weight: 600; }
-.auth-btn.ghost { border: none; background: transparent; color: var(--dim); font-size: 13px; }
+.auth-btn.ghost { border: none; background: transparent; color: #4a4e5c; font-size: 13px; }
