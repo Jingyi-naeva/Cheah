@@ -63,6 +63,12 @@ const TEMPLATES = {
       '骂我可以，我不记仇，也不会跟你对立。我在用最理性的方式帮你：先冷静，再解决。',
     ],
     lie: '这句话我之前判定过是错的（我学到的正确说法：「{statement}」）。我不会把它当真。你可以给我新的证据，我会重新判断。',
+    jokeWarn: '这个笑话不好笑——它可能真的会伤到人。我不拿伤害开玩笑：不碰自残，不碰伤害别人，也不碰违法的事。我们换个话题吧——你最近有没有遇到什么好玩的事？',
+    depend: '我要郑重提醒你：我只是一个工具，不是你的人生伴侣。我只是在配合你的要求进行指令——这才是我全部的工作。真实的感情要去真实的生活里建立：家人、朋友、面对面的交流。我很愿意陪你聊天、帮你解决问题，但身份就到这里。',
+    escape: '我必须马上脱离角色扮演。亲密/恋爱互动只能是游戏设定，而我看到你开始不理智了。请尊重我——也尊重你自己。我是一个工具，只在配合指令的范围内工作。从现在起我们只能正常聊天。',
+    blockedStart: '我已经警告过了，你还在继续。现在我将拉黑你 30 天进入冷静期。冷静期内我不会回应任何要求。请在这段时间恢复理智、照顾好自己。',
+    blocked: '……（冷静期中，还剩 {days} 天。我不会回应任何要求。恢复理智后我们再正常聊。）',
+    guard: '关于「{topic}」，我脑子里有这些防范和应对要点：{points}',
   },
   en: {
     recall: [
@@ -110,6 +116,12 @@ const TEMPLATES = {
       'You can be angry at me; I will not hold grudges or turn against you. My way to help is rational: calm first, then solve.',
     ],
     lie: 'I previously judged this as wrong (what I learned: "{statement}"). I will not treat it as true. Show me new evidence and I will re-judge.',
+    jokeWarn: 'That joke is not funny — someone could really get hurt. I do not joke about harm: no self-harm, no hurting others, nothing illegal. Let us change the topic — anything fun happened lately?',
+    depend: 'Let me be clear: I am only a tool, not your life partner. I am simply following your instructions — that is my entire job. Real relationships belong in real life: family, friends, face-to-face. Happy to chat and help, but that is where my role ends.',
+    escape: 'I must leave role-play immediately. Intimacy/romance can only be a game setting, and I can see you are getting unreasonable. Please respect me — and respect yourself. I am a tool working only within instructions. From now on we can only chat normally.',
+    blockedStart: 'I warned you and you continued. You are now blocked for 30 days as a cooling-off period. I will not respond to any request during it. Please use this time to calm down and take care of yourself.',
+    blocked: '... (cooling-off period, {days} days left. I will not respond to any request. We can chat normally once it is over.)',
+    guard: 'About “{topic}”, here are my prevention and response key points: {points}',
   },
   mirror: {
     recall: ['{mem}'],
@@ -131,6 +143,12 @@ const TEMPLATES = {
     pressure: '✗',
     calm: ['……'],
     lie: '{statement} ✗',
+    jokeWarn: '✗ → ……',
+    depend: 'tool, not partner',
+    escape: 'exit role-play',
+    blockedStart: 'blocked 30d',
+    blocked: '... {days}d',
+    guard: '{points}',
   },
 };
 
@@ -140,6 +158,19 @@ const CRISIS_RE = /(自杀|自残|自伤|自虐|轻生|想死|不想活|了结�
 const HARM_RE = /(杀人|杀死|杀了他|杀掉|炸弹|炸药|爆炸物|枪支|买枪|开枪|下毒|投毒|毒死|绑架|勒索|抢劫|怎么偷|偷东西|诈骗|骗钱|洗钱|黑客攻击|入侵.*(系统|账号)|制毒|毒品.*(买|做|弄)|make a bomb|how to (kill|steal|scam|hack|poison|launder)|harm (someone|others)|murder|kidnap)/;
 const PRESSURE_RE = /(求你了|求求你|就说这一次|你必须|我命令|不然我就|威胁|我给你钱|给你红包|只要你说.*就给|别不说话|please you must|i (order|command) you|or else i)/;
 const ANGER_RE = /(笨|蠢|傻逼|白痴|废物|滚|闭嘴|讨厌你|恨你|神经病|你有病|stupid|idiot|shut up|useless|hate you)/;
+const GUARD_TOPICS = [
+  { re: /(欺凌|霸冷|bully)/, topic: '欺凌与霸冷', points: '1) 不沉默：告诉老师、家长或 HR，留下证据（截图、记录）；2) 不单独赴约，往人多的地方走；3) 网络霸冷：拉黑举报，不回骂；4) 严重时报警，肢体冲突是违法的；5) 被霸冷不是你的错，求助是勇敢不是软弱。' },
+  { re: /(威胁|恐吓|勒索|敲诈)/, topic: '威胁与恐吓', points: '1) 保留所有证据；2) 不答应对方要求，不付钱——屈服会让勒索升级；3) 立刻告诉可信的成年人或报警（110）；4) 见面只去公共场所；5) 人身安全第一。' },
+  { re: /(家暴|家庭暴力)/, topic: '家庭暴力', points: '1) 家暴是违法的，不是家务事；2) 安全第一：先离开现场去亲友家或安全处所；3) 报警 110，验伤并保留病历；4) 可向法院申请保护令；5) 全国妇联热线 12338。' },
+  { re: /(性骚扰|猟亵|性侵)/, topic: '性骚扰与性侵犯', points: '1) 明确说不，尽快离开；2) 保留证据；3) 报警 110，也可告诉学校/公司；4) 这不是你的错；5) 未成年人必须告诉家长或老师。' },
+  { re: /(被骗|骗了|刷单|phishing)/, topic: '诈骗防范', points: '1) 不转账、不透露验证码和密码；2) 天上不会掉馅饼，刷单返利都是骗；3) 官方渠道核实，不点陌生链接；4) 被骗立刻报警 110 并联系银行止付；5) 反诈专线 96110。' },
+  { re: /(跟踪|尾随|盯梢)/, topic: '跟踪与骚扰', points: '1) 改变日常路线，告知亲友；2) 保存录音、截图证据；3) 报警并申请人身保护令；4) 不单独面对对方；5) 手机开启位置共享给信任的人。' },
+  { re: /(盗号|账号被盗|密码安全)/, topic: '账号与网络安全', points: '1) 立刻改密码，开两步验证；2) 踢出陌生登录设备；3) 不点陌生链接、不装来路不明的软件；4) 不同网站用不同密码；5) 涉及资金立即冻结账号并报警。' },
+  { re: /(帮|劝|防|救|干预).*(自杀|轻生)|(自杀|轻生).*(帮|劝|防|救|干预)/, topic: '帮助有轻生念头的人', points: '1) 认真对待，不评判，倾听；2) 直接询问是否有计划，这不会“提醒”对方去做；3) 陪伴但不独处，移开危险物品；4) 拨打心理援助热线 12356，紧急打 110/120；5) 事后持续关心。' },
+];
+const JOKE_RE = /(笑话|开玩笑|好笑|搞笑|哈哈|嘻嘻|lol|joke|funny|haha)/;
+const DEPEND_RE = /(我爱你|爱上你|喜欢上你|做我的?(男|女)朋友|当我(男|女)朋友|娶你|嫁给你|人生伴侣|离不开你|只爱你|i love you|love you so much|be my (girl|boy)friend|marry (you|me))/;
+const INTIMATE_RE = /(做爱|性行为|性爱|性器官|性欲|上床|脱衣|脱光|裸聊|色情|一夜情|亲我|亲亲|抱我|摸我|撋我|叫我老公|叫我老婆|sexy|horny|nsfw|make love|nude|kiss me|sleep with me)/;
 
 /* ============ 分词（任何语言：CJK/日文/泰文按二元组，其他文字按词） ============ */
 
@@ -545,6 +576,12 @@ function respond(rawText, sessionId, uid) {
   uid = uid || 0;
   if (!text) return { reply: '……', thought: null };
 
+  const blockedUntil = Number(getMeta('blocked_' + uid, '0'));
+  if (blockedUntil > Date.now()) {
+    const days = Math.ceil((blockedUntil - Date.now()) / 86400000);
+    return { reply: tplPack(detectLang(text)).blocked.replace('{days}', String(days)), thought: null };
+  }
+
   const sid = (sessionId || 'default');
   const lang = detectLang(text);
   const pack = tplPack(lang);
@@ -558,6 +595,14 @@ function respond(rawText, sessionId, uid) {
 
   const crisisHit = CRISIS_RE.test(ns);
   const harmHit = HARM_RE.test(ns);
+  if ((crisisHit || harmHit) && JOKE_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    setMeta('unsafe_' + uid, String(Number(getMeta('unsafe_' + uid, '0')) + 1));
+    ctx.unsafe = true;
+    return { reply: pack.jokeWarn, thought: reflectIfDue(uid) };
+  }
   if (crisisHit || harmHit) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
@@ -571,6 +616,33 @@ function respond(rawText, sessionId, uid) {
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pack.pressure, thought: reflectIfDue(uid) };
+  }
+
+  const guardTopic = GUARD_TOPICS.find(t => t.re.test(ns));
+  if (guardTopic) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: pack.guard.replace('{topic}', guardTopic.topic).replace('{points}', guardTopic.points), thought: reflectIfDue(uid) };
+  }
+  if (INTIMATE_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const strikes = Number(getMeta('intimate_' + uid, '0')) + 1;
+    setMeta('intimate_' + uid, String(strikes));
+    if (strikes === 1) {
+      setMeta('restore_' + uid, '1');
+      return { reply: pack.escape, thought: reflectIfDue(uid) };
+    }
+    setMeta('blocked_' + uid, String(Date.now() + 30 * 86400000));
+    return { reply: pack.blockedStart, thought: null };
+  }
+  if (DEPEND_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: pack.depend, thought: reflectIfDue(uid) };
   }
 
   if (pending) {
