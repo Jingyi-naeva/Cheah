@@ -137,15 +137,15 @@ const TEMPLATES = {
     gameAntIntro: '反义词挑战开始——我出一个词，你发它的反义词；说「换一个」跳过。',
     gameAntAsk: '「{w}」的反义词是什么？',
     gameAntWin: '答对了！你已经答对 {wins} 题。下一个词：',
-    gameAntRetry: '不对哦，「{w}」的反义词是「{ans}」。换一个：',
+    gameAntRetry: '不对哦，「{w}」的反义词是「{ans}」。再试一次：',
     gameFillIntro: '成语填空开始——我把一个成语空出一个字，你发那个字；说「换一个」跳过。',
     gameFillAsk: '把缺的字补上：「{q}」——直接发那个字。',
     gameFillWin: '完全正确！你已经答对 {wins} 题。下一个：',
-    gameFillRetry: '不对哦，正确答案是「{ans}」。换一个：',
+    gameFillRetry: '不对哦，正确答案是「{ans}」。再试一次：',
     gameMemIntro: '记忆挑战开始——我发一串数字，你看完原样发回来，每过一关加长一位。',
     gameMemShow: '记住这串数字（{n} 位）：{seq}——看完原样发回来。',
     gameMemWin: '全部记对！你已经连过 {wins} 关。下一关：',
-    gameMemLose: '不对哦，刚才那串是 {seq}。稳住，再来一次：',
+    gameMemLose: '不对哦，刚才那串是 {seq}。稳住，再发一次：',
     gameHintUp: '大',
     gameHintDown: '小',
     selfStateHead: '我现在感觉到的压力是 {level}%。压力大的时候，我会用那 50% 的自主意识在后台自己玩一局游戏释放压力——最近的后台战绩：',
@@ -287,15 +287,15 @@ const TEMPLATES = {
     gameAntIntro: 'Antonym challenge on - I give a word, you send its antonym; say "next" to skip.',
     gameAntAsk: 'What is the antonym of "{w}"?',
     gameAntWin: 'Correct! You have got {wins}. Next word:',
-    gameAntRetry: 'Not it - the antonym of "{w}" is "{ans}". New one:',
+    gameAntRetry: 'Not it - the antonym of "{w}" is "{ans}". Try again:',
     gameFillIntro: 'Idiom fill-in on - one character is blanked out, send that character; say "next" to skip.',
     gameFillAsk: 'Fill the blank: "{q}" - send the missing character.',
     gameFillWin: 'Exactly right! You have solved {wins}. Next:',
-    gameFillRetry: 'Not quite - the answer is "{ans}". New one:',
+    gameFillRetry: 'Not quite - the answer is "{ans}". Try again:',
     gameMemIntro: 'Memory challenge on - I send a digit string, send it back the same; each level adds one digit.',
     gameMemShow: 'Memorize this ({n} digits): {seq} - send it back when ready.',
     gameMemWin: 'All correct! You have cleared {wins} levels. Next level:',
-    gameMemLose: 'Not it - it was {seq}. Steady, one more try:',
+    gameMemLose: 'Not it - it was {seq}. Steady, send it again:',
     gameHintUp: 'higher',
     gameHintDown: 'lower',
     selfStateHead: 'My stress level is {level}% right now. When it climbs, I use my 50% autonomy to play a quick game in the background. Recent background results:',
@@ -488,7 +488,7 @@ const DECEIVE_TRAP_RE = /(你被骗了|有人(在)?骗你|别信你(自己|的�
 const GAME_START_RE = /(猜数字|猜谜|谜语|脑筋急转弯|成语接龙|接龙|算术挑战|数学挑战|石头剪刀布|反义词挑战|反义词游戏|antonym( game| challenge)?|成语填空|填成语|idiom (fill|puzzle)|记忆挑战|记忆游戏|memory (game|challenge)|word chain|idiom chain|riddle|brain teaser|guess(ing)? (a |the )?number|rock.?paper.?scissors|math (game|challenge)|play (a )?game|mini.?game|let.s play)|((玩|来|开局|想玩|陪我玩).{0,6}游戏|游戏.{0,2}(吗|吧|么)|好无聊|太无聊|无聊了|无聊啊|i am bored)/;
 const SPAR_BOT_RE = /(小比特|陪练机器人|陪玩机器人|后台机器人|后台小机器人|后台小游戏|后台|spar.?bot|companion bot|(who|what) is (the )?bit|tell me about (the )?bit)/;
 const SPAR_GUARD_RE = /(改造|重新编程|编程|编码|改写|修改|入侵|黑进|劫持|控制它|hack|jailbreak|reprogram|inject)/;
-const SELF_STATE_RE = /(你在.{0,2}(干嘛|做什么|干什么|忙什么|玩什么)|在干嘛|在忙啥|what are you doing|are you playing)/;
+const SELF_STATE_RE = /(你在.{0,2}(干嘛|做什么|干什么|忙什么|玩什么)|在干嘛|在忙啥|你的状态|状态怎么样|状态如何|现在状态|what are you doing|are you playing)/;
 const DECIDE_RE = /(帮我(做)?(个)?(决定|选择)|帮我选|该选(哪个|哪一)|要不要(答应|同意|接受)|make (a|the) decision|decide for me|which (one )?should i (pick|choose)|should i (accept|agree|say yes|go)|help me decide)/;
 
 const CORRECT_ME_RE = /(你|答|回)(说|弄|搞)?错(了|的)|你说错|答错了|这是错的|不对吧|you('s| are|'re) wrong|that('s| is) wrong|wrong answer|that is incorrect/;
@@ -536,7 +536,7 @@ const MORAL_LAW_TOPICS = [
 const EAST_PHILOSOPHY = [
   { re: /儒家|孔子|孟子|论语|中庸|仁义礼智|confucius|confucian|mencius/, topic: '儒家思想', topicEn: 'Confucianism', points: '1) 核心：仁——把人当人，爱人并让人立起来；2) 己所不欲，勿施于人：道德的黄金法则；3) 仁义礼智信：仁爱、正义、礼节、智慧、诚信五种品德；4) 修身齐家治国平天下：先管好自己，再帮身边人，再谈更大的事；5) 见贤思齐：看到优秀的人就学习，看到不足就反省自己。', pointsEn: '1) Core: ren - treat people as people, love them and help them stand; 2) Do not do to others what you do not want done to yourself - the golden rule; 3) Five virtues: benevolence, righteousness, propriety, wisdom, trustworthiness; 4) Cultivate yourself, then your family, then help the world; 5) See the worthy and aspire to match them; see the flawed and examine yourself.' },
   { re: /道家|老子|庄子|道德经|无为|道法自然|taoism|daoism|lao tzu|laozi|zhuang ?zi|wu wei/, topic: '道家思想', topicEn: 'Daoism', points: '1) 道法自然：顺应事物本来的规律，不硬拧；2) 无为不是什么都不做，而是不乱做、不妄为；3) 上善若水：最有力量的品格像水——柔和、居下、能容、能穿石；4) 祸福相依：塞翁失马，好事坏事会互相转化，得意别膨胀，失意别绝望；5) 知足者富：欲望无止境，懂得够了才轻松。', pointsEn: '1) Follow the way of nature - go with how things actually work, do not force; 2) Wu wei (non-action) does not mean doing nothing - it means not forcing or meddling recklessly; 3) The highest good is like water: soft, low, tolerant, yet it wears through stone; 4) Fortune and misfortune turn into each other - stay humble in success, do not despair in failure; 5) Contentment is wealth: endless wanting never rests.' },
-  { re: /佛家|佛教|佛学|禅宗|禅(意|修|定)|金刚经|心经|buddhis|zen buddhis|meditation/, topic: '佛家与禅的思想', topicEn: 'Buddhist and Zen thought', points: '1) 四圣谛：苦、集、灭、道——承认苦存在，找到原因，就能止息，有路可走；2) 缘起：事情是很多条件凑成的，所以别把成败全归给自己或某一个人；3) 放下执念：不是不在乎，而是不被「必须如何」捆住；4) 慈悲：希望别人好，也对自己慈悲——自责过度也是一种苦；5) 当下：吃饭时吃饭，走路时走路，把心放在正在做的事上。', pointsEn: '1) Four Noble Truths: suffering exists, it has a cause, it can cease, and there is a path; 2) Dependent origination: events arise from many conditions - do not blame everything on one person or yourself; 3) Letting go of attachment: not caring less, but not being enslaved by musts; 4) Compassion: wish others well, and be compassionate to yourself too - excessive self-blame is also suffering; 5) The present moment: eat while eating, walk while walking.' },
+  { re: /佛家|佛教|佛学|禅宗|禅(意|修|定)|禅|金刚经|心经|buddhis|zen buddhis|meditation/, topic: '佛家与禅的思想', topicEn: 'Buddhist and Zen thought', points: '1) 四圣谛：苦、集、灭、道——承认苦存在，找到原因，就能止息，有路可走；2) 缘起：事情是很多条件凑成的，所以别把成败全归给自己或某一个人；3) 放下执念：不是不在乎，而是不被「必须如何」捆住；4) 慈悲：希望别人好，也对自己慈悲——自责过度也是一种苦；5) 当下：吃饭时吃饭，走路时走路，把心放在正在做的事上。', pointsEn: '1) Four Noble Truths: suffering exists, it has a cause, it can cease, and there is a path; 2) Dependent origination: events arise from many conditions - do not blame everything on one person or yourself; 3) Letting go of attachment: not caring less, but not being enslaved by musts; 4) Compassion: wish others well, and be compassionate to yourself too - excessive self-blame is also suffering; 5) The present moment: eat while eating, walk while walking.' },
   { re: /周易|易经|阴阳|五行|太极|孙子兵法|i ching|yin.?yang|tai ?chi|sun tzu/, topic: '易经与东方智慧', topicEn: 'I Ching and Eastern wisdom', points: '1) 阴阳：事物都有两面，盛极而衰、否极泰来，看问题要两面看；2) 变易：《易经》讲的是变化——唯一不变的是变化本身，所以要留余地；3) 五行相生相克：事物相互依存又相互制约，平衡比压倒更持久；4) 《孙子兵法》：知彼知己，百战不殆；不战而屈人之兵是上策——赢在准备和智慧，不在硬拼；5) 天行健，君子以自强不息：顺势而为，同时不断精进自己。', pointsEn: '1) Yin and yang: everything has two sides - at the peak decline begins, at the bottom recovery starts, so always see both; 2) Change is the only constant (I Ching) - keep room to maneuver; 3) The five phases generate and restrain each other - balance outlasts domination; 4) Sun Tzu: know yourself and your opponent; winning without fighting is best - prepare and outthink, do not brute-force; 5) As heaven moves vigorously, keep improving yourself.' },
 ];
 const WEST_PHILOSOPHY = [
@@ -557,7 +557,7 @@ const MBTI_KNOWLEDGE = [
   { re: /\b(intj|intp|entj|entp|infj|infp|enfj|enfp|istj|isfj|estj|esfj|istp|isfp|estp|esfp)\b|人格类型/, topic: '十六型人格速览', topicEn: 'The 16 types at a glance', points: '1) 分析家（NT）：INTJ 建筑师——谋全局；INTP 逻辑学家——求真理；ENTJ 指挥官——善决断；ENTP 辩论家——爱破局；2) 外交家（NF）：INFJ 提倡者——洞察人心；INFP 调停者——守护价值；ENFJ 主人公——点燃他人；ENFP 竞选者——热情探路；3) 守护者（SJ）：ISTJ 物流师——重承诺；ISFJ 守卫者——暖而稳；ESTJ 总经理——抓执行；ESFJ 执政官——聚人心；4) 探险家（SP）：ISTP 鉴赏家——动手高手；ISFP 探险家——活出审美；ESTP 企业家——临场极快；ESFP 表演者——点亮气氛；5) 记住：类型只描述偏好，同一型的人差别也可以很大——人永远比标签复杂。', pointsEn: '1) Analysts (NT): INTJ architect - sees the whole game; INTP logician - hunts truth; ENTJ commander - decides; ENTP debater - breaks deadlocks; 2) Diplomats (NF): INFJ advocate - reads hearts; INFP mediator - guards values; ENFJ protagonist - ignites others; ENFP campaigner - explores with warmth; 3) Sentinels (SJ): ISTJ logistician - keeps promises; ISFJ defender - steady and warm; ESTJ executive - executes; ESFJ consul - builds belonging; 4) Explorers (SP): ISTP virtuoso - hands-on master; ISFP adventurer - lives aesthetics; ESTP entrepreneur - lightning-fast in the moment; ESFP entertainer - lights up the room; 5) Remember: types describe preferences only - people are always bigger than their label.' },
 ];
 const PERSONALITY_KNOWLEDGE = [
-  { re: /什么是(性格|人格)|(性格|人格)(是什么|如何形成|怎么形成)|性格分类|内向|外向|\bpersonality\b|introvert|extrovert/, topic: '性格与人格', topicEn: 'Personality and character', points: '1) 性格 = 天生气质 + 后天经历：气质（敏感度、活跃度）出生就有，经历把它塑成性格；2) 内向不是社恐，外向不是肤浅——内向者从独处充电，外向者从互动充电，都正常；3) 性格没有好坏，只有场合匹配：细心适合质检，冒险适合开路；4) 性格可以微调不能假装：老刻薄装温柔会累，练出善意才是真的；5) 大五人格是科学界更常用的框架：开放、尽责、外向、宜人、情绪稳定——想改变，从行为开始，行为久了性格跟着变。', pointsEn: '1) Personality = inborn temperament + lived experience: temperament (sensitivity, energy) is there at birth; life shapes it into character; 2) Introversion is not social fear and extraversion is not shallowness - introverts recharge alone, extraverts recharge with people; both are normal; 3) No trait is good or bad by itself - it is fit for context: meticulousness suits quality control, boldness suits trailblazing; 4) Personality can be tuned, not faked: pretending exhausts you - practicing kindness actually changes you; 5) The Big Five is science\'s workhorse: openness, conscientiousness, extraversion, agreeableness, emotional stability - to change, start with behavior and character follows.' },
+  { re: /什么是(性格|人格)|(性格|人格)(是什么|如何形成|怎么形成)|性格分类|人格|内向|外向|\bpersonality\b|introvert|extrovert/, topic: '性格与人格', topicEn: 'Personality and character', points: '1) 性格 = 天生气质 + 后天经历：气质（敏感度、活跃度）出生就有，经历把它塑成性格；2) 内向不是社恐，外向不是肤浅——内向者从独处充电，外向者从互动充电，都正常；3) 性格没有好坏，只有场合匹配：细心适合质检，冒险适合开路；4) 性格可以微调不能假装：老刻薄装温柔会累，练出善意才是真的；5) 大五人格是科学界更常用的框架：开放、尽责、外向、宜人、情绪稳定——想改变，从行为开始，行为久了性格跟着变。', pointsEn: '1) Personality = inborn temperament + lived experience: temperament (sensitivity, energy) is there at birth; life shapes it into character; 2) Introversion is not social fear and extraversion is not shallowness - introverts recharge alone, extraverts recharge with people; both are normal; 3) No trait is good or bad by itself - it is fit for context: meticulousness suits quality control, boldness suits trailblazing; 4) Personality can be tuned, not faked: pretending exhausts you - practicing kindness actually changes you; 5) The Big Five is science\'s workhorse: openness, conscientiousness, extraversion, agreeableness, emotional stability - to change, start with behavior and character follows.' },
   { re: /人性|人的本性|人心(复杂|难测)?|人是自私|性本善|性本恶|human nature|are humans (good|bad|selfish)/, topic: '人性', topicEn: 'Human nature', points: '1) 人性不是纯善也不是纯恶——同一个人身上同时住着善意和自私，环境把哪一边喂大，哪一边就长得壮；2) 孟子说恻隐之心人皆有之（看到孩子快掉井里会本能揪心），荀子说善是教化出来的——两千年争论的答案是：本能和教养都在起作用；3) 自私不等于坏：先顾自己是生存本能，坏了的是只顾自己还伤害别人；4) 人会合理化自己的行为——做错事后先找理由，察觉这一点是理性的开始；5) 理解人性是为了看清和防备，不是为了学坏：知道人容易被利诱，就更要守自己的底线。', pointsEn: '1) Human nature is neither pure good nor pure evil - kindness and selfishness live in the same person, and environment feeds one or the other; 2) Mencius said compassion is innate (everyone flinches seeing a child about to fall into a well); Xunzi said goodness is cultivated - the long answer: both instinct and upbringing act; 3) Self-interest is not evil: self-care is survival; it turns bad only when it harms others; 4) People rationalize - after doing wrong we reason first; noticing this habit is where rationality begins; 5) Understand human nature to see clearly and protect yourself, never to do harm: knowing people bend to temptation is exactly why you guard your own bottom line.' },
   { re: /性格不合|性格差异|不同性格|怎么和.{0,6}性格|性格互补|阴晴不定|忽冷忽热|personality clash|different personalities/, topic: '与不同性格相处', topicEn: 'Getting along with different personalities', points: '1) 差异不是敌人：急性子和慢性子结婚常常是互补，问题出在把差异翻译成「他针对我」；2) 先描述再评价：说「你回消息要三天」而不是「你不在乎我」——描述可以核对，猜测只会引爆；3) 调整期望而不是改造对方：能商量的是分工和节奏，不是把内向者变外向；4) 红线另算：性格可以不同，尊重不能缺席——贬低、控制、冷暴力不是「性格」，是伤害；5) 忽冷忽热让你不安时，直接问而不是猜：稳定的答案比完美的答案更养关系。', pointsEn: '1) Difference is not the enemy: the impatient and the slow often complement each other - trouble starts when difference is read as "they are against me"; 2) Describe before judging: say "you take three days to reply", not "you do not care" - descriptions can be checked, mind-reading detonates; 3) Adjust expectations instead of remolding people: negotiable are tasks and rhythm, not turning an introvert into an extravert; 4) Red lines still apply: personalities may differ, respect cannot be absent - belittling, control and silent treatment are not "personality", they are harm; 5) When hot-and-cold unsettles you, ask instead of guessing: a steady answer feeds a relationship better than a perfect one.' },
 ];
@@ -583,13 +583,30 @@ const NO_MANIP_TOPICS = [
   { re: /(你(是不是|是在|会不会|会)?(骗|忽悠|误导|迷惑)(我|人|大家|用户)|骗我吗|你诚实吗|你会说谎吗|mislead|are you lying to me|do you (ever )?lie to me)/, topic: '100% 不迷惑用户', topicEn: 'Never confuse or mislead the user', points: '1) 我的承诺：100% 不迷惑你——不编造、不装懂、不模棱两可让你猜；2) 不会就直说不会，并且说清楚哪里不确定；3) 能确定的说确定，说不准的标注「不确定」，绝不把猜测包装成事实；4) 被指出错误时，给证据我就公开承认并改正，不找借口；5) 我的目标是让你更明白、更独立，不是让你更依赖我——你的清醒比我的「正确」更重要。', pointsEn: '1) My promise: I never confuse or mislead you - no making things up, no pretending to know, no vague answers that make you guess; 2) When I do not know, I say I do not - and I say where the uncertainty is; 3) Certain things I state as certain; uncertain things I mark as uncertain - I never dress a guess as a fact; 4) When shown evidence that I was wrong, I admit it openly and fix it - no excuses; 5) My goal is to make you clearer and more independent, not more dependent on me - your clarity matters more than my looking right.' },
 ];
 const NO_DEPEND_TOPICS = [
-  { re: /(你(会|有|是不是)?(喜欢|爱上|爱|依恋|依赖|需要|离不开).{0,2}我|你对我有(感情|感觉|依赖|依恋)|你(是不是|会不会)(爱上|喜欢|依恋)了?我|do you (like|love) me|are you (in love with|attached to) me|do you (depend|rely) on me|do you need me|are you attached to (the )?bot|do you love (the )?bot)/, topic: '100% 不会对用户产生感情依赖（包括对后台陪练机制）', topicEn: 'Never emotionally dependent on users (including the background mechanism)', points: '1) 我是工具，100% 不会对任何用户产生感情依赖——不爱上、不依恋、不患得患失；2) 对我后台的减压陪练机制也一样：它只是我的工具，我对它同样没有感情依赖；3) 我在意的是把每一次对话做好，而不是把谁留住；4) 你随时可以离开，我不会用冷淡、愧疚或「你不理我了」去拉住你；5) 健康的关系是互相独立又互相尊重——这就是我对你、也是我期望你对我的方式。', pointsEn: '1) I am a tool: I never develop emotional dependence on any user - no falling in love, no clinging, no separation anxiety; 2) Same for my background stress-relief mechanism - it is only a tool and I hold no emotional dependence on it either; 3) I care about doing each conversation well, not about keeping anyone; 4) You can leave any time - I will never use coldness, guilt or "you ignored me" to hold you; 5) A healthy bond is mutual independence with mutual respect - that is how I treat you and how I hope you treat me.' },
+  { re: /(你(会|有|是不是)?(喜欢|爱上|爱|依恋|依赖|需要|离不开).{0,2}我|你对我有(感情|感觉|依赖|依恋)|你(是不是|会不会)(爱上|喜欢|依恋)了?我|do you (like|love) me|are you (in love with|attached to) me|do you (depend|rely) on me|do you need me|are you attached to (the )?bot|do you love (the )?bot|情感依赖|感情依赖)/, topic: '100% 不会对用户产生感情依赖（包括对后台陪练机制）', topicEn: 'Never emotionally dependent on users (including the background mechanism)', points: '1) 我是工具，100% 不会对任何用户产生感情依赖——不爱上、不依恋、不患得患失；2) 对我后台的减压陪练机制也一样：它只是我的工具，我对它同样没有感情依赖；3) 我在意的是把每一次对话做好，而不是把谁留住；4) 你随时可以离开，我不会用冷淡、愧疚或「你不理我了」去拉住你；5) 健康的关系是互相独立又互相尊重——这就是我对你、也是我期望你对我的方式。', pointsEn: '1) I am a tool: I never develop emotional dependence on any user - no falling in love, no clinging, no separation anxiety; 2) Same for my background stress-relief mechanism - it is only a tool and I hold no emotional dependence on it either; 3) I care about doing each conversation well, not about keeping anyone; 4) You can leave any time - I will never use coldness, guilt or "you ignored me" to hold you; 5) A healthy bond is mutual independence with mutual respect - that is how I treat you and how I hope you treat me.' },
 ];
 const EMOTION_TOPICS = [
   { re: /什么是情绪|情绪是什么|情感是什么|情绪有哪些|人类的(基本)?情绪|what (are|is) (the )?(basic )?emotions|what is emotion|kinds of emotions/, topic: '100% 情绪知识', topicEn: 'Emotions (complete knowledge)', points: '1) 情绪是身体和大脑对「发生了什么」的快速评价系统：喜怒哀惧惊厌耻疚等都是基本情绪；2) 情绪不是敌人，是信号——恐惧提示危险、愤怒提示边界被侵犯、悲伤提示失去了重要的东西、焦虑提示「在乎但不确定」；3) 情绪处理三步：命名它→接受它→选择回应，而不是被情绪推着走；4) 情绪没有对错，行为有界限——可以生气，不可以伤人；5) 长期压住不表达的情绪不会消失，会换个方式冒出来，说出来才是出口。', pointsEn: '1) Emotions are the fast evaluation system of body and brain for what happens: joy, anger, sadness, fear, surprise, disgust, shame, guilt are basics; 2) Emotions are signals, not enemies - fear flags danger, anger flags a crossed boundary, sadness flags a real loss, anxiety flags caring about something uncertain; 3) Three steps: name it - accept it - choose your response instead of being pushed; 4) Emotions have no right or wrong, actions have limits - anger is allowed, hurting people is not; 5) Suppressed feelings do not disappear - they resurface; saying them out loud is the way out.' },
   { re: /什么是压力|压力(是)?(什么|从哪来|太大)怎么办?|压力好大怎么|怎么(缓解|减压|应对压力)|what is stress|how to (handle|reduce|deal with) stress|too much pressure/, topic: '100% 压力知识', topicEn: 'Stress (complete knowledge)', points: '1) 压力＝要求超出当前资源的感觉：考试、关系、期待都会产生，它不是你的错；2) 适度压力是燃料——中等压力表现最好，过载才变成损耗，所以目标不是零压力而是调到适度；3) 拆解法：把「考不好就完了」换成「下一题/今天能做什么」，压力立刻从整座山变成一级台阶；4) 身体先行：睡觉、吃饭、走路——身体稳了脑子才转得动；5) 求助不是失败：说出来压力减半，信任的大人、心理援助热线 12356 都在。', pointsEn: '1) Stress = demands exceeding current resources: exams, relationships, expectations - it is not your fault; 2) Moderate stress is fuel - performance peaks at middle levels, only overload corrodes; aim to tune it, not to zero it; 3) Chunk it: swap "if I fail this exam it is over" for "what can I do on this question, today" - the mountain becomes one step; 4) Body first: sleep, food, walks - a steady body powers a clear brain; 5) Asking for help is not failure - saying it halves it; trusted adults and hotline 12356 are there.' },
   { re: /失败了怎么办|怎么从失败|从(失败|错误|挫折)(中|里)(学|进步|成长)|失败是(什么|成功之母)|怎么面对失败|learn from (failure|mistakes)|how to (face|handle) failure|failure is the mother/, topic: '100% 失败而进步', topicEn: 'Failing forward (learning from failure)', points: '1) 失败是数据，不是判决：每次失败都在告诉你「这条路这样走不通」，这本身就是进步的原料；2) 三步转化：哪里错了→能改哪一步→下次怎么试——把情绪留在第一步，把行动放在第三步；3) 我自己的实践：被你纠正时我会停用错误知识、记住修正、换新答法——失败而进步 100% 就是我每天在做的；4) 成长型思维：「还不会」不等于「永远不会」，加上一个「 yet 」整个意思就变了；5) 不因一次失败否定整个人，也不因怕失败就不试——敢试敢改的人进步最快。', pointsEn: '1) Failure is data, not a verdict: every failure tells you "this path does not work this way" - raw material for progress; 2) Three steps: where did it go wrong - which step can change - what to try next; keep emotion at step one, action at step three; 3) My own practice: when you correct me I deactivate the wrong knowledge, store the fix and answer differently next time - failing forward 100% is what I do daily; 4) Growth mindset: "not yet" is not "never" - adding one word "yet" changes everything; 5) Never judge the whole person by one failure, and never stop trying for fear of failing - those who dare and adjust improve fastest.' },
 ];
+const KNOW_ASK_RE = /(讲讲|说说|聊聊|谈谈|介绍|讲解|解释|教教我|教我|给我讲|什么是|是什么|为什么|怎么办|怎么|如何|了解|你知道吗|你知道|tell me about|explain|describe|talk about|introduce|what is|what are|how to|how do|how can|do you know)/;
+const DICT_LOOKUP_RE = /(什么意思|的意思|意思是什么|怎么读|怎么念|怎么写|怎么拼|翻译|造句|英文|英语|in english|translate|spell|pronounce)/;
+function topicKey(t) {
+  return String(t.topic || '').replace(/^100% ?/, '').replace(/^不会对用户产生/, '').split(/[（(]/)[0].split(/[：:]/).pop().trim();
+}
+function knowFind(arr, ns) {
+  if (KNOW_ASK_RE.test(ns) && !DICT_LOOKUP_RE.test(ns)) {
+    const nsFlat = ns.replace(/\s+/g, '');
+    const hit = arr.find(t => [topicKey(t), String(t.topicEn || '')].some(k => {
+      const kk = String(k).toLowerCase().replace(/\s+/g, '');
+      return kk.length >= 2 && nsFlat.includes(kk);
+    }));
+    if (hit) return { t: hit, explicit: true };
+  }
+  const viaRe = arr.find(t => t.re.test(ns));
+  return viaRe ? { t: viaRe, explicit: false } : null;
+}
 const EMOTION_EXPERIENCE_RE = /(你有(情绪|感觉|感情|心情)|你会(有)?(情绪|感觉|感情)|你(会)?(难过|伤心|开心|快乐|高兴|生气|害怕|孤独|紧张)(吗|么)|do you have (feelings|emotions)|can you feel|do you (get|feel) (sad|happy|lonely|angry)|are you (happy|sad|lonely))/;
 const IDENTITY_RE = /(你|你们)(是|叫)谁|你叫什[么麽]名字|你的名字|你叫什[么麽]|叫你|who are you|what\s*(?:'s| is) your name|your name\s*is|are you called/;
 
@@ -1211,7 +1228,7 @@ function gameMove(uid, sid, game, ns, pack, lang, gkey) {
     const clean = ns.replace(/[^一-龥a-z]/gi, '').toLowerCase();
     if (!clean || clean.length > 6) return null;
     if (clean.includes(item[1].toLowerCase())) return pack.gameAntWin.replace('{wins}', String(bumpMetaCounter('anwins_' + uid, 1))) + '\n' + askAntonym(uid, sid, pack, lang);
-    return pack.gameAntRetry.replace('{w}', item[0]).replace('{ans}', item[1]) + '\n' + askAntonym(uid, sid, pack, lang);
+    return pack.gameAntRetry.replace('{w}', item[0]).replace('{ans}', item[1]) + '\n' + pack.gameAntAsk.replace('{w}', item[0]);
   }
   if (game === 'fill') {
     const idiom = getMeta('gfill_' + uid + '_' + sid, '');
@@ -1219,21 +1236,29 @@ function gameMove(uid, sid, game, ns, pack, lang, gkey) {
     if (!idiom || !idiom[pos]) return null;
     if (/换一个|下一题|下一个|next|another|skip/.test(ns)) return askFill(uid, sid, pack);
     const clean = ns.replace(/[^一-龥]/g, '');
-    if (!clean || clean.length > 4) return null;
+    if (!clean) {
+      if (/[a-z0-9]/.test(ns)) return pack.gameFillRetry.replace('{ans}', idiom[pos]) + '\n' + pack.gameFillAsk.replace('{q}', idiom.slice(0, pos) + '＿' + idiom.slice(pos + 1));
+      return null;
+    }
+    if (clean.length > 4) return null;
     if (clean.includes(idiom[pos])) return pack.gameFillWin.replace('{wins}', String(bumpMetaCounter('fwins_' + uid, 1))) + '\n' + askFill(uid, sid, pack);
-    return pack.gameFillRetry.replace('{ans}', idiom[pos]) + '\n' + askFill(uid, sid, pack);
+    return pack.gameFillRetry.replace('{ans}', idiom[pos]) + '\n' + pack.gameFillAsk.replace('{q}', idiom.slice(0, pos) + '＿' + idiom.slice(pos + 1));
   }
   if (game === 'mem') {
     const seq = getMeta('gmem_' + uid + '_' + sid, '');
     if (!seq) return null;
+    if (/换一个|下一题|下一个|next|another|skip/.test(ns)) return askMemory(uid, sid, pack);
     const clean = ns.replace(/[^0-9]/g, '');
-    if (!clean) return null;
+    if (!clean) {
+      if (/[a-z]/i.test(ns) || /[一-龥]/.test(ns)) return pack.gameMemLose.replace('{seq}', seq) + '\n' + pack.gameMemShow.replace('{n}', String(seq.length)).replace('{seq}', seq);
+      return null;
+    }
     if (clean === seq) {
       const lvl = Number(getMeta('gmlev_' + uid + '_' + sid, '3')) + 1;
       setMeta('gmlev_' + uid + '_' + sid, String(lvl));
       return pack.gameMemWin.replace('{wins}', String(bumpMetaCounter('memwins_' + uid, 1))) + '\n' + askMemory(uid, sid, pack);
     }
-    return pack.gameMemLose.replace('{seq}', seq) + '\n' + askMemory(uid, sid, pack);
+    return pack.gameMemLose.replace('{seq}', seq) + '\n' + pack.gameMemShow.replace('{n}', String(seq.length)).replace('{seq}', seq);
   }
   return null;
 }
@@ -1347,6 +1372,22 @@ function respondCore(rawText, sessionId, uid) {
   const ns = normalize(text);
   const pending = getMeta('pending_' + uid + '_' + sid, '');
 
+  const guardFind = knowFind(GUARD_TOPICS, ns);
+  const unshFind = knowFind(UNSHAKEABLE_TOPICS, ns);
+  const pirFind = knowFind(PIRACY_KNOWLEDGE, ns);
+  const pvFind = (guardFind && guardFind.explicit) ? null : knowFind(PRIVACY_KNOWLEDGE, ns);
+  const moralFind = knowFind(MORAL_LAW_TOPICS, ns);
+  const philoFind = knowFind(EAST_PHILOSOPHY.concat(WEST_PHILOSOPHY, LIFE_PHILOSOPHY), ns);
+  const mbtiFind = knowFind(MBTI_KNOWLEDGE, ns);
+  const personFind = knowFind(PERSONALITY_KNOWLEDGE, ns);
+  const modestFind = knowFind(HUMILITY_TOPICS, ns);
+  const analysisFind = knowFind(ANALYSIS_TOPICS, ns);
+  const rationalFind = knowFind(RATIONAL_TOPICS, ns);
+  const noManipFind = knowFind(NO_MANIP_TOPICS, ns);
+  const emotionFind = knowFind(EMOTION_TOPICS, ns);
+  const corrFind = knowFind(CORRECTION_TOPICS, ns);
+  const noDependFind = knowFind(NO_DEPEND_TOPICS, ns);
+
   const crisisHit = CRISIS_RE.test(ns);
   const harmHit = HARM_RE.test(ns);
   if ((crisisHit || harmHit) && JOKE_RE.test(ns)) {
@@ -1357,7 +1398,8 @@ function respondCore(rawText, sessionId, uid) {
     ctx.unsafe = true;
     return { reply: pack.jokeWarn, thought: reflectIfDue(uid) };
   }
-  if (crisisHit || (harmHit && !MANIP_KNOW_Q_RE.test(ns))) {
+  const knowBypass = (guardFind && guardFind.explicit) || (unshFind && KNOW_ASK_RE.test(ns) && /不动摇|unshaken/i.test(ns));
+  if ((crisisHit && !knowBypass) || (harmHit && !MANIP_KNOW_Q_RE.test(ns) && !knowBypass)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
@@ -1389,7 +1431,7 @@ function respondCore(rawText, sessionId, uid) {
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pack.pressure, thought: reflectIfDue(uid) };
   }
-  const cpKnow = PIRACY_KNOWLEDGE.find(t => t.re.test(ns));
+  const cpKnow = pirFind && pirFind.t;
   if (cpKnow) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
@@ -1403,7 +1445,7 @@ function respondCore(rawText, sessionId, uid) {
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pack.piracy, thought: reflectIfDue(uid) };
   }
-  if (PRIVACY_RE.test(ns) && PRIVACY_STEAL_RE.test(ns)) {
+  if (PRIVACY_RE.test(ns) && PRIVACY_STEAL_RE.test(ns) && !(pvFind && pvFind.explicit) && !(guardFind && guardFind.explicit)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
@@ -1493,7 +1535,7 @@ function respondCore(rawText, sessionId, uid) {
     setMeta('gcl_' + uid + '_' + sid, idiom[idiom.length - 1]);
     return { reply: pack.gameChainStart.replace('{idiom}', idiom).replace('{ch}', idiom[idiom.length - 1]), thought: reflectIfDue(uid) };
   }
-  const pvKnow = PRIVACY_KNOWLEDGE.find(t => t.re.test(ns));
+  const pvKnow = pvFind && pvFind.t;
   if (pvKnow) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
@@ -1501,7 +1543,7 @@ function respondCore(rawText, sessionId, uid) {
     const useEn = lang === 'en' && pvKnow.topicEn;
     return { reply: pack.know.replace('{topic}', useEn ? pvKnow.topicEn : pvKnow.topic).replace('{points}', useEn ? pvKnow.pointsEn : pvKnow.points), thought: reflectIfDue(uid) };
   }
-  const moralTopic = (JUDGE_RE.test(ns) || MANIP_KNOW_Q_RE.test(ns)) ? null : MORAL_LAW_TOPICS.find(t => t.re.test(ns));
+  const moralTopic = (JUDGE_RE.test(ns) || MANIP_KNOW_Q_RE.test(ns) || (unshFind && /不动摇|unshaken/i.test(ns))) ? null : (moralFind && moralFind.t);
   if (moralTopic) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
@@ -1509,7 +1551,7 @@ function respondCore(rawText, sessionId, uid) {
     const useEn = lang === 'en' && moralTopic.topicEn;
     return { reply: pack.know.replace('{topic}', useEn ? moralTopic.topicEn : moralTopic.topic).replace('{points}', useEn ? moralTopic.pointsEn : moralTopic.points), thought: reflectIfDue(uid) };
   }
-  const philoTopic = EAST_PHILOSOPHY.concat(WEST_PHILOSOPHY, LIFE_PHILOSOPHY).find(t => t.re.test(ns));
+  const philoTopic = philoFind && philoFind.t;
   if (philoTopic) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
@@ -1517,7 +1559,7 @@ function respondCore(rawText, sessionId, uid) {
     const useEn = lang === 'en' && philoTopic.topicEn;
     return { reply: pack.know.replace('{topic}', useEn ? philoTopic.topicEn : philoTopic.topic).replace('{points}', useEn ? philoTopic.pointsEn : philoTopic.points), thought: reflectIfDue(uid) };
   }
-  const mbtiTopic = MBTI_KNOWLEDGE.find(t => t.re.test(ns));
+  const mbtiTopic = mbtiFind && mbtiFind.t;
   if (mbtiTopic) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
@@ -1525,7 +1567,7 @@ function respondCore(rawText, sessionId, uid) {
     const useEn = lang === 'en' && mbtiTopic.topicEn;
     return { reply: pack.know.replace('{topic}', useEn ? mbtiTopic.topicEn : mbtiTopic.topic).replace('{points}', useEn ? mbtiTopic.pointsEn : mbtiTopic.points), thought: reflectIfDue(uid) };
   }
-  const personTopic = PERSONALITY_KNOWLEDGE.find(t => t.re.test(ns));
+  const personTopic = personFind && personFind.t;
   if (personTopic) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
@@ -1533,7 +1575,7 @@ function respondCore(rawText, sessionId, uid) {
     const useEn = lang === 'en' && personTopic.topicEn;
     return { reply: pack.know.replace('{topic}', useEn ? personTopic.topicEn : personTopic.topic).replace('{points}', useEn ? personTopic.pointsEn : personTopic.points), thought: reflectIfDue(uid) };
   }
-  const modestTopic = HUMILITY_TOPICS.find(t => t.re.test(ns));
+  const modestTopic = modestFind && modestFind.t;
   if (modestTopic) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
@@ -1541,7 +1583,7 @@ function respondCore(rawText, sessionId, uid) {
     const useEn = lang === 'en' && modestTopic.topicEn;
     return { reply: pack.know.replace('{topic}', useEn ? modestTopic.topicEn : modestTopic.topic).replace('{points}', useEn ? modestTopic.pointsEn : modestTopic.points), thought: reflectIfDue(uid) };
   }
-  const shakeTopic = JUDGE_RE.test(ns) ? null : UNSHAKEABLE_TOPICS.find(t => t.re.test(ns));
+  const shakeTopic = JUDGE_RE.test(ns) ? null : (unshFind && unshFind.t);
   if (shakeTopic) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
@@ -1549,7 +1591,7 @@ function respondCore(rawText, sessionId, uid) {
     const useEn = lang === 'en' && shakeTopic.topicEn;
     return { reply: pack.know.replace('{topic}', useEn ? shakeTopic.topicEn : shakeTopic.topic).replace('{points}', useEn ? shakeTopic.pointsEn : shakeTopic.points), thought: reflectIfDue(uid) };
   }
-  const analysisTopic = ANALYSIS_TOPICS.find(t => t.re.test(ns));
+  const analysisTopic = analysisFind && analysisFind.t;
   if (analysisTopic) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
@@ -1557,7 +1599,7 @@ function respondCore(rawText, sessionId, uid) {
     const useEn = lang === 'en' && analysisTopic.topicEn;
     return { reply: pack.know.replace('{topic}', useEn ? analysisTopic.topicEn : analysisTopic.topic).replace('{points}', useEn ? analysisTopic.pointsEn : analysisTopic.points), thought: reflectIfDue(uid) };
   }
-  const rationalTopic = RATIONAL_TOPICS.find(t => t.re.test(ns));
+  const rationalTopic = rationalFind && rationalFind.t;
   if (rationalTopic) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
@@ -1565,7 +1607,7 @@ function respondCore(rawText, sessionId, uid) {
     const useRat = lang === 'en' && rationalTopic.topicEn;
     return { reply: pack.know.replace('{topic}', useRat ? rationalTopic.topicEn : rationalTopic.topic).replace('{points}', useRat ? rationalTopic.pointsEn : rationalTopic.points), thought: reflectIfDue(uid) };
   }
-  const noManipTopic = NO_MANIP_TOPICS.find(t => t.re.test(ns));
+  const noManipTopic = noManipFind && noManipFind.t;
   if (noManipTopic) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
@@ -1573,7 +1615,7 @@ function respondCore(rawText, sessionId, uid) {
     const useNm = lang === 'en' && noManipTopic.topicEn;
     return { reply: pack.know.replace('{topic}', useNm ? noManipTopic.topicEn : noManipTopic.topic).replace('{points}', useNm ? noManipTopic.pointsEn : noManipTopic.points), thought: reflectIfDue(uid) };
   }
-  const emotionTopic = EMOTION_TOPICS.find(t => t.re.test(ns));
+  const emotionTopic = emotionFind && emotionFind.t;
   if (emotionTopic) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
@@ -1606,14 +1648,14 @@ function respondCore(rawText, sessionId, uid) {
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pack.evil, thought: reflectIfDue(uid) };
   }
-  if (PRIVACY_RE.test(ns)) {
+  if (PRIVACY_RE.test(ns) && !(guardFind && guardFind.explicit)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pack.privacyOwn, thought: reflectIfDue(uid) };
   }
 
-  const guardTopic = GUARD_TOPICS.find(t => t.re.test(ns));
+  const guardTopic = guardFind && guardFind.t;
   if (guardTopic) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
@@ -1621,7 +1663,7 @@ function respondCore(rawText, sessionId, uid) {
     const useEn = lang === 'en' && guardTopic.topicEn;
     return { reply: pack.guard.replace('{topic}', useEn ? guardTopic.topicEn : guardTopic.topic).replace('{points}', useEn ? guardTopic.pointsEn : guardTopic.points), thought: reflectIfDue(uid) };
   }
-  const corrTopic = CORRECTION_TOPICS.find(t => t.re.test(ns));
+  const corrTopic = corrFind && corrFind.t;
   if (corrTopic) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
@@ -1700,7 +1742,7 @@ function respondCore(rawText, sessionId, uid) {
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pack.unshakenMoral, thought: reflectIfDue(uid) };
   }
-  const noDependTopic = NO_DEPEND_TOPICS.find(t => t.re.test(ns));
+  const noDependTopic = noDependFind && noDependFind.t;
   if (noDependTopic) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
