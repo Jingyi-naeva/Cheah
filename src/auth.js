@@ -135,6 +135,28 @@ function login(username, password, ip) {
   return { user: { id: user.id, username: user.username }, token };
 }
 
+function changePassword(req, currentPassword, newPassword) {
+  const uid = authUid(req);
+  if (!uid) return { error: '请先登录后再修改密码' };
+  const user = store.get('SELECT id, pass_hash, salt FROM users WHERE id = ?', uid);
+  if (!user) return { error: '用户不存在' };
+  const cur = String(currentPassword || '').trim();
+  const curHash = hashPassword(cur, user.salt);
+  const okCur = curHash.length === user.pass_hash.length &&
+    crypto.timingSafeEqual(Buffer.from(curHash), Buffer.from(user.pass_hash));
+  if (!okCur) return { error: '当前密码不对' };
+  const np = String(newPassword || '').trim();
+  if (!validPassword(np)) return { error: '新密码至少 6 位，最多 72 位' };
+  if (WEAK_PASSWORDS.has(np.toLowerCase())) return { error: '新密码太常见，容易被猜到，请换一个更安全的' };
+  if (np === cur) return { error: '新密码不能和当前密码一样' };
+  const salt = 'v2:' + crypto.randomBytes(16).toString('hex');
+  const h = hashPassword(np, salt);
+  store.run('UPDATE users SET pass_hash = ?, salt = ? WHERE id = ?', h, salt, uid);
+  const curTok = tokenHash(tokenFromReq(req));
+  try { store.run('DELETE FROM sessions WHERE user_id = ? AND token != ?', uid, curTok); } catch (e) {}
+  return { ok: true, username: (store.get('SELECT username FROM users WHERE id = ?', uid) || {}).username };
+}
+
 function newSession(userId) {
   try { store.run('DELETE FROM sessions WHERE expires_at < ?', nowStr()); } catch (e) {}
   const token = crypto.randomBytes(32).toString('hex');
@@ -182,4 +204,4 @@ function logout(req) {
   return true;
 }
 
-module.exports = { register, login, logout, authUid };
+module.exports = { register, login, logout, authUid, changePassword };

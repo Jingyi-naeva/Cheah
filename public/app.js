@@ -60,7 +60,22 @@
         renderUserArea(null);
         loadHistory();
       };
-      userArea.append(name, out);
+      const pwd = document.createElement('span');
+      pwd.textContent = '改密码';
+      pwd.style.cursor = 'pointer';
+      pwd.style.marginLeft = '8px';
+      pwd.onclick = async () => {
+        const curP = prompt('请输入当前密码');
+        if (curP === null) return;
+        const newP = prompt('请输入新密码（至少 6 位）');
+        if (newP === null) return;
+        try {
+          const r = await api('/api/password', { method: 'POST', body: { currentPassword: curP, newPassword: newP } });
+          const d = await r.json();
+          alert(d.error ? ('修改失败：' + d.error) : '密码已修改，其他设备已自动退出');
+        } catch (e) { alert('网络错误，再试一次'); }
+      };
+      userArea.append(name, pwd, out);
     } else {
       const btn = document.createElement('span');
       btn.textContent = '登录 / 注册';

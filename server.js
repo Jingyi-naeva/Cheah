@@ -96,6 +96,11 @@ async function handleApi(req, res, urlPath, uid, ip) {
     return json(res, out.error ? 400 : 200, out);
   }
 
+  if (urlPath === '/api/password' && req.method === 'POST') {
+    const out = auth.changePassword(req, String(body.currentPassword || ''), String(body.newPassword || ''));
+    return json(res, out.error ? 400 : 200, out);
+  }
+
   if (urlPath === '/api/logout' && req.method === 'POST') {
     return json(res, 200, { ok: auth.logout(req) });
   }
