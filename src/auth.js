@@ -83,6 +83,7 @@ function nowStr() {
 
 function register(username, password, ip) {
   username = cleanUsername(username);
+  password = String(password || '').trim();
   if (!validUsername(username)) return { error: '用户名需 2-20 位（任何语言的字母/数字/下划线）' };
   if (reservedUsername(username)) return { error: '这个用户名是保留名称，请换一个' };
   if (!validPassword(password)) return { error: '密码至少 6 位' };
@@ -104,6 +105,7 @@ function register(username, password, ip) {
 
 function login(username, password, ip) {
   username = cleanUsername(username);
+  password = String(password || '').trim();
   const uKey = username.toLowerCase();
   if (uKey && isLocked('user', uKey)) return { error: '错误尝试太多次，账号暂时锁定，请 ' + lockRemainingMin('user', uKey) + ' 分钟后再试' };
   if (ip && isLocked('ip', ip)) return { error: '尝试太多次，请 ' + Math.max(1, lockRemainingMin('ip', ip)) + ' 分钟后再试' };
