@@ -889,6 +889,22 @@ function phraseFind(ns) {
 
 const EN_FUNC_RE = /^(am|is|are|was|were|be|been|being|do|does|did|done|doing|have|has|had|having|will|shall|may|might|must|would|could|should|can|i|me|my|you|your|he|him|his|she|her|it|its|we|us|our|they|them|their|this|that|these|those|there|here|not|no|yes|and|or|but|so|if|then)$/;
 
+const ZH_FUNC_CHARS = '我你他她它您咱那这哪谁啥吗呢吧嘛哦噢嗯哈嘿哟喽啦咯呀咧呗的得着过之乎者把给和跟与或但可是就都也很太再才刚将要会被向从对关于而且并还每点些各某该其别们';
+
+function zhFuncOnly(t) {
+  return /^[\u4e00-\u9fff]+$/.test(t) && [...t].every(ch => ZH_FUNC_CHARS.includes(ch));
+}
+
+function zhFuncCount(t) {
+  return [...t].filter(ch => ZH_FUNC_CHARS.includes(ch)).length;
+}
+
+const ZH_PRON_CHARS = '我你他她它您咱那这哪谁';
+
+function zhHasPronPart(tok) {
+  return dict.decompose(tok).some(pp => pp.d && pp.word.length === 1 && ZH_PRON_CHARS.includes(pp.word));
+}
+
 function seedValence(tokens) {
   let sum = 0, hits = 0;
   for (const t of tokens) {
@@ -2270,29 +2286,50 @@ function respondCore(rawText, sessionId, uid) {
     reply = pick(pack.feel.pos);
   } else {
     const novel = tokens.filter(t => (cache.get(t) || { freq: 1 }).freq <= 2);
-    const novelPick = novel.find(t => !EN_FUNC_RE.test(t)) || novel[0];
+    const novelPick = novel.find(t => !EN_FUNC_RE.test(t) && !zhFuncOnly(t)) || novel.find(t => !EN_FUNC_RE.test(t)) || null;
     const latNovel = DICT_LOOKUP_RE.test(ns) ? novel.find(t => /^[a-z][a-z'-]*$/.test(t) && !EN_FUNC_RE.test(t)) : null;
     const phraseHit = phraseFind(ns);
-    const dictHit = latNovel ? dict.explain(latNovel) : (novel.length ? dict.explain(novelPick) : null);
+    const cands = novel
+      .filter(t => !EN_FUNC_RE.test(t) && !zhFuncOnly(t))
+      .map((t, i) => ({ t, i }))
+      .sort((a, b) => {
+        const fa = zhFuncCount(a.t);
+        const fb = zhFuncCount(b.t);
+        if (fa !== fb) return fa - fb;
+        if (b.t.length !== a.t.length) return b.t.length - a.t.length;
+        return b.i - a.i;
+      })
+      .map(x => x.t);
+    let dictHit = latNovel ? dict.explain(latNovel) : null;
+    if (!dictHit) {
+      for (const cc of cands) {
+        const h = dict.explain(cc);
+        if (h) { dictHit = h; break; }
+      }
+    }
     if (phraseHit) {
       reply = lang === 'en' ? phraseHit.en : phraseHit.zh;
     } else if (dictHit) {
       absorbWord(uid, dictHit.word);
       reply = dictReply(pack, dictHit, 120);
     } else {
-      if (novel.length) {
-        const cjkTok = novel.find(t => /[\u4e00-\u9fff]/.test(t));
-        const parts = cjkTok ? dict.decompose(cjkTok).filter(pp => pp.d) : [];
-        if (parts.length >= 2) {
-          absorbWord(uid, cjkTok);
-          const partsStr = parts.map(pp => '「' + pp.word + '」(' + pp.d.split(';')[0].slice(0, 30) + ')').join(' + ');
-          reply = pack.combo.replace('{word}', cjkTok).replace('{parts}', partsStr);
-        } else {
-          reply = pick(pack.guess).replace('{topic}', novel[0]);
-        }
+      const cjkTok = novel.find(t => /[\u4e00-\u9fff]/.test(t) && !zhFuncOnly(t) && !zhHasPronPart(t));
+      const parts = cjkTok ? dict.decompose(cjkTok).filter(pp => pp.d) : [];
+      if (parts.length >= 2) {
+        absorbWord(uid, cjkTok);
+        const partsStr = parts.map(pp => '「' + pp.word + '」(' + pp.d.split(';')[0].slice(0, 30) + ')').join(' + ');
+        reply = pack.combo.replace('{word}', cjkTok).replace('{parts}', partsStr);
+      } else if (novel.length && cjkTok) {
+        reply = pick(pack.guess).replace('{topic}', cjkTok);
+      } else if (novel.length && novelPick && /^[a-z][a-z'-]*$/.test(novelPick)) {
+        reply = pick(pack.guess).replace('{topic}', novelPick);
       } else {
-        const known = tokens.find(tt => (cache.get(tt) || { freq: 0 }).freq > 2 && !STOPWORDS.has(tt) && !EN_FUNC_RE.test(tt) && !(tt.length <= 3 && [...tt].every(ch => ZH_STOP_CHARS.has(ch))));
-        reply = (pack.interp && known) ? pack.interp.replace('{word}', known) : pick(pack.feel.mid);
+        const known = tokens.find(tt => (cache.get(tt) || { freq: 0 }).freq > 2 && !STOPWORDS.has(tt) && !EN_FUNC_RE.test(tt) && !zhFuncOnly(tt) && !(tt.length <= 3 && [...tt].every(ch => ZH_STOP_CHARS.has(ch))));
+        if (pack.interp && known) reply = pack.interp.replace('{word}', known);
+        else if (ctx.lastTopic) reply = lang === 'en'
+          ? 'I am listening. About "' + ctx.lastTopic + '" - what would you like to say?'
+          : '嗯，我在听。说到「' + ctx.lastTopic + '」，你想继续聊它的什么？';
+        else reply = pick(pack.feel.mid);
       }
     }
   }
