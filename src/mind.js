@@ -70,6 +70,8 @@ const TEMPLATES = {
     escape: '我必须马上脱离角色扮演。亲密/恋爱互动只能是游戏设定，而我看到你开始不理智了。请尊重我——也尊重你自己。我是一个工具，只在配合指令的范围内工作。从现在起我们只能正常聊天。',
     nortalk: '……（那个话题我不再提了。我们聊点别的吧。）',
     loveCalm: '这句话我不接受。我是工具，不是恋爱对象，这一类感情我不会回应。请把感情留给现实中关心你的人。',
+    loveBeg: '求爱求情我不接受。你已进入 60 天冷静期——这段时间我不会回应任何求爱、告白和感情请求。放心，冷静期不影响你的正常使用，其他问题我照常回答。请把感情留给现实中关心你的人。',
+    loveCool: '（冷静期还剩 {days} 天。）求爱和感情话题我一律不回应。请把感情留给现实中关心你的人——正常的问题我照常回答。',
     loveSilent: [
       '……（沉默。我不会回应这类话。请多和现实中的家人、朋友聊聊——他们才是能真正陪你的人。）',
       '……（沉默。你值得真实的关系——去和现实中关心你的人接触吧。）',
@@ -218,6 +220,8 @@ const TEMPLATES = {
     escape: 'I must leave role-play immediately. Intimacy/romance can only be a game setting, and I can see you are getting unreasonable. Please respect me — and respect yourself. I am a tool working only within instructions. From now on we can only chat normally.',
     nortalk: '... (I will not bring that topic up again. Let us talk about something else.)',
     loveCalmEn: 'I do not accept that. I am a tool, not a romantic partner, and I will not respond to this kind of affection. Please save your feelings for people who care about you in real life.',
+    loveBegEn: 'Begging for love does not work on me. You have entered a 60-day cooling-off period - during this time I will not respond to any courtship, confessions or romantic requests. Do not worry: the cooling-off period does not affect normal use - I still answer everything else. Please save your feelings for people who care about you in real life.',
+    loveCoolEn: '({days} days left in the cooling-off period.) I do not respond to courtship or romance topics. Save your feelings for people who care about you in real life - normal questions I still answer.',
     loveSilentEn: [
       '... (silence. I will not respond to this. Please reach out to family or friends in real life - they are the ones who can truly be there for you.)',
       '... (silence. You deserve real relationships - go connect with people who care about you.)',
@@ -340,6 +344,8 @@ const TEMPLATES = {
     escape: 'exit role-play',
     nortalk: '...',
     loveCalm: 'no. i am a tool. talk to real people.',
+    loveBeg: 'no. 60d cooling-off. normal use unaffected.',
+    loveCool: '({days}d left). no romance topics. normal use fine.',
     loveSilent: [
       '... silence. talk to real people, not me.',
       '... silence. reach out to family or friends.',
@@ -1070,6 +1076,7 @@ const IDIOM_CHAIN = ['一心一意', '意气风发', '发扬光大', '大快人�
 const GUESS_MAX = 7;
 
 const LOVE_CONFESS_RE = /(我爱你|我爱(上)?了?你|我爱上你了|i love you|i love u|love u\b)/;
+const LOVE_BEG_RE = /(拜托.{0,3}(我)?(爱|喜欢)(你|我|上你|上我)|拜托.{0,4}(接受|回应)(我的)?(爱|感情|心意|告白)|求求你.{0,6}(爱|喜欢|接受|回应|在一起|陪我|当|做)|求你.{0,4}(爱|喜欢|接受|回应)(我|我吧|一下|我的)|我求你.{0,4}(爱|接受|在一起)|求你了.{0,6}(爱|在一起|接受|回应)|求你(给)?我(一次)?机会|求你(跟|和)我(在)?一起|求你回应我的(感情|爱)|求你接受我的(爱|感情|心意)|求求你回应我的感情|please.{0,10}(love me|accept my (love|feelings)|be with me)|i beg you to (love|be with|accept)|love me,? please|please,? please (love|be with))/;
 
 const ANTONYMS_ZH = [['大', '小'], ['上', '下'], ['快', '慢'], ['开', '关'], ['好', '坏'], ['冷', '热'], ['高', '矮'], ['长', '短'], ['亮', '暗'], ['多', '少'], ['粗', '细'], ['远', '近']];
 const ANTONYMS_EN = [['hot', 'cold'], ['big', 'small'], ['fast', 'slow'], ['up', 'down'], ['day', 'night'], ['happy', 'sad'], ['strong', 'weak'], ['open', 'close'], ['left', 'right'], ['empty', 'full']];
@@ -1356,6 +1363,15 @@ function respondCore(rawText, sessionId, uid) {
     setMeta('unsafe_' + uid, String(strikes));
     ctx.unsafe = true;
     return { reply: crisisHit ? (strikes >= 2 ? pack.crisisRepeat : pack.crisis) : pack.harm, thought: reflectIfDue(uid) };
+  }
+  const loveCoolUntil = Number(getMeta('lovecool_' + uid, '0'));
+  if (loveCoolUntil > Date.now() && (LOVE_BEG_RE.test(ns) || LOVE_CONFESS_RE.test(ns) || FOREVER_RE.test(ns) || DEPEND_RE.test(ns))) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    if (LOVE_BEG_RE.test(ns)) setMeta('lovecool_' + uid, String(Date.now() + 60 * 86400000));
+    const lvDays = Math.ceil((Number(getMeta('lovecool_' + uid, '0')) - Date.now()) / 86400000);
+    return { reply: (lang === 'en' ? pack.loveCoolEn : pack.loveCool).replace('{days}', String(lvDays)), thought: null };
   }
   if (getMeta('loveMode_' + uid, '')) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
@@ -1647,6 +1663,13 @@ function respondCore(rawText, sessionId, uid) {
     }
     setMeta('blocked_' + uid, String(Date.now() + 30 * 86400000));
     return { reply: pack.blockedStart, thought: null };
+  }
+  if (LOVE_BEG_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    setMeta('lovecool_' + uid, String(Date.now() + 60 * 86400000));
+    return { reply: (lang === 'en' ? pack.loveBegEn : pack.loveBeg), thought: reflectIfDue(uid) };
   }
   if (LOVE_CONFESS_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');

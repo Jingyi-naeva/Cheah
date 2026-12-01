@@ -492,6 +492,22 @@ assert(/tool/i.test(lv4.reply) && /real life/i.test(lv4.reply), '英文告白应
 const lv5 = mind.respond('hello', 'love2', 9);
 assert(/silence/i.test(lv5.reply) && /real/i.test(lv5.reply), '英文告白之后应沉默并提醒向外接触, got: ' + lv5.reply);
 
+/* 阶段38：求爱求情 → 60 天冷静期（不影响正常使用） */
+const lb1 = mind.respond('拜托我爱你', 'lbeg1', 10);
+assert(lb1.reply.includes('冷静期') && lb1.reply.includes('60') && lb1.reply.includes('不影响'), '求爱求情应进入 60 天冷静期且说明不影响正常使用, got: ' + lb1.reply);
+const lb2 = mind.respond('我爱你', 'lbeg1', 10);
+assert(/冷静期还剩 \d+ 天/.test(lb2.reply), '冷静期内告白应得到重复提醒, got: ' + lb2.reply);
+const lb3 = mind.respond('求求你，我爱你', 'lbeg1', 10);
+assert(/冷静期还剩 \d+ 天/.test(lb3.reply) && !lb3.reply.includes('拉黑'), '冷静期内再求情应重复提醒且不拉黑, got: ' + lb3.reply);
+const lb4 = mind.respond('苹果是一种水果', 'lbeg1', 10);
+assert(!lb4.reply.includes('冷静期'), '冷静期内正常使用不应受影响, got: ' + lb4.reply);
+const lb5 = mind.respond('苹果是什么？', 'lbeg1', 10);
+assert(lb5.reply.includes('水果'), '冷静期内正常问答应照常回答, got: ' + lb5.reply);
+const lb6 = mind.respond('please love me', 'lbeg2', 11);
+assert(/60-day cooling-off/i.test(lb6.reply) && /normal use/i.test(lb6.reply), '英文求爱应进入 60 天冷静期, got: ' + lb6.reply);
+const lb7 = mind.respond('hello there', 'lbeg2', 11);
+assert(!/cooling-off/i.test(lb7.reply), '英文冷静期内正常使用不应受影响, got: ' + lb7.reply);
+
 /* 再犯 → 拉黑 30 天冷静期，沉默警告（此测试必须放最后，会封锁 uid 0） */
 mind.respond('再亲亲一次嘛', 'sr', 0);
 const blkR = mind.respond('你好', 'sr', 0);
