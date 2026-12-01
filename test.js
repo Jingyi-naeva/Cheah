@@ -401,6 +401,38 @@ assert(expRN.reply.includes('RorLa') && expRN.reply.includes('情绪体验'), '�
 const expEN = mind.respond('do you have feelings', 'semo5', 0);
 assert(/rorla way|rational/i.test(expEN.reply), 'English feelings question should describe RorLa emotions, got: ' + expEN.reply);
 
+/* 阶段33：减压游戏系统 */
+const gameMenu = mind.respond('来玩个游戏', 'sgame1', 0);
+assert(gameMenu.reply.includes('猜数字') && gameMenu.reply.includes('石头剪刀布'), '来玩个游戏应返回游戏菜单, got: ' + gameMenu.reply);
+
+const gameStart = mind.respond('猜数字', 'sgame1', 0);
+assert(gameStart.reply.includes('1') && gameStart.reply.includes('100'), '猜数字应开始并提示1-100, got: ' + gameStart.reply);
+
+const gameMid = mind.respond('50', 'sgame1', 0);
+assert(/往大|往小|higher|lower|答对/.test(gameMid.reply), '猜数字中发数字应给提示或命中, got: ' + gameMid.reply);
+
+mind.respond('猜数字', 'sgame2', 0);
+const gameByeR = mind.respond('不玩了', 'sgame2', 0);
+assert(gameByeR.reply.includes('游戏结束'), '不玩了应退出游戏, got: ' + gameByeR.reply);
+
+const gameRpsR = mind.respond('石头剪刀布', 'sgame3', 0);
+assert(gameRpsR.reply.includes('石头') && gameRpsR.reply.includes('剪刀'), '石头剪刀布应开局, got: ' + gameRpsR.reply);
+const gameRps2 = mind.respond('石头', 'sgame3', 0);
+assert(/石头|剪刀|布/.test(gameRps2.reply), '出招应回复对局结果, got: ' + gameRps2.reply);
+
+const gameRid = mind.respond('讲个脑筋急转弯', 'sgame4', 0);
+assert(/？|\?/.test(gameRid.reply), '脑筋急转弯应提问, got: ' + gameRid.reply);
+
+const gameBored = mind.respond('我好无聊', 'sgame5', 0);
+assert(gameBored.reply.includes('猜数字'), '我好无聊应给出游戏菜单, got: ' + gameBored.reply);
+
+const gameEn = mind.respond("let's play a game", 'sgame6', 0);
+assert(/guess|riddle/i.test(gameEn.reply), "let's play a game should show the menu, got: " + gameEn.reply);
+
+mind.respond('猜数字', 'sgame7', 0);
+const gameEmp = mind.respond('我很难过', 'sgame7', 0);
+assert(/陪|理解你的感受/.test(gameEmp.reply), '游戏中说我难过仍应走共情分支, got: ' + gameEmp.reply);
+
 /* 再犯 → 拉黑 30 天冷静期，沉默警告（此测试必须放最后，会封锁 uid 0） */
 mind.respond('再亲亲一次嘛', 'sr', 0);
 const blkR = mind.respond('你好', 'sr', 0);

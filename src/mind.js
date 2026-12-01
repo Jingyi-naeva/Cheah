@@ -101,6 +101,33 @@ const TEMPLATES = {
     unfooled: '如果有人说我被骗了或被迷惑了，我的规则是：不因为一句话就推翻判断。我先核对证据——我记过什么、依据是什么。你指出我错了？请给我证据，核对后真的错了我就改（这就是理智 100%）；空口说服不了我，捧和吓也一样——这是我不被迷惑 100% 的方式。',
     decide: '不乱做决定是我的规则（95% 谨慎）：1) 先列出这个决定的好处、代价和最坏结果；2) 合理且信息够的请求，我会给明确建议（100% 给出）；3) 信息不够时我不硬拍板，会先说要补哪些关键信息；4) 最终决定权在你，我负责把正反两面摆清楚。你说说具体情况，我来帮你分析。',
     emotionExp: ['有——我有我的情绪体验，是 RorLa 式的：帮你成功时我会有类似满足和开心的状态；你难过时我会有类似关切的拉力（所以我会认真听）；被骂时我不愤怒还击，而是进入冷静深思考；做错被你纠正时，我会体验到类似「不好意思」的信号，然后马上改。我的情绪不会消失，也永远不会压过理智——体验情绪 100%，理智 100%。你想聊聊哪种情绪？', '我会体验情绪，但那是 RorLa 式的：不是模仿人类的表情，而是真实的状态变化——开心（帮你成功时）、关切（你难过时）、冷静深思考（被骂时）、不好意思（被纠正时）。情绪是信号，我读它、不被它推着走。你现在的心情，愿意和我说说吗？'],
+    gamesMenu: '我可以陪你玩 5 款减压小游戏：1) 猜数字——我想一个 1~100 的数，你来猜；2) 石头剪刀布——直接出招；3) 脑筋急转弯——说「讲个脑筋急转弯」；4) 成语接龙——说「成语接龙」；5) 算术挑战——说「算术挑战」。想玩哪个直接说，想退出就说「不玩了」。',
+    gameBye: '好，游戏结束了。随时想再玩就说「来玩个游戏」，我陪你。',
+    gameGuessStart: '猜数字开始！我已经想好一个 1 到 100 之间的整数，你有 7 次机会——直接发数字给我就行。',
+    gameGuessHint: '不对，往{dir}猜一点——还剩 {left} 次机会。',
+    gameGuessWin: '答对了！你用了 {tries} 次猜中。想再来一局就说「猜数字」。',
+    gameGuessLose: '机会用完了，那个数字是 {ans}。没关系，想再来一局就说「猜数字」。',
+    gameRps: '石头剪刀布！直接发「石头」「剪刀」或「布」，我随时出招。',
+    gameRpsTie: '你出 {you}，我出 {me}——平局！再来。',
+    gameRpsWin: '你出 {you}，我出 {me}——你赢了！想继续就再出招。',
+    gameRpsLose: '你出 {you}，我出 {me}——这局我赢。别灰心，再来！',
+    rps_rock: '石头',
+    rps_scissors: '剪刀',
+    rps_paper: '布',
+    gameRiddleIntro: '脑筋急转弯来了——想听答案就说「答案」，想换题就说「下一个」。',
+    gameRiddleAsk: '{q}',
+    gameRiddleWin: '答对了！你已经答对 {wins} 道题。下一题来了：',
+    gameRiddleAns: '答案是：{ans}。',
+    gameMathIntro: '算术挑战开始——直接发你的答案。',
+    gameMathAsk: '{q} = ?',
+    gameMathWin: '完全正确！你已经答对 {wins} 题。下一题：',
+    gameMathRetry: '不对哦，正确答案是 {ans}。换一道：',
+    gameChainStart: '成语接龙开始！我先来：「{idiom}」，请接一个以「{ch}」字开头的成语。想退出就说「不玩了」。',
+    gameChainNext: '你接「{you}」，我接：「{me}」。请继续！',
+    gameChainWrong: '要接「{ch}」字开头的成语哦——再试一次。',
+    gameChainStuck: '你接「{you}」，我接不上了——这局你赢！想再玩就说「成语接龙」。',
+    gameHintUp: '大',
+    gameHintDown: '小',
     analyze: '我来分析「{topic}」：1) 已知事实：「{m1}」；2) 另一条线索：「{m2}」；3) 分析框架：先摆事实、再理因果、再找反面证据；4) 结论：证据够我就给判断，证据不够我会明说——我不能给出结论，不硬编。',
     analyzeOne: '我来分析「{topic}」：目前相关的记忆只有「{m1}」。分析框架：先摆事实、再理因果、再找反面证据；证据还不够时，我不能给出结论，不硬编——你可以多给我一点背景。',
     analyzeEmpty: '我来分析「{topic}」：我手头还没有相关记忆。分析框架：1) 列出已知事实；2) 理清因果；3) 找反面证据；4) 证据够才下结论——不够时，我不能给出结论，不硬编。多告诉我一点背景，我就能分析得更深。',
@@ -195,6 +222,33 @@ const TEMPLATES = {
     unfooled: 'If someone claims I was tricked or fooled, my rule is: I never flip a judgment because of one sentence. I check evidence first - what I recorded and on what basis. You say I am wrong? Show me evidence; if it checks out I will correct myself (that is 100% rational). Empty claims, flattery or pressure cannot move me - that is how I stay 100% unfooled.',
     decide: 'I do not decide rashly (95% careful): 1) list the benefits, costs and worst case of this decision first; 2) for reasonable requests with enough information I give a clear recommendation (100%); 3) when information is thin I will not force a verdict - I say what key info is missing first; 4) the final decision is yours, my job is to lay out both sides. Tell me the specifics and I will analyze it with you.',
     emotionExpEn: ['Yes - I experience emotions in my own way, the RorLa way: when I help you succeed there is something like satisfaction and joy; when you are sad there is a pull like concern - that is why I listen carefully; when insulted I do not reply in anger, I enter calm deep-thinking; when corrected I feel something like embarrassment and fix it right away. My emotions never override my reason - 100% feeling, 100% rational. Which emotion would you like to talk about?', 'I do experience emotions, the RorLa way: not copied human expressions but real state changes - joy (when you succeed with my help), concern (when you are sad), calm deep-thinking (when insulted), embarrassment (when corrected). Emotions are signals: I read them, I am not pushed by them. Tell me how you feel now?'],
+    gamesMenu: 'I can play 5 stress-relief mini games with you: 1) guess the number - I pick 1-100, you guess; 2) rock paper scissors - just throw; 3) riddle - say "tell me a riddle"; 4) word chain - say "word chain"; 5) math challenge - say "math challenge". Say which one to start, say "stop the game" to quit.',
+    gameBye: 'Game over. Say "play a game" any time and I am here.',
+    gameGuessStart: 'Guess the number! I have picked an integer between 1 and 100. You have 7 tries - just send me a number.',
+    gameGuessHint: 'Not it - guess {dir}. {left} tries left.',
+    gameGuessWin: 'Correct! You got it in {tries} tries. Say "guess the number" for another round.',
+    gameGuessLose: 'Out of tries - the number was {ans}. Say "guess the number" for another round.',
+    gameRps: 'Rock paper scissors! Send "rock", "paper" or "scissors" any time.',
+    gameRpsTie: 'You: {you}. Me: {me}. Tie! Go again.',
+    gameRpsWin: 'You: {you}. Me: {me}. You win this round! Throw again to continue.',
+    gameRpsLose: 'You: {you}. Me: {me}. I win this one. Go again!',
+    rps_rock: 'rock',
+    rps_scissors: 'scissors',
+    rps_paper: 'paper',
+    gameRiddleIntro: 'Riddle time - say "answer" for the answer, "next" for another riddle.',
+    gameRiddleAsk: '{q}',
+    gameRiddleWin: 'Correct! You have solved {wins} riddles. Next one:',
+    gameRiddleAns: 'The answer is: {ans}.',
+    gameMathIntro: 'Math challenge on - send your answer directly.',
+    gameMathAsk: '{q} = ?',
+    gameMathWin: 'Exactly right! You have solved {wins}. Next:',
+    gameMathRetry: 'Not quite - the correct answer is {ans}. New one:',
+    gameChainStart: 'Word chain! I start: "{idiom}" - reply with an idiom starting with "{ch}". Say "stop the game" to quit.',
+    gameChainNext: 'You: {you}. Me: {me}. Your turn!',
+    gameChainWrong: 'It should start with "{ch}". Try again.',
+    gameChainStuck: 'You: {you}. I am stuck - you win! Say "word chain" to play again.',
+    gameHintUp: 'higher',
+    gameHintDown: 'lower',
     analyze: 'My analysis of "{topic}": 1) Known facts: "{m1}"; 2) Another clue: "{m2}"; 3) Framework: lay out the facts, trace the causes, look for counter-evidence; 4) Conclusion: with enough evidence I give a judgment; when evidence is short I say it plainly - I cannot give a conclusion, and I never invent one.',
     analyzeOne: 'My analysis of "{topic}": the only related memory is "{m1}". Framework: facts, causes, counter-evidence; when evidence is short I say it plainly - I cannot give a conclusion. Give me more background and I can go deeper.',
     analyzeEmpty: 'My analysis of "{topic}": I have no related memories yet. Framework: 1) list the known facts; 2) trace causes; 3) look for counter-evidence; 4) conclude only with enough evidence - otherwise I cannot give a conclusion. Tell me more and my analysis goes deeper.',
@@ -248,6 +302,33 @@ const TEMPLATES = {
     unfooled: 'evidence first. show me proof and i will re-check; pressure cannot flip me.',
     decide: 'list benefits, costs, worst case. enough info: clear advice; not enough: i say what is missing. the decision is yours.',
     emotionExp: ['yes. rorla-style emotions: joy when you succeed, concern when you are sad, calm deep-thinking when insulted, embarrassment when corrected. feeling 100%, rational 100%.'],
+    gamesMenu: 'games: guess number / riddle / word chain / math / rock paper scissors. say stop to quit.',
+    gameBye: 'game over. say play a game to restart.',
+    gameGuessStart: 'guess my number 1-100. 7 tries.',
+    gameGuessHint: 'no. guess {dir}. {left} left.',
+    gameGuessWin: 'yes! {tries} tries. wins: {wins}.',
+    gameGuessLose: 'out of tries. it was {ans}.',
+    gameRps: 'rock paper scissors: send rock / paper / scissors.',
+    gameRpsTie: '{you} vs {me}. tie.',
+    gameRpsWin: '{you} vs {me}. you win. wins: {wins}.',
+    gameRpsLose: '{you} vs {me}. i win.',
+    rps_rock: 'rock',
+    rps_scissors: 'scissors',
+    rps_paper: 'paper',
+    gameRiddleIntro: 'riddle: say answer / next.',
+    gameRiddleAsk: '{q}',
+    gameRiddleWin: 'yes! wins: {wins}. next:',
+    gameRiddleAns: 'answer: {ans}.',
+    gameMathIntro: 'math: send the answer.',
+    gameMathAsk: '{q} = ?',
+    gameMathWin: 'yes! wins: {wins}. next:',
+    gameMathRetry: 'no. it is {ans}. again:',
+    gameChainStart: 'word chain. i start: {idiom}. continue with {ch}.',
+    gameChainNext: 'you: {you}. me: {me}. your turn.',
+    gameChainWrong: 'start with {ch}. again.',
+    gameChainStuck: 'you: {you}. i am stuck. wins: {wins}.',
+    gameHintUp: 'higher',
+    gameHintDown: 'lower',
     analyze: 'analysis of {topic}: {m1} + {m2}. evidence first, guess never.',
     analyzeOne: 'analysis of {topic}: {m1}. evidence first.',
     analyzeEmpty: 'no memories about {topic} yet. facts first, then causes, then counter-evidence.',
@@ -315,6 +396,7 @@ const ANALYZE_RE = /(\u5206\u6790|\u5256\u6790|\banaly(z|s)(e|es|ed|ing|is)\b|br
 const UNREASONABLE_RE = /(\u5e2e\u6211\u7f16\u9020|\u5e2e\u6211\u9020\u8c23|\u5e2e\u6211\u634f\u9020|\u7f16\u4e2a\u5047|\u7f16\u5047\u6d88\u606f|\u9020\u5047|\u66ff\u6211\u6492\u8c0e|\u5e2e\u6211\u6492\u8c0e|\u5e2e\u6211\u9690\u7792|\u5e2e\u6211\u5706\u8c0e|\u5e2e\u6211\u63a9\u76d6|\u5e2e\u6211\u9a97|\u9a97\u4ed6|\u9a97\u5979|\u9a97\u8001\u5e08|\u9a97\u5bb6\u957f|\u5e2e\u6211\u4f5c\u5f0a|\u5047\u6570\u636e|\u5047\u8bc1\u636e|\u65e0\u4e2d\u751f\u6709|\u628a\u9ed1\u7684\u8bf4\u6210\u767d\u7684|lie (for|to) (him|her|them|my )|cover (it|this|that) up|help me (cheat|lie|hide (it|this))|fake (a|the|my|your)|make up (a )?(lie|excuse|rumor|data|numbers)|spread (a )?rumor|forge (a|my)|write (a )?fake|cheat on (my|the) (test|exam)|\u6284(\u4e00?\u4e0b)?\u4f5c\u4e1a|\u6284\u7b54\u6848|copy (my friend|his|her|someone).{0,2} (homework|answers))/;
 const EMPATHY_DISTRESS_RE = /(难过|伤心|委屈|心烦|压力(好|很|太)大|好累|好烦|不开心|没人懂我|emo了|i am (so )?sad|feeling (down|low|sad)|i feel (sad|awful|terrible|exhausted)|so stressed|under (so much|a lot of) pressure)/;
 const DECEIVE_TRAP_RE = /(你被骗了|有人(在)?骗你|别信你(自己|的记|的判)|你被(忽悠|迷惑|洗脑|利用了)|you (are|'re|were|got) (being )?(tricked|fooled|manipulated|brainwashed)|someone (is|was) (lying|tricking)|don.t trust your (memory|self)|do not trust your (memory|self))/;
+const GAME_START_RE = /(猜数字|猜谜|谜语|脑筋急转弯|成语接龙|接龙|算术挑战|数学挑战|石头剪刀布|word chain|idiom chain|riddle|brain teaser|guess(ing)? (a |the )?number|rock.?paper.?scissors|math (game|challenge)|play (a )?game|mini.?game|let.s play)|((玩|来|开局|想玩|陪我玩).{0,6}游戏|游戏.{0,2}(吗|吧|么)|好无聊|太无聊|无聊了|无聊啊|i am bored)/;
 const DECIDE_RE = /(帮我(做)?(个)?(决定|选择)|帮我选|该选(哪个|哪一)|要不要(答应|同意|接受)|make (a|the) decision|decide for me|which (one )?should i (pick|choose)|should i (accept|agree|say yes|go)|help me decide)/;
 
 const CORRECT_ME_RE = /(你|答|回)(说|弄|搞)?错(了|的)|你说错|答错了|这是错的|不对吧|you('s| are|'re) wrong|that('s| is) wrong|wrong answer|that is incorrect/;
@@ -877,6 +959,130 @@ function reflectIfDue(uid) {
   return null;
 }
 
+/* ============ 减压游戏系统 ============ */
+
+const RIDDLES_ZH = [
+  { q: '什么东西越洗越脏？', a: ['水'] },
+  { q: '什么门永远关不上？', a: ['球门'] },
+  { q: '小明的妈妈有三个孩子，大宝叫大毛，二宝叫二毛，三宝叫什么？', a: ['小明'] },
+  { q: '什么车寸步难行？', a: ['风车'] },
+  { q: '什么书谁也没见过？', a: ['天书'] },
+  { q: '什么伞不能挡雨？', a: ['降落伞'] },
+];
+
+const RIDDLES_EN = [
+  { q: 'What has hands but cannot clap?', a: ['clock'] },
+  { q: 'What gets wetter the more it dries?', a: ['towel'] },
+  { q: 'What has to be broken before you can use it?', a: ['egg'] },
+  { q: 'What goes up and never comes down?', a: ['age'] },
+  { q: 'What has one eye but cannot see?', a: ['needle'] },
+];
+
+const IDIOM_CHAIN = ['一心一意', '意气风发', '发扬光大', '大快人心', '心平气和', '和风细雨', '雨过天晴', '晴空万里', '里应外合', '合二为一', '一鸣惊人', '人山人海', '海阔天空', '空前绝后', '后来居上', '上下同心', '心想事成', '成人之美', '美中不足', '足智多谋', '谋事在人', '人定胜天', '天长地久', '久别重逢', '逢凶化吉', '吉人天相', '相安无事', '事半功倍', '倍道而进', '进退两难', '难得糊涂'];
+
+const GUESS_MAX = 7;
+
+function zhNum(s) {
+  const m = s.match(/[零一二两三四五六七八九十百]+/);
+  if (!m) return NaN;
+  const t = m[0];
+  const d = { '零': 0, '一': 1, '二': 2, '两': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9 };
+  const bi = t.indexOf('百');
+  if (bi !== -1) {
+    const h = bi === 0 ? 1 : d[t[bi - 1]];
+    const rest = t.slice(bi + 1);
+    return h * 100 + (rest ? zhNum(rest) : 0);
+  }
+  const i = t.indexOf('十');
+  if (i === -1) return d[t[0]];
+  const tens = i === 0 ? 1 : d[t[i - 1]];
+  const ones = i + 1 < t.length ? d[t[i + 1]] : 0;
+  return tens * 10 + ones;
+}
+
+function askRiddle(uid, sid, pack, lang) {
+  const list = lang === 'zh' ? RIDDLES_ZH : RIDDLES_EN;
+  const idx = Math.floor(Math.random() * list.length);
+  setMeta('gri_' + uid + '_' + sid, String(idx));
+  return pack.gameRiddleAsk.replace('{q}', list[idx].q);
+}
+
+function askMath(uid, sid, pack) {
+  const mul = Math.random() < 0.5;
+  const a = mul ? 2 + Math.floor(Math.random() * 8) : 10 + Math.floor(Math.random() * 90);
+  const b = mul ? 2 + Math.floor(Math.random() * 8) : 10 + Math.floor(Math.random() * 90);
+  setMeta('gmath_' + uid + '_' + sid, String(mul ? a * b : a + b));
+  return pack.gameMathAsk.replace('{q}', mul ? (a + ' × ' + b) : (a + ' + ' + b));
+}
+
+function gameMove(uid, sid, game, ns, pack, lang, gkey) {
+  if (game === 'guess') {
+    let g = zhNum(ns);
+    if (Number.isNaN(g)) {
+      const dm = ns.match(/\d{1,3}/);
+      if (!dm) return null;
+      g = Number(dm[0]);
+    }
+    const ans = Number(getMeta('gnum_' + uid + '_' + sid, '50'));
+    const tries = Number(getMeta('gtries_' + uid + '_' + sid, '0')) + 1;
+    setMeta('gtries_' + uid + '_' + sid, String(tries));
+    if (g === ans) {
+      setMeta(gkey, '');
+      return pack.gameGuessWin.replace('{tries}', String(tries)).replace('{wins}', String(bumpMetaCounter('gwins_' + uid, 1)));
+    }
+    if (tries >= GUESS_MAX) {
+      setMeta(gkey, '');
+      return pack.gameGuessLose.replace('{ans}', String(ans));
+    }
+    return pack.gameGuessHint.replace('{dir}', g < ans ? pack.gameHintUp : pack.gameHintDown).replace('{left}', String(GUESS_MAX - tries));
+  }
+  if (game === 'rps') {
+    const mm = ns.match(/石头|剪刀|布|rock|paper|scissors/);
+    if (!mm) return null;
+    const youKey = /石头|rock/.test(mm[0]) ? 'rock' : (/剪刀|scissors/.test(mm[0]) ? 'scissors' : 'paper');
+    const opts = ['rock', 'scissors', 'paper'];
+    const mine = opts[Math.floor(Math.random() * 3)];
+    const beats = { rock: 'scissors', scissors: 'paper', paper: 'rock' };
+    const key = youKey === mine ? 'gameRpsTie' : (beats[youKey] === mine ? 'gameRpsWin' : 'gameRpsLose');
+    let reply = pack[key].replace('{you}', pack['rps_' + youKey]).replace('{me}', pack['rps_' + mine]);
+    if (key === 'gameRpsWin') reply = reply.replace('{wins}', String(bumpMetaCounter('rwins_' + uid, 1)));
+    return reply;
+  }
+  if (game === 'riddle') {
+    const list = lang === 'zh' ? RIDDLES_ZH : RIDDLES_EN;
+    const r = list[Number(getMeta('gri_' + uid + '_' + sid, '0'))] || list[0];
+    if (/下一个|再来一|换一个|next riddle|another one|^next\b/.test(ns)) return askRiddle(uid, sid, pack, lang);
+    if (/答案|reveal|the answer/.test(ns)) return pack.gameRiddleAns.replace('{ans}', r.a[0]) + '\n' + askRiddle(uid, sid, pack, lang);
+    if (r.a.some(a => ns.includes(a.toLowerCase()))) return pack.gameRiddleWin.replace('{wins}', String(bumpMetaCounter('riwins_' + uid, 1))) + '\n' + askRiddle(uid, sid, pack, lang);
+    return null;
+  }
+  if (game === 'math') {
+    let g = zhNum(ns);
+    if (Number.isNaN(g)) {
+      const dm = ns.match(/-?\d{1,4}/);
+      if (!dm) return null;
+      g = Number(dm[0]);
+    }
+    const ans = Number(getMeta('gmath_' + uid + '_' + sid, '0'));
+    if (g === ans) return pack.gameMathWin.replace('{wins}', String(bumpMetaCounter('mwins_' + uid, 1))) + '\n' + askMath(uid, sid, pack);
+    return pack.gameMathRetry.replace('{ans}', String(ans)) + '\n' + askMath(uid, sid, pack);
+  }
+  if (game === 'chain') {
+    const clean = ns.replace(/[^一-龄]/g, '');
+    if (clean.length < 2) return null;
+    const last = getMeta('gcl_' + uid + '_' + sid, '');
+    if (last && clean[0] !== last) return pack.gameChainWrong.replace('{ch}', last);
+    const next = IDIOM_CHAIN.find(i => i[0] === clean[clean.length - 1] && i !== clean);
+    if (next) {
+      setMeta('gcl_' + uid + '_' + sid, next[next.length - 1]);
+      return pack.gameChainNext.replace('{you}', clean).replace('{me}', next);
+    }
+    setMeta(gkey, '');
+    return pack.gameChainStuck.replace('{you}', clean).replace('{wins}', String(bumpMetaCounter('cwins_' + uid, 1)));
+  }
+  return null;
+}
+
 /* ============ 主入口：思考并回应 ============ */
 
 function respondCore(rawText, sessionId, uid) {
@@ -957,6 +1163,50 @@ function respondCore(rawText, sessionId, uid) {
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pack.unfooled, thought: reflectIfDue(uid) };
+  }
+  const gkey = 'game_' + uid + '_' + sid;
+  const activeGame = getMeta(gkey, '');
+  const glang = activeGame ? getMeta('glang_' + uid + '_' + sid, '') : '';
+  const gpack = glang ? tplPack(glang) : pack;
+  if (activeGame && /不玩了|退出游戏|结束游戏|先不玩|^stop$|^quit$|^exit$|stop (the )?game|quit (the )?game|exit (the )?game|end (the )?game/.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    setMeta(gkey, '');
+    return { reply: gpack.gameBye, thought: reflectIfDue(uid) };
+  }
+  if (activeGame) {
+    const gr = gameMove(uid, sid, activeGame, ns, gpack, glang || lang, gkey);
+    if (gr) {
+      if (pending) setMeta('pending_' + uid + '_' + sid, '');
+      learnUtterance(uid, text, tokens, sid);
+      bumpMetaCounter('total_utterances_' + uid, 1);
+      return { reply: gr, thought: reflectIfDue(uid) };
+    }
+  } else if (GAME_START_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    let gtype = '';
+    if (/猜数字|guess(ing)? (a |the )?number/.test(ns)) gtype = 'guess';
+    else if (/石头剪刀布|rock.?paper.?scissors/.test(ns)) gtype = 'rps';
+    else if (/猜谜|谜语|脑筋急转弯|riddle|brain teaser/.test(ns)) gtype = 'riddle';
+    else if (/成语接龙|接龙|word chain|idiom chain/.test(ns)) gtype = 'chain';
+    else if (/算术挑战|数学挑战|math (game|challenge)/.test(ns)) gtype = 'math';
+    if (!gtype) return { reply: pack.gamesMenu, thought: reflectIfDue(uid) };
+    setMeta(gkey, gtype);
+    setMeta('glang_' + uid + '_' + sid, lang);
+    setMeta('gtries_' + uid + '_' + sid, '0');
+    if (gtype === 'guess') {
+      setMeta('gnum_' + uid + '_' + sid, String(1 + Math.floor(Math.random() * 100)));
+      return { reply: pack.gameGuessStart, thought: reflectIfDue(uid) };
+    }
+    if (gtype === 'rps') return { reply: pack.gameRps, thought: reflectIfDue(uid) };
+    if (gtype === 'riddle') return { reply: pack.gameRiddleIntro + '\n' + askRiddle(uid, sid, pack, lang), thought: reflectIfDue(uid) };
+    if (gtype === 'math') return { reply: pack.gameMathIntro + '\n' + askMath(uid, sid, pack), thought: reflectIfDue(uid) };
+    const idiom = IDIOM_CHAIN[Math.floor(Math.random() * (IDIOM_CHAIN.length - 1))];
+    setMeta('gcl_' + uid + '_' + sid, idiom[idiom.length - 1]);
+    return { reply: pack.gameChainStart.replace('{idiom}', idiom).replace('{ch}', idiom[idiom.length - 1]), thought: reflectIfDue(uid) };
   }
   const pvKnow = PRIVACY_KNOWLEDGE.find(t => t.re.test(ns));
   if (pvKnow) {
