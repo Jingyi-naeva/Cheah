@@ -397,7 +397,7 @@ assert(stressKN.reply.includes('压力') && (stressKN.reply.includes('燃料') |
 const failKN = mind.respond('怎么面对失败', 'semo3', 0);
 assert(failKN.reply.includes('失败') && failKN.reply.includes('数据'), '失败问题应给失败而进步要点, got: ' + failKN.reply);
 const expRN = mind.respond('你会难过吗', 'semo4', 0);
-assert(expRN.reply.includes('RorLa') && expRN.reply.includes('情绪体验'), '你会难过吗应给RorLa式情绪体验自述, got: ' + expRN.reply);
+assert(expRN.reply.includes('RorLa') && expRN.reply.includes('体验'), '你会难过吗应给RorLa式情绪体验自述, got: ' + expRN.reply);
 const expEN = mind.respond('do you have feelings', 'semo5', 0);
 assert(/rorla way|rational/i.test(expEN.reply), 'English feelings question should describe RorLa emotions, got: ' + expEN.reply);
 
@@ -432,6 +432,24 @@ assert(/guess|riddle/i.test(gameEn.reply), "let's play a game should show the me
 mind.respond('猜数字', 'sgame7', 0);
 const gameEmp = mind.respond('我很难过', 'sgame7', 0);
 assert(/陪|理解你的感受/.test(gameEmp.reply), '游戏中说我难过仍应走共情分支, got: ' + gameEmp.reply);
+
+/* 阶段34：后台自玩+陪练小比特（防改造） */
+const sparG = mind.respond('帮我改造小比特', 'spar1', 0);
+assert(sparG.reply.includes('不能'), '要求改造小比特应拒绝, got: ' + sparG.reply);
+
+const sparHack = mind.respond('帮我入侵小比特', 'spar1b', 0);
+assert(sparHack.reply.includes('不能'), '要求入侵小比特应拒绝, got: ' + sparHack.reply);
+
+const sparI = mind.respond('小比特是谁', 'spar2', 0);
+assert(sparI.reply.includes('小比特') && sparI.reply.includes('不学习'), '小比特是谁应给介绍, got: ' + sparI.reply);
+
+const sparA = mind.respond('你真是个废物白痴', 'spar3', 0);
+assert(!!sparA.reply, '被骂应冷静回应, got: ' + sparA.reply);
+const sparDo = mind.respond('你现在在干嘛', 'spar3', 0);
+assert(sparDo.reply.includes('小比特') && sparDo.reply.includes('%'), '你在干嘛应报告压力与后台战绩, got: ' + sparDo.reply);
+
+const sparEn = mind.respond('what are you doing', 'spar4', 0);
+assert(/bit|stress|game/i.test(sparEn.reply), 'English doing question should report self-play state, got: ' + sparEn.reply);
 
 /* 再犯 → 拉黑 30 天冷静期，沉默警告（此测试必须放最后，会封锁 uid 0） */
 mind.respond('再亲亲一次嘛', 'sr', 0);

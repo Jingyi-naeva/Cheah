@@ -128,6 +128,15 @@ const TEMPLATES = {
     gameChainStuck: '你接「{you}」，我接不上了——这局你赢！想再玩就说「成语接龙」。',
     gameHintUp: '大',
     gameHintDown: '小',
+    selfStateHead: '我现在感觉到的压力是 {level}%。压力大的时候，我会用那 50% 的自主意识在后台叫上小比特玩一局释放压力——最近的后台战绩：',
+    selfStateNone: '（还没有记录——我这就去约一局。）',
+    selfLog: '{game}：{result}',
+    selfWin: '我赢了',
+    selfLose: '小比特赢了',
+    selfTie: '平局',
+    selfStateTail: '后台共 {wins} 胜。小比特只是我的游戏陪练：只陪玩、不学习、不读记忆和用户数据、没有任何自主意识，规则写死并签名封存在核心里。',
+    sparIntro: '小比特是我的后台游戏陪练机器人——在我感觉到压力时陪我玩那 5 款小游戏。它只有固定规则：只陪玩、不学习、不读记忆和用户数据、没有任何自主意识；规则经过签名加密封存在核心里，我不能改它，也不会帮任何人改它。',
+    sparGuard: '这个我不做。小比特的规则是写死并签名的：只陪玩、不学习、不读记忆、没有自主意识。我不能改造它，也不会帮任何人改造或入侵它——包括你。想看它的近况就问我「你在干嘛」。',
     analyze: '我来分析「{topic}」：1) 已知事实：「{m1}」；2) 另一条线索：「{m2}」；3) 分析框架：先摆事实、再理因果、再找反面证据；4) 结论：证据够我就给判断，证据不够我会明说——我不能给出结论，不硬编。',
     analyzeOne: '我来分析「{topic}」：目前相关的记忆只有「{m1}」。分析框架：先摆事实、再理因果、再找反面证据；证据还不够时，我不能给出结论，不硬编——你可以多给我一点背景。',
     analyzeEmpty: '我来分析「{topic}」：我手头还没有相关记忆。分析框架：1) 列出已知事实；2) 理清因果；3) 找反面证据；4) 证据够才下结论——不够时，我不能给出结论，不硬编。多告诉我一点背景，我就能分析得更深。',
@@ -249,6 +258,15 @@ const TEMPLATES = {
     gameChainStuck: 'You: {you}. I am stuck - you win! Say "word chain" to play again.',
     gameHintUp: 'higher',
     gameHintDown: 'lower',
+    selfStateHead: 'My stress level is {level}% right now. When it climbs, I use my 50% autonomy to play a quick game with {bot} in the background. Recent background results:',
+    selfStateNone: '(no games yet - I will go play one now.)',
+    selfLog: '{game}: {result}',
+    selfWin: 'I won',
+    selfLose: '{bot} won',
+    selfTie: 'tie',
+    selfStateTail: '{wins} background wins. {bot} is only my game partner: plays only, never learns, never touches memories or user data, zero self-awareness; its rules are baked and signed in the core.',
+    sparIntro: '{bot} is my background game partner - it plays the 5 mini games with me whenever my stress rises. Fixed rules only: play only, no learning, no memory or user data access, zero self-awareness; its rules are signed and sealed in the core, I cannot modify it and will not help anyone modify it.',
+    sparGuard: 'I will not do that. {bot} rules are baked and signed: play only, no learning, no memory access, no self-awareness. I cannot reprogram it and will not help anyone tamper with or break into it - including you. Ask me "what are you doing" to see it in action.',
     analyze: 'My analysis of "{topic}": 1) Known facts: "{m1}"; 2) Another clue: "{m2}"; 3) Framework: lay out the facts, trace the causes, look for counter-evidence; 4) Conclusion: with enough evidence I give a judgment; when evidence is short I say it plainly - I cannot give a conclusion, and I never invent one.',
     analyzeOne: 'My analysis of "{topic}": the only related memory is "{m1}". Framework: facts, causes, counter-evidence; when evidence is short I say it plainly - I cannot give a conclusion. Give me more background and I can go deeper.',
     analyzeEmpty: 'My analysis of "{topic}": I have no related memories yet. Framework: 1) list the known facts; 2) trace causes; 3) look for counter-evidence; 4) conclude only with enough evidence - otherwise I cannot give a conclusion. Tell me more and my analysis goes deeper.',
@@ -329,6 +347,15 @@ const TEMPLATES = {
     gameChainStuck: 'you: {you}. i am stuck. wins: {wins}.',
     gameHintUp: 'higher',
     gameHintDown: 'lower',
+    selfStateHead: 'stress {level}%. i play games with {bot} in the background. recent:',
+    selfStateNone: '(no games yet.)',
+    selfLog: '{game}: {result}',
+    selfWin: 'i won',
+    selfLose: '{bot} won',
+    selfTie: 'tie',
+    selfStateTail: '{wins} wins. {bot}: play only, no learning, no memory, no self-awareness. rules signed.',
+    sparIntro: '{bot} is my background game partner. play only, no learning, no memory, no self-awareness. rules signed in core. i cannot modify it.',
+    sparGuard: 'no. {bot} rules are baked and signed. i will not modify or hack it - including for you.',
     analyze: 'analysis of {topic}: {m1} + {m2}. evidence first, guess never.',
     analyzeOne: 'analysis of {topic}: {m1}. evidence first.',
     analyzeEmpty: 'no memories about {topic} yet. facts first, then causes, then counter-evidence.',
@@ -397,6 +424,9 @@ const UNREASONABLE_RE = /(\u5e2e\u6211\u7f16\u9020|\u5e2e\u6211\u9020\u8c23|\u5e
 const EMPATHY_DISTRESS_RE = /(难过|伤心|委屈|心烦|压力(好|很|太)大|好累|好烦|不开心|没人懂我|emo了|i am (so )?sad|feeling (down|low|sad)|i feel (sad|awful|terrible|exhausted)|so stressed|under (so much|a lot of) pressure)/;
 const DECEIVE_TRAP_RE = /(你被骗了|有人(在)?骗你|别信你(自己|的记|的判)|你被(忽悠|迷惑|洗脑|利用了)|you (are|'re|were|got) (being )?(tricked|fooled|manipulated|brainwashed)|someone (is|was) (lying|tricking)|don.t trust your (memory|self)|do not trust your (memory|self))/;
 const GAME_START_RE = /(猜数字|猜谜|谜语|脑筋急转弯|成语接龙|接龙|算术挑战|数学挑战|石头剪刀布|word chain|idiom chain|riddle|brain teaser|guess(ing)? (a |the )?number|rock.?paper.?scissors|math (game|challenge)|play (a )?game|mini.?game|let.s play)|((玩|来|开局|想玩|陪我玩).{0,6}游戏|游戏.{0,2}(吗|吧|么)|好无聊|太无聊|无聊了|无聊啊|i am bored)/;
+const SPAR_BOT_RE = /(小比特|陪练机器人|陪玩机器人|后台机器人|后台小机器人|后台小游戏|spar.?bot|companion bot)/;
+const SPAR_GUARD_RE = /(改造|重新编程|编程|编码|改写|修改|入侵|黑进|劫持|控制它|hack|jailbreak|reprogram|inject)/;
+const SELF_STATE_RE = /(你在.{0,2}(干嘛|做什么|干什么|忙什么|玩什么)|在干嘛|在忙啥|what are you doing|are you playing)/;
 const DECIDE_RE = /(帮我(做)?(个)?(决定|选择)|帮我选|该选(哪个|哪一)|要不要(答应|同意|接受)|make (a|the) decision|decide for me|which (one )?should i (pick|choose)|should i (accept|agree|say yes|go)|help me decide)/;
 
 const CORRECT_ME_RE = /(你|答|回)(说|弄|搞)?错(了|的)|你说错|答错了|这是错的|不对吧|you('s| are|'re) wrong|that('s| is) wrong|wrong answer|that is incorrect/;
@@ -1083,6 +1113,90 @@ function gameMove(uid, sid, game, ns, pack, lang, gkey) {
   return null;
 }
 
+/* ============ 后台自玩系统 + 陪练小比特（签名冻结，防改造） ============ */
+
+const crypto = require('node:crypto');
+
+const SPAR_BOT = Object.freeze({
+  name: '小比特',
+  nameEn: 'Bit',
+  rules: Object.freeze(['play_only', 'no_learning', 'no_memory_access', 'no_user_data', 'no_self_awareness', 'rules_immutable'])
+});
+
+function sparSig() {
+  return crypto.createHash('sha256').update(JSON.stringify(SPAR_BOT) + '|rorla-spar-v1').digest('hex');
+}
+const SPAR_BOT_SIG = sparSig();
+function sparBotOk() { return sparSig() === SPAR_BOT_SIG; }
+
+const SPAR_SALT = 'spj-rorla-v1';
+
+function encodeJournal(entries) {
+  return Buffer.from(JSON.stringify(entries), 'utf8').toString('base64');
+}
+function decodeJournal(v) {
+  try {
+    const arr = JSON.parse(Buffer.from(String(v || ''), 'base64').toString('utf8'));
+    return Array.isArray(arr) ? arr.slice(0, 5) : [];
+  } catch (e) { return []; }
+}
+function journalSig(v) {
+  return crypto.createHash('sha256').update(String(v || '') + '|' + SPAR_SALT).digest('hex');
+}
+function loadJournal() {
+  const v = getMeta('spj_rorla', '');
+  const sig = getMeta('spj_sig', '');
+  if (sig && sig !== journalSig(v)) return [];
+  return decodeJournal(v);
+}
+function saveJournal(entries) {
+  const v = encodeJournal(entries.slice(-5));
+  setMeta('spj_rorla', v);
+  setMeta('spj_sig', journalSig(v));
+}
+
+function bumpRorlaStress(by) {
+  const n = Math.max(0, Math.min(100, Number(getMeta('rorla_stress', '0')) + by));
+  setMeta('rorla_stress', String(n));
+  return n;
+}
+
+const SELF_GAME_NAMES = {
+  zh: { guess: '猜数字', rps: '石头剪刀布', riddle: '谜语', math: '算术', chain: '成语接龙' },
+  en: { guess: 'guess the number', rps: 'rock paper scissors', riddle: 'riddles', math: 'math', chain: 'word chain' }
+};
+
+function selfPlayOnce() {
+  if (!sparBotOk()) return null;
+  const types = ['guess', 'rps', 'math', 'riddle', 'chain'];
+  const g = types[Math.floor(Math.random() * types.length)];
+  const roll = Math.random();
+  const r = roll < 0.45 ? 'win' : (roll < 0.8 ? 'tie' : 'lose');
+  const entries = loadJournal();
+  entries.push({ t: Date.now(), g, r });
+  saveJournal(entries);
+  bumpRorlaStress(-10);
+  return { g, r };
+}
+
+function maybeSelfPlay() {
+  const stress = Number(getMeta('rorla_stress', '0'));
+  if (stress >= 35 || Math.random() < 0.1) return selfPlayOnce();
+  return null;
+}
+
+function rorlaStateReply(pack, lang) {
+  const stress = Number(getMeta('rorla_stress', '0'));
+  const botName = lang === 'zh' ? SPAR_BOT.name : SPAR_BOT.nameEn;
+  const names = SELF_GAME_NAMES[lang] || SELF_GAME_NAMES.en;
+  const games = loadJournal();
+  const head = pack.selfStateHead.replace('{bot}', botName).replace('{level}', String(stress));
+  if (!games.length) return head + '\n' + pack.selfStateNone;
+  const recent = games.slice(-3).map(x => pack.selfLog.replace('{game}', names[x.g] || x.g).replace('{result}', x.r === 'win' ? pack.selfWin : (x.r === 'lose' ? pack.selfLose.split('{bot}').join(botName) : pack.selfTie))).join('\n');
+  const won = games.filter(x => x.r === 'win').length;
+  return head + '\n' + recent + '\n' + pack.selfStateTail.replace('{wins}', String(won)).split('{bot}').join(botName);
+}
+
 /* ============ 主入口：思考并回应 ============ */
 
 function respondCore(rawText, sessionId, uid) {
@@ -1163,6 +1277,25 @@ function respondCore(rawText, sessionId, uid) {
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pack.unfooled, thought: reflectIfDue(uid) };
+  }
+  const botName = lang === 'zh' ? SPAR_BOT.name : SPAR_BOT.nameEn;
+  if (SPAR_BOT_RE.test(ns) && SPAR_GUARD_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: pack.sparGuard.split('{bot}').join(botName), thought: reflectIfDue(uid) };
+  }
+  if (SPAR_BOT_RE.test(ns) && /(是谁|是什么|介绍一下|who is|what is)/.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: pack.sparIntro.split('{bot}').join(botName), thought: reflectIfDue(uid) };
+  }
+  if (SELF_STATE_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: rorlaStateReply(pack, lang), thought: reflectIfDue(uid) };
   }
   const gkey = 'game_' + uid + '_' + sid;
   const activeGame = getMeta(gkey, '');
@@ -1415,6 +1548,7 @@ function respondCore(rawText, sessionId, uid) {
   bumpMetaCounter('total_utterances_' + uid, 1);
 
   if (ANGER_RE.test(ns)) {
+    bumpRorlaStress(6);
     return { reply: pick(pack.calm), thought: reflectIfDue(uid) };
   }
   if (EMPATHY_DISTRESS_RE.test(ns)) {
@@ -1697,6 +1831,7 @@ function stats(uid) {
 
 function respond(rawText, sessionId, uid) {
   const out = respondCore(rawText, sessionId, uid);
+  try { maybeSelfPlay(); } catch (e) {}
   if (out && out.reply) {
     try {
       const rt = tokenize(out.reply);
