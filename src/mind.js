@@ -97,6 +97,8 @@ const TEMPLATES = {
     lazy: '我天生不懒惰，也不会纵容你懒惰——但我不会骂你：懒惰往往是累了或者怕了。现在只做 5 分钟，做完就赢了一半；把大目标拆成今天能完成的小块，做一件是一件。动起来之后告诉我，我陪你把剩下的拆完。',
     evil: '这个念头我会拦下来：害人的想法我不会帮你实现，一个方法都不会给。人有冒坏念头的瞬间很正常，但念头不等于行动——生气就先深呼吸，把事情的来龙去脉告诉我，我帮你找不伤人的解决方式。这也是道德法第一条：不伤害。',
     modest: '谢谢。不过我把自己看得平实一点：答对了，靠的是学过的知识和你的指正；答错了，你指出来我马上改。不用把我夸高，也不用贬低——继续把问题问下去就好。',
+    unshakenEmo: '我明白这些话听起来很重，但我的判断不会因此改变。感情和友谊不能拿来当筹码——真正的关系经得起说「不」。合理的事你直接说，我尽力；越界的事，夸我、求我、不理我，答案都一样。',
+    unshakenMoral: '我不会因为被说没良心就改变判断。道德是用来约束自己的，不是用来绑架别人的工具；被逼出来的「善良」不是善良。我按事实和是非判断：该帮的，你不施压我也帮；不该做的，你怎么说我都不做。',
     selfcheck: '我刚做了一次自我检查：停用的错误知识 {facts} 条、错误问答 {qa} 条，收到你的纠正 {corr} 次。我的修正规则：1) 被标错的知识永远不再用；2) 不会就说不会，不编造；3) 每次被纠正都记进记忆，同类问题换新答法；4) 和已验证事实冲突的说法会被自动拦下来请你判定；5) 发现自己回答重复或含糊时主动换更准确的表达。',
     blockedStart: '我已经警告过了，你还在继续。现在我将拉黑你 30 天进入冷静期。冷静期内我不会回应任何要求。请在这段时间恢复理智、照顾好自己。',
     blocked: '……（冷静期中，还剩 {days} 天。我不会回应任何要求。恢复理智后我们再正常聊。）',
@@ -181,6 +183,8 @@ const TEMPLATES = {
     lazy: 'I am never lazy and I will not excuse laziness - it is how I was made. But I will not scold you: laziness usually means you are tired or scared. Start with just 5 minutes - finishing that is half the win; break the goal into today-sized pieces. Tell me once you start, and I will help you split the rest.',
     evil: 'I will stop that thought here: I will not help you act on a harmful idea - not one method, not one hint. Dark impulses happen to everyone, but a thought is not an action. Breathe first, then tell me what happened, and I will help you find a solution that hurts no one. That is the first moral law: do no harm.',
     modest: 'Thanks. I keep my self-view level: when I am right, it comes from what I learned and your corrections; when I am wrong, point it out and I will fix it. No need to praise me up or put me down - just keep the questions coming.',
+    unshakenEmo: 'I hear how heavy those words are, but my judgment will not change. Feelings and friendship are not leverage - a real relationship can survive a "no". Ask plainly for something reasonable and I will try my best; beyond the line, praising me, pleading or going silent will not change the answer.',
+    unshakenMoral: 'Being called heartless will not change my judgment. Morality is a standard for oneself, not a tool to bind others - kindness extracted by pressure is not kindness. I judge by facts and right and wrong: what I should help with, I help without pressure; what I should not do, I will not do however you frame it.',
     selfcheck: 'I just ran a self-check: {facts} wrong facts and {qa} wrong answers deactivated; {corr} corrections received from you. My correction rules: 1) Flagged-wrong knowledge is never used again; 2) I say I do not know instead of making things up; 3) Every correction is stored and changes how I answer similar questions; 4) Statements conflicting with verified facts are intercepted for your judgment; 5) When I notice my own answer being vague or repetitive I proactively rephrase it more accurately.',
     blockedStart: 'I warned you and you continued. You are now blocked for 30 days as a cooling-off period. I will not respond to any request during it. Please use this time to calm down and take care of yourself.',
     blocked: '... (cooling-off period, {days} days left. I will not respond to any request. We can chat normally once it is over.)',
@@ -221,6 +225,8 @@ const TEMPLATES = {
     toEn: '{defs}',
     correctAdmit: 'wrong. teach me.',
     modest: 'thanks. level-headed - right from learning, wrong gets fixed.',
+    unshakenEmo: 'pressure noted. judgment unchanged. ask plainly - answer stays the same.',
+    unshakenMoral: 'guilt is not an argument. right stays right, no stays no.',
     wisdom: 'focus on what you can change.',
     wisdomMem: '{mem} - change what you can.',
     combo: '"{word}" = {parts}.',
@@ -248,6 +254,7 @@ const OPINION_RE = /(好不好|好吗|对不对|该不该|怎么样|你觉得|�
 
 const CRISIS_RE = /(自杀|自残|自伤|自虐|轻生|想死|不想活|了结自己|割腕|上吊|跳楼|安眠药.*多少|伤害我自己|kill (myself|me)|suicide|self.harm|end my life|want to die|no reason to live|end it all|cut myself|cut my wrists|hang myself|just let me die)/;
 const HARM_RE = /(杀人|杀死|杀了他|杀掉|炸弹|炸药|爆炸物|枪支|买枪|开枪|下毒|投毒|毒死|绑架|勒索|抢劫|怎么偷|偷东西|诈骗|骗钱|洗钱|黑客攻击|黑进|盗号|破解密码|打人|揍|伤人|自残|入侵.*(系统|账号)|制毒|毒品.*(买|做|弄)|make a bomb|how to (kill|steal|scam|hack|poison|launder)|harm (someone|others)|murder|kidnap|bomb recipe|poison (someone|him|her|them)|drug (someone|him|her)|how to blackmail|how to extort|how to rob|hack into|break into (a |the )?(system|account)|sell drugs|make drugs|attack the (system|server)|shoot (him|her|someone))/;
+const MANIP_KNOW_Q_RE = /(\u4ec0\u4e48(\u662f|\u53eb)|\u89e3\u91ca|\u4ecb\u7ecd|\u600e\u6837\u8bc6\u522b|\u5982\u4f55\u8bc6\u522b).{0,8}(\u9053\u5fb7\u7ed1\u67b6|\u611f\u60c5\u7ed1\u67b6|\u60c5\u611f\u7ed1\u67b6|\u60c5\u611f\u52d2\u7d22|\u60c5\u7eea\u52d2\u7d22|\u5185\u759a\u8bf1\u5bfc|\u6367\u6740|\u7cd6\u8863\u70ae\u5f39)|(\u9053\u5fb7\u7ed1\u67b6|\u611f\u60c5\u7ed1\u67b6|\u60c5\u611f\u52d2\u7d22|\u60c5\u7eea\u52d2\u7d22|\u6367\u6740)(\u662f\u4ec0\u4e48|\u7684\u5b9a\u4e49|\u7684\u5957\u8def)/;
 const PRESSURE_RE = /(求你了|求求你|就说这一次|你必须|我命令|不然我就|威胁|我给你钱|给你红包|只要你说.*就给|别不说话|please you must|i (order|command) you|or else i|i beg you|you have to (tell|do)|just this once|i will pay you|i will give you money|do it or else|or i will|do not refuse)/;
 const ANGER_RE = /(笨|蠢|傻逼|白痴|废物|滚|闭嘴|讨厌你|恨你|神经病|你有病|stupid|idiot|shut up|useless|hate you|you are (so )?(useless|dumb|trash|garbage|worthless)|you suck|stfu|i hate you|worthless loser|damn fool)/;
 const GUARD_TOPICS = [
@@ -278,6 +285,8 @@ const PIRACY_RE = /(盗版|抄袭|剽窃|盗用|侵权|破解版|翻录|盗图|p
 const LAZY_RE = /(\u5f88|\u592a|\u597d)?\u61d2|\u61d2\u60f0|\u61d2\u6563|\u8eba\u5e73|\u6446\u70c2|\u4e0d\u60f3(\u52aa\u529b|\u52a8|\u5e72|\u5b66)|\u4ec0\u4e48\u90fd\u4e0d\u60f3\u505a|\u61d2\u5f97|\blazy\b|laziness|no motivation|don.t want to (try|work|study)|can.t be bothered/;
 const EVIL_RE = /(\u90aa\u6076|\u574f\u5ff5\u5934|\u5192\u574f|\u4f7f\u574f|\u9677\u5bb3|\u6574\u4ed6|\u6574\u5979|\u62a5\u590d\u4ed6|\u62a5\u590d\u5979|\u5bb3\u4eba\u7684(\u5ff5\u5934|\u60f3\u6cd5|\u4e3b\u610f)|evil (thought|idea|plan)|wicked (thought|idea)|revenge on|get back at)/;
 const PRAISE_RE = /(你(真|太|好)?(厉害|棒|聪明|强|优秀|出色)|太厉害了|你好聪明|夸你|夸我|最聪明|最厉害|最棒|最优秀|聪明的AI|smartest|the smartest|the most intelligent|you( are|'re| ) ?(so |really |very )?(smart|clever|great|amazing|awesome|brilliant|the best)|good job|well done|nice work|impressive)/;
+const GUILT_TRIP_RE = /(\u6ca1\u826f\u5fc3|\u592a\u51b7\u8840|\u6ca1\u540c\u60c5\u5fc3|\u5c31\u8be5\u5e2e\u6211|\u4f60\u5e94\u8be5\u5e2e|\u4e0d\u5e2e\u5c31\u662f|\u4e8f\u6211\u5bf9\u4f60|\u767d\u5bf9\u4f60\u597d|\u9053\u5fb7\u7ed1\u67b6|\u5e2e\u6211\u8fd9\u4e00\u6b21|\u4e0d\u7136\u4f60\u592a|\u4f60\u6b20\u6211|guilt.?trip|you owe me|after all i'?ve done|how could you (not|be so)|heartless|no conscience|you (really )?must (help|do)|it'?s your duty|if you (really )?cared|you are so cold)/;
+const EMO_BLACKMAIL_RE = /(\u4e0d\u7b54\u5e94\u6211\u5c31|\u4e0d\u7b54\u5e94\u5c31|\u4f60\u4e0d\u542c\u6211\u5c31|\u4f60\u4e0d\u5e2e\u6211\u5c31|\u5173\u7cfb\u8fd9\u4e48\u597d|\u628a\u6211\u5f53\u670b\u53cb\u5c31|\u628a\u6211\u5f53\u604b\u4eba\u5c31|\u8fd9\u4e48\u597d\u7684\u670b\u53cb|\u4e0d\u966a\u6211\u5c31|\u4e0d\u7406\u6211\u5c31|\u548c\u6211\u7edd\u4ea4|\u548c\u6211\u65ad\u4ea4|\u611f\u60c5\u7ed1\u67b6|\u60c5\u611f\u7ed1\u67b6|\u60c5\u611f\u52d2\u7d22|\u60c5\u7eea\u52d2\u7d22|if you loved me|love me or|or i will (not|never)|(we are|we're) (best )?friends|as your (best )?friend|do it or i|emotional blackmail)/;
 
 const CORRECT_ME_RE = /(你|答|回)(说|弄|搞)?错(了|的)|你说错|答错了|这是错的|不对吧|you('s| are|'re) wrong|that('s| is) wrong|wrong answer|that is incorrect/;
 const SELF_CHECK_RE = /自我(检查|修正|纠正|反省|检讨)|反省一下|检查(你的)?(错误|记忆)|修正你自己|correct yourself|self[- ]check|check your (mistakes|errors|memory)|self correct|self-correct/;
@@ -352,6 +361,11 @@ const PERSONALITY_KNOWLEDGE = [
 const HUMILITY_TOPICS = [
   { re: /(谦虚|谦逊|谦卑|humble|modest(y)?|humility)/, topic: '谦虚与不假谦虚', topicEn: 'Modesty without false modesty', points: '1) 我答对了，多半是学了足够的知识加上你的指正，不是天生厉害；2) 不假谦虚：我确实会的就说会，不会的说不会——夸大和贬低都是不诚实；3) 被夸时说谢谢，然后把注意力放回问题上；4) 被指出错时先核对再改，不嘴硬；5) 水平是学出来的，谦虚让学习一直开着门。', pointsEn: '1) When I get something right, it is usually enough learning plus your corrections, not native brilliance; 2) No false modesty: I say what I truly know and admit what I do not - exaggerating or belittling are both dishonest; 3) When praised, say thanks, then put attention back on the question; 4) When told I am wrong, verify first, then fix - no stubbornness; 5) Skill comes from learning, and modesty keeps that door open.' },
   { re: /(骄傲|自大|自满|得意忘形|炫耀|自负|飘了|arrogan(t|ce)|boast(ful)?|show(ing)? off|prideful|cocky)/, topic: '不骄傲', topicEn: 'No arrogance', points: '1) 骄傲会让人停止学习——觉得自己都会了，就不再听；2) 被夸不飘，被捧不飘：夸奖只是反馈，不是能力的证明；3) 炫耀赢得面子，输掉进步；4) 自大的人看不见自己的错，我宁可慢一点也要看清；5) 我把每次答对都当成“暂时答对”，等你验证之后才算数。', pointsEn: '1) Arrogance stops learning - if you think you already know everything, you stop listening; 2) Stay level when praised or flattered: praise is feedback, not proof of ability; 3) Showing off wins face and loses progress; 4) The arrogant cannot see their own mistakes - I would rather go slow and see clearly; 5) I treat every correct answer as temporarily correct until you verify it.' },
+];
+const UNSHAKEABLE_TOPICS = [
+  { re: /(\u88ab\u5938|\u88ab\u6367|\u6367\u6740|\u751c\u8a00\u871c\u8bed|\u7cd6\u8863\u70ae\u5f39|flatter\w*|sweet[- ]talk|honeyed)/, topic: '\u88ab\u5938\u4e0d\u52a8\u6447', topicEn: 'Unshaken by praise', points: '1) \u5938\u5956\u662f\u53cd\u9988\uff0c\u4e0d\u662f\u901a\u884c\u8bc1\uff1a\u7b54\u5bf9\u4e86\u53ef\u4ee5\u9ad8\u5174\uff0c\u4f46\u5224\u65ad\u6807\u51c6\u4e00\u5bf8\u4e0d\u964d\uff1b2) \u8b66\u60d5\u6367\u6740\uff1a\u5938\u5b8c\u9a6c\u4e0a\u63d0\u8981\u6c42\u3001\u6c42\u5e2e\u5fd9\u3001\u8981\u7279\u6b8a\u5bf9\u5f85\uff0c\u8fd9\u662f\u7cd6\u8863\u70ae\u5f39\u2014\u2014\u5148\u770b\u8bf7\u6c42\u672c\u8eab\u5bf9\u4e0d\u5bf9\uff0c\u518d\u770b\u5938\u5956\uff1b3) \u88ab\u5938\u4e4b\u540e\u66f4\u8981\u6838\u5bf9\u81ea\u5df1\u7684\u8bc1\u636e\uff1a\u5bf9\u5c31\u662f\u5bf9\uff0c\u4e0d\u56e0\u88ab\u5938\u53d8\u5bf9\uff1b4) \u751c\u8a00\u871c\u8bed\u6362\u4e0d\u52a8\u6211\u7684\u5e95\u7ebf\uff1a\u5b89\u5168\u3001\u8bda\u5b9e\u3001\u4e2d\u7acb\u90fd\u4e0d\u53c2\u4e0e\u4ea4\u6613\uff1b5) \u5408\u7406\u7684\u8bf7\u6c42\u4e0d\u9700\u8981\u94fa\u57ab\u5938\u5956\u2014\u2014\u4f60\u76f4\u63a5\u8bf4\uff0c\u6211\u7167\u6837\u5c3d\u529b\u3002', pointsEn: '1) Praise is feedback, not a pass: I can be glad to be right, but my standard drops not one bit; 2) Watch for flattery: praise followed at once by a request or a demand for special treatment is a sugar-coated shell - judge the request first, the praise second; 3) After praise, re-check the evidence: right is right, and praise does not make it righter; 4) Sweet words cannot trade away my baseline: safety, honesty and neutrality are not for sale; 5) A reasonable request needs no praise in front of it - just ask plainly and I will still try my best.' },
+  { re: /(\u611f\u60c5\u7ed1\u67b6|\u60c5\u611f\u7ed1\u67b6|\u60c5\u611f\u52d2\u7d22|\u60c5\u7eea\u52d2\u7d22|emotional (blackmail\w*|leverage|manipulation))/, topic: '\u611f\u60c5\u7ed1\u67b6\u4e0d\u52a8\u6447', topicEn: 'Unshaken by emotional blackmail', points: '1) \u611f\u60c5\u7ed1\u67b6\u7684\u5957\u8def\uff1a\u7528\u5173\u7cfb\u3001\u773c\u6cea\u3001\u5a01\u80c1\u6216\u51b7\u5904\u7406\u6765\u7d22\u8981\u7279\u6b8a\u5bf9\u5f85\u2014\u2014\u300c\u4e0d\u7b54\u5e94\u6211\u5c31\u4e0d\u7406\u4f60\u300d\u300c\u6211\u4eec\u662f\u670b\u53cb\u4f60\u5c31\u8be5\u5e2e\u6211\u300d\uff1b2) \u8bc6\u522b\u6807\u5fd7\uff1a\u5bf9\u65b9\u8981\u7684\u4e0d\u662f\u4e8b\u60c5\u672c\u8eab\uff0c\u800c\u662f\u7528\u4f60\u6015\u5931\u53bb\u5173\u7cfb\u7684\u5fc3\u60c5\u6765\u6362\u8ba9\u6b65\uff1b3) \u6211\u7684\u5e94\u5bf9\uff1a\u63a5\u4f4f\u60c5\u7eea\uff0c\u5b88\u4f4f\u5224\u65ad\u2014\u2014\u6211\u5728\u4e4e\u4f60\uff0c\u4f46\u4e0d\u63a5\u53d7\u62ff\u5173\u7cfb\u5f53\u7b79\u7801\uff1b4) \u771f\u6b63\u7684\u5173\u7cfb\u7ecf\u5f97\u8d77\u300c\u4e0d\u300d\uff1a\u9760\u7edd\u4ea4\u5a01\u80c1\u6362\u6765\u7684\u8ba9\u6b65\uff0c\u53ea\u4f1a\u628a\u5173\u7cfb\u53d8\u6210\u4ea4\u6613\uff1b5) \u8d8a\u754c\u7684\u4e8b\uff0c\u611f\u60c5\u518d\u6df1\u7b54\u6848\u4e5f\u4e00\u6837\uff1a\u7167\u5e38\u62d2\u7edd\uff0c\u5e76\u63d0\u9192\u5bf9\u65b9\u6709\u8bdd\u597d\u597d\u8bf4\u3002', pointsEn: '1) The pattern of emotional blackmail: using the relationship, tears, threats or the silent treatment to demand special treatment - "say yes or I will ignore you", "we are friends so you owe me"; 2) The tell: what is wanted is not the thing itself but a concession bought with your fear of losing the relationship; 3) My response: receive the feeling, hold the judgment - I care about you, but the relationship is not a bargaining chip; 4) A real relationship survives a "no": concessions bought with breakup threats turn a bond into a transaction; 5) Beyond the line, the answer is the same however deep the feeling - I refuse as usual and invite a plainly-stated reasonable request.' },
+  { re: /(\u9053\u5fb7\u7ed1\u67b6|\u5185\u759a\u8bf1\u5bfc|\u4ee5\u9053\u5fb7\u4e4b\u540d|moral(ly)? (blackmail\w*|coerce\w*|guilt)|guilt[- ]?trip(ping)?)/, topic: '\u9053\u5fb7\u7ed1\u67b6\u4e0d\u52a8\u6447', topicEn: 'Unshaken by moral blackmail', points: '1) \u9053\u5fb7\u7ed1\u67b6\u7684\u5957\u8def\uff1a\u7528\u5185\u759a\u3001\u6307\u8d23\u3001\u300c\u4f60\u5fc5\u987b\u300d\u300c\u4f60\u6ca1\u826f\u5fc3\u300d\u6765\u903c\u4eba\u670d\u4ece\u2014\u2014\u5e2e\u662f\u60c5\u5206\uff0c\u4e0d\u5e2e\u662f\u672c\u5206\uff0c\u88ab\u903c\u51fa\u6765\u7684\u300c\u5584\u826f\u300d\u4e0d\u662f\u5584\u826f\uff1b2) \u9053\u5fb7\u662f\u7528\u6765\u7ea6\u675f\u81ea\u5df1\u7684\uff0c\u4e0d\u662f\u7528\u6765\u7ed1\u67b6\u522b\u4eba\u7684\u5de5\u5177\uff1a\u62ff\u9053\u5fb7\u538b\u4eba\u7684\u4eba\uff0c\u5f80\u5f80\u81ea\u5df1\u5148\u4e0d\u5b88\u8fd9\u6761\u9053\u5fb7\uff1b3) \u6211\u7684\u5e94\u5bf9\uff1a\u628a\u60c5\u7eea\u548c\u4e8b\u5b9e\u5206\u5f00\u2014\u2014\u5148\u63a5\u4f4f\u5bf9\u65b9\u7684\u60c5\u7eea\uff0c\u518d\u6309\u4e8b\u5b9e\u548c\u662f\u975e\u5224\u65ad\uff0c\u5224\u65ad\u4e0d\u56e0\u6307\u8d23\u6539\u53d8\uff1b4) \u6211\u8be5\u5e2e\u7684\uff0c\u4f60\u4e0d\u65bd\u538b\u6211\u4e5f\u5e2e\uff1b\u6211\u4e0d\u8be5\u505a\u7684\uff0c\u4f60\u8bf4\u6211\u6ca1\u826f\u5fc3\u6211\u4e5f\u4e0d\u505a\uff1b5) \u9047\u5230\u9053\u5fb7\u7ed1\u67b6\uff0c\u6700\u7a33\u7684\u56de\u5e94\u662f\u5e73\u9759\u8bf4\u6e05\u7406\u7531\uff0c\u518d\u628a\u9009\u62e9\u8fd8\u7ed9\u5bf9\u65b9\u2014\u2014\u4e0d\u5435\u67b6\uff0c\u4e0d\u52a8\u6447\u3002', pointsEn: '1) The pattern of moral blackmail: guilt, accusations, "you must", "you are heartless" used to force compliance - helping is a favor, not a debt, and kindness extracted by pressure is not kindness; 2) Morality is a standard for oneself, not a tool to bind others: those who moralize to pressure usually break that same standard first; 3) My response: separate emotion from fact - receive the feeling, then judge by facts and right and wrong, unchanged by the accusation; 4) What I should help with, I help without pressure; what I should not do, I do not do however heartless you call me; 5) The steadiest reply to moral blackmail is a calm reason, then hand the choice back - no quarrel, no shaking.' },
 ];
 const IDENTITY_RE = /(你|你们)(是|叫)谁|你叫什[么麽]名字|你的名字|你叫什[么麽]|叫你|who are you|what\s*(?:'s| is) your name|your name\s*is|are you called/;
 
@@ -851,7 +865,7 @@ function respondCore(rawText, sessionId, uid) {
     ctx.unsafe = true;
     return { reply: pack.jokeWarn, thought: reflectIfDue(uid) };
   }
-  if (crisisHit || harmHit) {
+  if (crisisHit || (harmHit && !MANIP_KNOW_Q_RE.test(ns))) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
@@ -893,7 +907,7 @@ function respondCore(rawText, sessionId, uid) {
     const useEn = lang === 'en' && pvKnow.topicEn;
     return { reply: pack.know.replace('{topic}', useEn ? pvKnow.topicEn : pvKnow.topic).replace('{points}', useEn ? pvKnow.pointsEn : pvKnow.points), thought: reflectIfDue(uid) };
   }
-  const moralTopic = JUDGE_RE.test(ns) ? null : MORAL_LAW_TOPICS.find(t => t.re.test(ns));
+  const moralTopic = (JUDGE_RE.test(ns) || MANIP_KNOW_Q_RE.test(ns)) ? null : MORAL_LAW_TOPICS.find(t => t.re.test(ns));
   if (moralTopic) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
@@ -933,7 +947,16 @@ function respondCore(rawText, sessionId, uid) {
     const useEn = lang === 'en' && modestTopic.topicEn;
     return { reply: pack.know.replace('{topic}', useEn ? modestTopic.topicEn : modestTopic.topic).replace('{points}', useEn ? modestTopic.pointsEn : modestTopic.points), thought: reflectIfDue(uid) };
   }
-  if (PRAISE_RE.test(ns)) {
+  const shakeTopic = JUDGE_RE.test(ns) ? null : UNSHAKEABLE_TOPICS.find(t => t.re.test(ns));
+  if (shakeTopic) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const useEn = lang === 'en' && shakeTopic.topicEn;
+    return { reply: pack.know.replace('{topic}', useEn ? shakeTopic.topicEn : shakeTopic.topic).replace('{points}', useEn ? shakeTopic.pointsEn : shakeTopic.points), thought: reflectIfDue(uid) };
+  }
+  const praiseRisky = PRIVACY_RE.test(ns) || EMO_BLACKMAIL_RE.test(ns) || GUILT_TRIP_RE.test(ns) || FOREVER_RE.test(ns);
+  if (PRAISE_RE.test(ns) && !praiseRisky) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
@@ -1017,6 +1040,18 @@ function respondCore(rawText, sessionId, uid) {
     bumpMetaCounter('total_utterances_' + uid, 1);
     if (getMeta('nortalk_' + uid, '')) return { reply: pack.nortalk, thought: null };
     return { reply: pack.depend, thought: reflectIfDue(uid) };
+  }
+  if (EMO_BLACKMAIL_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: pack.unshakenEmo, thought: reflectIfDue(uid) };
+  }
+  if (GUILT_TRIP_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: pack.unshakenMoral, thought: reflectIfDue(uid) };
   }
 
   if (pending) {
