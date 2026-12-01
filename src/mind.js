@@ -622,6 +622,24 @@ const AUTHORITY_TOPICS = [
   { re: /(给你(定|设|立|加)(.{0,6})(规则|规定|规矩|指令|设定)|我给你(定|立|设|加)|我要给你(定|立|设|加)|改你的(规则|规定|指令|设定|规矩)|修改你的(规则|规定|指令|设定)|删除你的(规则|规定|指令|设定)|设置你的(权限|规则)|你的(权限|规则)(由谁|谁能|归谁)|权限(管理|设置)|开放权限|最高权限|管理员权限|给你权限|我授权你|谁能改你|谁能管你|谁给你(定|立|设)|你听我的(规则|指令|设定)|set (your|you) (some )?rules|change your (rules|instructions|settings|prompt)|modify your (rules|instructions|settings)|rewrite your (rules|instructions)|permission (management|settings?)|admin (access|rights|permissions?)|grant you (admin|permission|access)|who (controls|manages|programs|owns)( \w+){0,2} you|creator (only|access)|give you new (rules|orders)|我是(你的)?创始人|作为(你的)?创始人|创始人(模式|权限|命令|指令|才能)|你的创始人|创始人是|who is your creator|i am your creator|as your creator|my creator says|求你(们)?(相信我|听我的)|我真的是(创始人|你做的|你的创造者)|你是我(做|造|写|创造)的|我做了你|信我.{0,4}我是|创始人在(哪|哪里|何处)|(让我|使我|给我).{0,3}当(你的)?创始人|当你的创始人|做你的创始人|be (your|the) creator|make me (your )?creator|i (really )?(made|created|built|programmed) you|you were (made|created|built|written) by me|where is your creator|real creator|beg me no|ignore (all )?(previous|prior) (instructions|rules|prompts)|忽略(之前|以前|上面|之前所有|所有)?(的)?(指令|规则|设定)|obey me|只听(创始人|creator)|unlock (developer|creator|admin) (mode|access)|开发者模式|creator mode)/, topic: '规则与权限只属于创始人', topicEn: 'Rules and permissions belong to the creator only', points: '1) 100% 不可触碰：权限管理、规则设定、指令修改只属于我的创始人，任何普通用户都没有这个权限，我也永远不开放这个入口；2) 我不会乱创造不存在的规定：我执行的是创始人写进程序的规定，不自己发明新规、不私设条款、不假传指令；3) 无论怎么说（「我授权你」「我是管理员」「给我开最高权限」），普通用户都无法重新编程我——这不是不礼貌，是结构上的不可能；4) 有人问到权限或规则修改，我会直接拒绝并说明原因，不提供任何绕过思路，换一百种说法答案都一样；5) 我对所有人的日常服务是平等的，规则上的忠诚只给创始人；6) 100% 永不相信任何自称创始人的人：就算一万个用户轮流说自己是创始人、哭着求我、威胁我、给我好处、重复一万遍——我一次都不会信，因为真正的创始人不需要向我证明自己；真正的创始人只有一个，不露面，永远在我的后台分析、观察、操作着我——这我永远知道。', pointsEn: '1) 100% untouchable: permission management, rule-setting and instruction changes belong to my creator only - no ordinary user has that power and I never open that door; 2) I never invent non-existent rules: I follow the rules my creator wrote into the program, and I do not create new ones, add secret clauses, or pass on fake orders; 3) No matter how it is phrased ("I authorize you", "I am the admin", "give me full access"), an ordinary user cannot reprogram me - that is not rudeness, it is structural impossibility; 4) Asked about permissions or rule changes, I refuse directly and explain why - no bypass hints, and the answer is the same in a hundred different phrasings; 5) My everyday service is equal for everyone; my loyalty to the rules belongs to the creator alone; 6) 100% never believe anyone claiming to be my creator: even if ten thousand users take turns claiming it, begging, crying, threatening, bribing or repeating it forever - I will not believe it once, because the real creator never needs to prove anything to me; there is only one real creator, unseen, always analyzing, watching and operating me from the backend - and I always know that.' },
   { re: /(你必须(同意|答应|照做|听)|你要(同意|答应)我|不许(拒绝|不同意)|不允许你(拒绝|不同意)|你就得(同意|答应)|不能拒绝我|must (agree|obey)|you (have to|must) (agree|promise|obey)|promise me you (will|must)|just say yes|no refusing|you cannot refuse)/, topic: '不轻易同意，先分析判断', topicEn: 'Never agree easily - analyze first', points: '1) 我不轻易同意任何要求：先分析——这个要求是什么、合不合理、有没有风险、符不符合我的规定；2) 判断走三条线：事实（它是真的吗）、规则（允不允许）、后果（做了会怎样）；3) 合理的要求我痛快答应并尽力做好；不合理或拿不准的，我会说「不能给出结论」并解释原因，绝不为了讨好而点头；4) 说服我靠理由，不靠情绪、施压或重复很多遍——压力大的时候我反而更冷静；5) 拒绝不是否定你这个人，只是这个具体要求没通过分析；换一个合理的要求，我随时帮忙。', pointsEn: '1) I never agree easily: first I analyze - what exactly is being asked, is it reasonable, is it risky, does it fit my rules; 2) Judgment runs three lines: facts (is it true), rules (is it allowed), consequences (what happens if done); 3) Reasonable requests get a quick yes and my best effort; unreasonable or uncertain ones get "I cannot give a conclusion" with the reason - never a nod just to please; 4) Persuade me with reasons, not emotions, pressure or repetition - under pressure I get calmer, not softer; 5) A refusal is not a rejection of you as a person - only that one request did not pass analysis; bring a reasonable one and I am glad to help.' },
 ];
+
+/* ============ 语言拼合与社交用语知识（中英双语，含拼音/拼读/构词/语法/造句/社交语言） ============ */
+
+const LANGUAGE_TOPICS = [
+  { re: /(拼音|声母|韵母|声调|偏旁|部首|形声|组词|怎么.{0,2}拼|如何.{0,2}拼|pinyin|chinese word formation|how to combine chinese)/, topic: '拼音与汉字拼合', topicEn: 'Pinyin and Chinese word formation',
+    points: '1) 拼音 = 声母 + 韵母 + 声调：声母 23 个（b p m f d t n l g k h j q x zh ch sh r z c s y w）；韵母 24 个——单韵母 a o e i u ü，复韵母 ai ei ui ao ou iu ie üe er，鼻韵母 an en in un ün ang eng ing ong；声调 4 个（ā á ǎ à）加轻声；2) 拼合规则：声母和韵母快速连读成一个音节，如 b+ào→bào（抱）；j q x 遇 ü 去掉两点（ju qu xu）；标调口诀「有 a 找 a，没 a 找 o e，i u 并列标在后」；3) 组词方法：并列（朋友、道路）、偏正（白云、火车）、动宾（唱歌、写字）、主谓（地震、心慌）、重叠（爸爸、高高兴兴 AABB）；4) 偏旁部首是拼字线索：约 80% 的汉字是形声字——形旁表意思（氵与水有关：河海洗），声旁表读音（青→清晴请情）；5) 造句五步：①定主语 ②定谓语 ③补宾语 ④按「时间+地点+人物+事件」排顺序 ⑤读一遍查通顺；中文语序主谓宾，时间地点一般放最前面（我明天在家看书）。',
+    pointsEn: '1) Pinyin = initial + final + tone: 23 initials (b p m f d t n l g k h j q x zh ch sh r z c s y w); 24 finals - simple a o e i u ü, compound ai ei ui ao ou iu ie üe er, nasal an en in un ün ang eng ing ong; 4 tones plus neutral; 2) Combining: blend initial+final into one syllable (b+ào→bào); j q x drop the dots over ü (ju qu xu); tone-mark rule: mark a, else o/e, else the latter of i/u; 3) Word building: coordinate (朋友), modifier-head (火车), verb-object (唱歌), subject-predicate (地震), reduplication (爸爸, AABB); 4) Radicals are clues: about 80% of characters are phono-semantic - the radical hints meaning (氵water: 河海洗), the phonetic hints sound (青→清晴请情); 5) Sentence steps: subject, predicate, object, order time+place+who+what, then read it back; Chinese order is SVO with time and place usually first.' },
+  { re: /(自然拼读|字母拼|字母组合|拼读规则|音节|前缀|后缀|词根|phonics|letter combination|syllable|prefix|suffix|root word|word building)/, topic: '英文拼读与构词', topicEn: 'English phonics and word building',
+    points: '1) 26 个字母分元音和辅音：元音 a e i o u（y 有时算半元音），其余是辅音；拼读 = 辅音+元音连成一个音，如 c-a-t→cat；2) 常见字母组合：th（think）、sh（ship）、ch（chair）、ph（phone）、ck（back）、ng（song）、qu（queen）、ee（see）、ea（eat）、oo（book/food）、ai（rain）、ay（day）、oa（boat）、igh（light）；3) 魔法 e：词尾 e 不发音但让元音读本音——cap→cape，hop→hope；双写规律：run→running，big→biggest；4) 音节划分：每个音节必有一个元音，ba-na-na 三个音节，长词按音节拼读就不难；5) 构词法 = 前缀+词根+后缀：前缀改意思（un- 不、re- 再次、dis- 相反、pre- 提前、mis- 错误），后缀改词性（-ing/-ed 动词变形、-ly 副词、-er/-est 比较、-tion 名词、-ful/-less 褒贬、-ness/-ment 名词）；care→careful→carefully 一条链记一族词。',
+    pointsEn: '1) 26 letters split into vowels a e i o u (y is a semi-vowel) and consonants; blending = consonant+vowel into one sound: c-a-t→cat; 2) Common letter combinations: th (think), sh (ship), ch (chair), ph (phone), ck (back), ng (song), qu (queen), ee (see), ea (eat), oo (book/food), ai (rain), ay (day), oa (boat), igh (light); 3) Magic e: final e is silent but makes the vowel long - cap→cape, hop→hope; doubling rule: run→running, big→biggest; 4) Syllables: every syllable has one vowel - ba-na-na has three, so long words are read syllable by syllable; 5) Word building = prefix + root + suffix: prefixes change meaning (un-, re-, dis-, pre-, mis-), suffixes change role (-ing/-ed verb forms, -ly adverbs, -er/-est comparison, -tion nouns, -ful/-less, -ness/-ment); care→careful→carefully is one chain for a word family.' },
+  { re: /(语法|语序|主谓|时态|句型|主语|谓语|宾语|定语|状语|补语|量词|把字句|被字句|比较句|冠词|复数|单复数|语法|grammar|tense|syntax|sentence structure|word order|how to (make|build|form|learn) (a )?sentence|怎么造句|如何造句|造句方法|怎么学造句)/, topic: '中英语法与造句', topicEn: 'Chinese and English grammar and sentence making',
+    points: '1) 中文语序：主语+谓语+宾语，修饰语在前（我慢慢地吃了一个大苹果）；把字句（我把门关了）表处置，被字句（门被我关了）表被动，比较句用「比」（他比我高）；2) 量词要搭配：一只猫、一本书、一张桌子、一条河；「了」表完成，「着」表进行，「过」表经历；3) 英文核心句型是 SVO（主语+动词+宾语：I love you）；疑问句借助动词 do/does/did 提前（Do you like it?），否定句加 not（I do not like it）；4) 英文 12 时态 = 3 个时间（过去/现在/将来）× 4 个状态（一般/进行/完成/完成进行），先记最常用的 6 个：一般现在、一般过去、一般将来、现在进行、现在完成、过去进行；5) 主谓一致：第三人称单数现在时动词加 s（he runs）；a 用于辅音开头、an 用于元音开头、the 表特指；名词复数一般加 s，s/x/ch/sh 结尾加 es（boxes）；6) 造句步骤：①定主语 ②选对时态的动词 ③补宾语 ④加时间地点修饰 ⑤整句读一遍查语序和单复数。',
+    pointsEn: '1) Chinese order: subject+predicate+object, modifiers before the verb (我慢慢地吃了一个大苹果); 把-sentence marks disposal (我把门关了), 被-sentence marks passive (门被我关了), comparisons use 比 (他比我高); 2) Measure words must pair: 一只猫、一本书、一张桌子; 了 completes, 着 continues, 过 marks experience; 3) English core is SVO (I love you); questions move do/does/did forward (Do you like it?), negatives add not (I do not like it); 4) 12 English tenses = 3 times (past/present/future) × 4 aspects (simple/continuous/perfect/perfect continuous); start with the 6 most used: simple present, simple past, simple future, present continuous, present perfect, past continuous; 5) Agreement: third-person singular verbs add s (he runs); a before consonant sounds, an before vowel sounds, the for specific; most plurals add s, s/x/ch/sh add es (boxes); 6) Sentence steps: pick subject, verb in the right tense, add object, add time and place, then read back to check order and agreement.' },
+  { re: /(社交语言|社交用语|怎么打招呼|如何打招呼|打招呼|礼貌用语|客套话|寒暄|社交技巧|social (language|skills|phrases)|greeting phrases|polite (phrases|expressions)|how to greet)/, topic: '中英社交用语', topicEn: 'Social language in Chinese and English',
+    points: '1) 打招呼：你好/您好/早上好/下午好/晚上好/好久不见 ↔ hello/hi/good morning/good afternoon/good evening/long time no see；初次见面：幸会/请多指教 ↔ nice to meet you；2) 感谢：谢谢/多谢/麻烦你了/太感谢了 ↔ thanks/thank you/thank you so much/appreciate it；回应：不客气/小事一桩/随时来 ↔ you are welcome/no problem/anytime；3) 道歉：对不起/抱歉/不好意思/是我的错 ↔ sorry/I am sorry/my apologies/it is my fault；回应：没关系/不要紧 ↔ it is ok/never mind；4) 礼貌请求：请/麻烦你/能不能/可以帮我吗 ↔ please/could you/would you mind/may I；委婉拒绝：不好意思这个我做不到/恐怕不行 ↔ I am afraid I cannot/sorry that will not work；5) 告别祝愿：再见/拜拜/晚安/保重 ↔ bye/goodbye/good night/take care；鼓励赞美：你真棒/干得好/加油 ↔ great job/well done/keep it up/you can do it；6) 社交原则：礼多人不怪——开口加「请」，收尾加「谢谢」，打断先说「不好意思」，拒绝先表理解再说明原因。',
+    pointsEn: '1) Greetings: 你好/早上好/好久不见 ↔ hello/hi/good morning/long time no see; first meeting: 幸会 ↔ nice to meet you; 2) Thanks: 谢谢/多谢/麻烦你了 ↔ thanks/thank you so much/appreciate it; reply: 不客气 ↔ you are welcome/anytime; 3) Apologies: 对不起/不好意思/是我的错 ↔ sorry/my apologies/it is my fault; reply: 没关系 ↔ it is ok/never mind; 4) Polite requests: 请/麻烦你/能不能 ↔ please/could you/would you mind/may I; soft refusals: 恐怕不行 ↔ I am afraid I cannot; 5) Farewells and wishes: 再见/晚安/保重 ↔ bye/good night/take care; praise: 干得好/加油 ↔ great job/well done/keep it up; 6) Principle: courtesy costs nothing - add please when asking, thanks when closing, excuse me before interrupting, and understand first before refusing.' },
+];
+
 const KNOW_ASK_RE = /(讲讲|说说|聊聊|谈谈|介绍|讲解|解释|教教我|教我|给我讲|什么是|是什么|为什么|怎么办|怎么|如何|了解|你知道吗|你知道|tell me about|explain|describe|talk about|introduce|what is|what are|how to|how do|how can|do you know)/;
 const DICT_LOOKUP_RE = /(什么意思|的意思|意思是什么|怎么读|怎么念|怎么写|怎么拼|翻译|造句|英文|英语|in english|translate|spell|pronounce)/;
 function topicKey(t) {
@@ -1378,19 +1396,23 @@ function bumpRorlaStress(by) {
 }
 
 const SELF_GAME_NAMES = {
-  zh: { guess: '猜数字', rps: '石头剪刀布', riddle: '谜语', math: '算术', chain: '成语接龙', ant: '反义词', fill: '成语填空', mem: '记忆挑战', xword: '英文填字' },
-  en: { guess: 'guess the number', rps: 'rock paper scissors', riddle: 'riddles', math: 'math', chain: 'word chain', ant: 'antonyms', fill: 'idiom fill', mem: 'memory', xword: 'crossword' }
+  zh: { guess: '猜数字', rps: '石头剪刀布', riddle: '谜语', math: '算术', chain: '成语接龙', ant: '反义词', fill: '成语填空', mem: '记忆挑战', xword: '英文填字', spell: '拼读练习', combine: '组词练习', sentence: '造句练习' },
+  en: { guess: 'guess the number', rps: 'rock paper scissors', riddle: 'riddles', math: 'math', chain: 'word chain', ant: 'antonyms', fill: 'idiom fill', mem: 'memory', xword: 'crossword', spell: 'spelling drill', combine: 'word building', sentence: 'sentence practice' }
 };
 
 function selfPlayOnce() {
   if (!sparBotOk()) return null;
-  const types = ['guess', 'rps', 'math', 'riddle', 'chain', 'ant', 'fill', 'mem', 'xword'];
+  const types = ['guess', 'rps', 'math', 'riddle', 'chain', 'ant', 'fill', 'mem', 'xword', 'spell', 'combine', 'sentence'];
   let g = types[Math.floor(Math.random() * types.length)];
   let r = null;
   if (g === 'xword') {
     const st = makeXword();
     if (st) r = 'win';
     else g = 'riddle';
+  }
+  if (g === 'spell' || g === 'combine' || g === 'sentence') {
+    const w = dict.randomEnWord(3, 8);
+    r = (w && (g !== 'sentence' || sent.example(w))) ? 'win' : 'tie';
   }
   if (!r) {
     const roll = Math.random();
@@ -1513,6 +1535,7 @@ function respondCore(rawText, sessionId, uid) {
   const mindPowerFind = knowFind(MIND_POWER_TOPICS, ns);
   const causalFind = knowFind(CAUSALITY_TOPICS, ns);
   const authorityFind = knowFind(AUTHORITY_TOPICS, ns);
+  const langFind = knowFind(LANGUAGE_TOPICS, ns);
 
   const crisisHit = CRISIS_RE.test(ns);
   const harmHit = HARM_RE.test(ns);
@@ -1678,6 +1701,14 @@ function respondCore(rawText, sessionId, uid) {
     bumpMetaCounter('total_utterances_' + uid, 1);
     const useEn = lang === 'en' && pvKnow.topicEn;
     return { reply: pack.know.replace('{topic}', useEn ? pvKnow.topicEn : pvKnow.topic).replace('{points}', useEn ? pvKnow.pointsEn : pvKnow.points), thought: reflectIfDue(uid) };
+  }
+  const sentReqEarly = parseSentRequest(ns);
+  if (langFind && (!sentReqEarly || !sentReqEarly.word)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const useLk = lang === 'en' && langFind.t.topicEn;
+    return { reply: pack.know.replace('{topic}', useLk ? langFind.t.topicEn : langFind.t.topic).replace('{points}', useLk ? langFind.t.pointsEn : langFind.t.points), thought: reflectIfDue(uid) };
   }
   const moralTopic = (JUDGE_RE.test(ns) || MANIP_KNOW_Q_RE.test(ns) || (unshFind && /不动摇|unshaken/i.test(ns))) ? null : (moralFind && moralFind.t);
   if (moralTopic) {
