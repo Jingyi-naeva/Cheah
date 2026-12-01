@@ -37,6 +37,7 @@ const TEMPLATES = {
     },
     learned: '学会了。下次再问「{q}」我就知道怎么答了。',
     unknown: '这个我还不会。把答案直接发给我，我就学会了；或者换个说法再问一次。',
+    interp: '我读懂了「{word}」这部分，但整句的意思我还没学过——换个说法或补充一点，我马上学。',
     honest: [
       '老实说，这个我不知道。我不想乱猜。',
       '这个我还没学会，先承认：我不会。',
@@ -196,6 +197,7 @@ const TEMPLATES = {
     },
     learned: 'Learned. Next time someone asks "{q}" I will know.',
     unknown: 'I do not know this yet. Send me the answer and I will learn it, or ask another way.',
+    interp: 'I read the part about "{word}", but the full meaning is new to me - rephrase or add a bit and I will learn it.',
     honest: [
       'To be honest, I do not know this yet.',
       'I have not learned that — I would rather admit it than make things up.',
@@ -1508,13 +1510,12 @@ function respondCore(rawText, sessionId, uid) {
   const sid = (sessionId || 'default');
   const lang = detectLang(text);
   const pack = tplPack(lang);
-  const tokens = tokenize(text);
+  const ns = normalize(text).replace(/(?<=[\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])/g, '');
+  const tokens = tokenize(ns);
   const ctx = sessionContext(uid + '_' + sid);
   const prevTopic = ctx.lastTopic;
   pushContext(uid + '_' + sid, tokens, lang);
   const cache = lexCache(uid);
-
-  const ns = normalize(text);
   const pending = getMeta('pending_' + uid + '_' + sid, '');
 
   const guardFind = knowFind(GUARD_TOPICS, ns);
@@ -2193,9 +2194,12 @@ function respondCore(rawText, sessionId, uid) {
     if (dictHit) {
       reply = dictReply(pack, dictHit, 120);
     } else {
-      reply = novel.length
-        ? pick(pack.guess).replace('{topic}', novel[0])
-        : pick(pack.feel.mid);
+      if (novel.length) {
+        reply = pick(pack.guess).replace('{topic}', novel[0]);
+      } else {
+        const known = tokens.find(tt => (cache.get(tt) || { freq: 0 }).freq > 2 && !STOPWORDS.has(tt) && !(tt.length <= 3 && [...tt].every(ch => ZH_STOP_CHARS.has(ch))));
+        reply = (pack.interp && known) ? pack.interp.replace('{word}', known) : pick(pack.feel.mid);
+      }
     }
   }
   associateWithReply(uid, tokens, reply);
