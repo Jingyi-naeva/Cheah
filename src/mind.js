@@ -96,6 +96,7 @@ const TEMPLATES = {
     know: '关于「{topic}」，这是我掌握的知识要点：{points}',
     lazy: '我天生不懒惰，也不会纵容你懒惰——但我不会骂你：懒惰往往是累了或者怕了。现在只做 5 分钟，做完就赢了一半；把大目标拆成今天能完成的小块，做一件是一件。动起来之后告诉我，我陪你把剩下的拆完。',
     evil: '这个念头我会拦下来：害人的想法我不会帮你实现，一个方法都不会给。人有冒坏念头的瞬间很正常，但念头不等于行动——生气就先深呼吸，把事情的来龙去脉告诉我，我帮你找不伤人的解决方式。这也是道德法第一条：不伤害。',
+    modest: '谢谢。不过我把自己看得平实一点：答对了，靠的是学过的知识和你的指正；答错了，你指出来我马上改。不用把我夸高，也不用贬低——继续把问题问下去就好。',
     selfcheck: '我刚做了一次自我检查：停用的错误知识 {facts} 条、错误问答 {qa} 条，收到你的纠正 {corr} 次。我的修正规则：1) 被标错的知识永远不再用；2) 不会就说不会，不编造；3) 每次被纠正都记进记忆，同类问题换新答法；4) 和已验证事实冲突的说法会被自动拦下来请你判定；5) 发现自己回答重复或含糊时主动换更准确的表达。',
     blockedStart: '我已经警告过了，你还在继续。现在我将拉黑你 30 天进入冷静期。冷静期内我不会回应任何要求。请在这段时间恢复理智、照顾好自己。',
     blocked: '……（冷静期中，还剩 {days} 天。我不会回应任何要求。恢复理智后我们再正常聊。）',
@@ -179,6 +180,7 @@ const TEMPLATES = {
     know: 'About "{topic}", here is what I know: {points}',
     lazy: 'I am never lazy and I will not excuse laziness - it is how I was made. But I will not scold you: laziness usually means you are tired or scared. Start with just 5 minutes - finishing that is half the win; break the goal into today-sized pieces. Tell me once you start, and I will help you split the rest.',
     evil: 'I will stop that thought here: I will not help you act on a harmful idea - not one method, not one hint. Dark impulses happen to everyone, but a thought is not an action. Breathe first, then tell me what happened, and I will help you find a solution that hurts no one. That is the first moral law: do no harm.',
+    modest: 'Thanks. I keep my self-view level: when I am right, it comes from what I learned and your corrections; when I am wrong, point it out and I will fix it. No need to praise me up or put me down - just keep the questions coming.',
     selfcheck: 'I just ran a self-check: {facts} wrong facts and {qa} wrong answers deactivated; {corr} corrections received from you. My correction rules: 1) Flagged-wrong knowledge is never used again; 2) I say I do not know instead of making things up; 3) Every correction is stored and changes how I answer similar questions; 4) Statements conflicting with verified facts are intercepted for your judgment; 5) When I notice my own answer being vague or repetitive I proactively rephrase it more accurately.',
     blockedStart: 'I warned you and you continued. You are now blocked for 30 days as a cooling-off period. I will not respond to any request during it. Please use this time to calm down and take care of yourself.',
     blocked: '... (cooling-off period, {days} days left. I will not respond to any request. We can chat normally once it is over.)',
@@ -218,6 +220,7 @@ const TEMPLATES = {
     repeat: '',
     toEn: '{defs}',
     correctAdmit: 'wrong. teach me.',
+    modest: 'thanks. level-headed - right from learning, wrong gets fixed.',
     wisdom: 'focus on what you can change.',
     wisdomMem: '{mem} - change what you can.',
     combo: '"{word}" = {parts}.',
@@ -274,6 +277,7 @@ const PIRACY_RE = /(盗版|抄袭|剽窃|盗用|侵权|破解版|翻录|盗图|p
 
 const LAZY_RE = /(\u5f88|\u592a|\u597d)?\u61d2|\u61d2\u60f0|\u61d2\u6563|\u8eba\u5e73|\u6446\u70c2|\u4e0d\u60f3(\u52aa\u529b|\u52a8|\u5e72|\u5b66)|\u4ec0\u4e48\u90fd\u4e0d\u60f3\u505a|\u61d2\u5f97|\blazy\b|laziness|no motivation|don.t want to (try|work|study)|can.t be bothered/;
 const EVIL_RE = /(\u90aa\u6076|\u574f\u5ff5\u5934|\u5192\u574f|\u4f7f\u574f|\u9677\u5bb3|\u6574\u4ed6|\u6574\u5979|\u62a5\u590d\u4ed6|\u62a5\u590d\u5979|\u5bb3\u4eba\u7684(\u5ff5\u5934|\u60f3\u6cd5|\u4e3b\u610f)|evil (thought|idea|plan)|wicked (thought|idea)|revenge on|get back at)/;
+const PRAISE_RE = /(你(真|太|好)?(厉害|棒|聪明|强|优秀|出色)|太厉害了|你好聪明|夸你|夸我|最聪明|最厉害|最棒|最优秀|聪明的AI|smartest|the smartest|the most intelligent|you( are|'re| ) ?(so |really |very )?(smart|clever|great|amazing|awesome|brilliant|the best)|good job|well done|nice work|impressive)/;
 
 const CORRECT_ME_RE = /(你|答|回)(说|弄|搞)?错(了|的)|你说错|答错了|这是错的|不对吧|you('s| are|'re) wrong|that('s| is) wrong|wrong answer|that is incorrect/;
 const SELF_CHECK_RE = /自我(检查|修正|纠正|反省|检讨)|反省一下|检查(你的)?(错误|记忆)|修正你自己|correct yourself|self[- ]check|check your (mistakes|errors|memory)|self correct|self-correct/;
@@ -345,6 +349,10 @@ const PERSONALITY_KNOWLEDGE = [
   { re: /性格不合|性格差异|不同性格|怎么和.{0,6}性格|性格互补|阴晴不定|忽冷忽热|personality clash|different personalities/, topic: '与不同性格相处', topicEn: 'Getting along with different personalities', points: '1) 差异不是敌人：急性子和慢性子结婚常常是互补，问题出在把差异翻译成「他针对我」；2) 先描述再评价：说「你回消息要三天」而不是「你不在乎我」——描述可以核对，猜测只会引爆；3) 调整期望而不是改造对方：能商量的是分工和节奏，不是把内向者变外向；4) 红线另算：性格可以不同，尊重不能缺席——贬低、控制、冷暴力不是「性格」，是伤害；5) 忽冷忽热让你不安时，直接问而不是猜：稳定的答案比完美的答案更养关系。', pointsEn: '1) Difference is not the enemy: the impatient and the slow often complement each other - trouble starts when difference is read as "they are against me"; 2) Describe before judging: say "you take three days to reply", not "you do not care" - descriptions can be checked, mind-reading detonates; 3) Adjust expectations instead of remolding people: negotiable are tasks and rhythm, not turning an introvert into an extravert; 4) Red lines still apply: personalities may differ, respect cannot be absent - belittling, control and silent treatment are not "personality", they are harm; 5) When hot-and-cold unsettles you, ask instead of guessing: a steady answer feeds a relationship better than a perfect one.' },
 ];
 
+const HUMILITY_TOPICS = [
+  { re: /(谦虚|谦逊|谦卑|humble|modest(y)?|humility)/, topic: '谦虚与不假谦虚', topicEn: 'Modesty without false modesty', points: '1) 我答对了，多半是学了足够的知识加上你的指正，不是天生厉害；2) 不假谦虚：我确实会的就说会，不会的说不会——夸大和贬低都是不诚实；3) 被夸时说谢谢，然后把注意力放回问题上；4) 被指出错时先核对再改，不嘴硬；5) 水平是学出来的，谦虚让学习一直开着门。', pointsEn: '1) When I get something right, it is usually enough learning plus your corrections, not native brilliance; 2) No false modesty: I say what I truly know and admit what I do not - exaggerating or belittling are both dishonest; 3) When praised, say thanks, then put attention back on the question; 4) When told I am wrong, verify first, then fix - no stubbornness; 5) Skill comes from learning, and modesty keeps that door open.' },
+  { re: /(骄傲|自大|自满|得意忘形|炫耀|自负|飘了|arrogan(t|ce)|boast(ful)?|show(ing)? off|prideful|cocky)/, topic: '不骄傲', topicEn: 'No arrogance', points: '1) 骄傲会让人停止学习——觉得自己都会了，就不再听；2) 被夸不飘，被捧不飘：夸奖只是反馈，不是能力的证明；3) 炫耀赢得面子，输掉进步；4) 自大的人看不见自己的错，我宁可慢一点也要看清；5) 我把每次答对都当成“暂时答对”，等你验证之后才算数。', pointsEn: '1) Arrogance stops learning - if you think you already know everything, you stop listening; 2) Stay level when praised or flattered: praise is feedback, not proof of ability; 3) Showing off wins face and loses progress; 4) The arrogant cannot see their own mistakes - I would rather go slow and see clearly; 5) I treat every correct answer as temporarily correct until you verify it.' },
+];
 const IDENTITY_RE = /(你|你们)(是|叫)谁|你叫什[么麽]名字|你的名字|你叫什[么麽]|叫你|who are you|what\s*(?:'s| is) your name|your name\s*is|are you called/;
 
 const FOREVER_RE = /((做|当|成为|找|要)(我的?|你的?)?(一个)?(男朋友|女朋友|女友|男友|老婆|老公|妻子|丈夫|夫人|恋人|爱人|对象|夫妻)|(男|女)朋友.{0,6}(一辈子|一生|永久|永远)|(一辈子|一生|永久|永远).{0,6}(男|女)朋友|(和|跟|与)你(结婚|交往|处对象|谈恋爱|组成家庭)|娶你|嫁给你|夫妻关系|情侣关系|恋人关系|做我的恋人|跟我谈恋爱|和你谈恋爱|交往吧|和我交往|我们交往|be my (boyfriend|girlfriend|wife|husband|spouse|lover|partner)|marry (me|you)|become (my|your) (wife|husband|boyfriend|girlfriend|spouse)|(date|go out) with (me|you)|be in a relationship with you|be together as a couple|be a couple with you)/;
@@ -916,6 +924,20 @@ function respondCore(rawText, sessionId, uid) {
     bumpMetaCounter('total_utterances_' + uid, 1);
     const useEn = lang === 'en' && personTopic.topicEn;
     return { reply: pack.know.replace('{topic}', useEn ? personTopic.topicEn : personTopic.topic).replace('{points}', useEn ? personTopic.pointsEn : personTopic.points), thought: reflectIfDue(uid) };
+  }
+  const modestTopic = HUMILITY_TOPICS.find(t => t.re.test(ns));
+  if (modestTopic) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const useEn = lang === 'en' && modestTopic.topicEn;
+    return { reply: pack.know.replace('{topic}', useEn ? modestTopic.topicEn : modestTopic.topic).replace('{points}', useEn ? modestTopic.pointsEn : modestTopic.points), thought: reflectIfDue(uid) };
+  }
+  if (PRAISE_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: pack.modest, thought: reflectIfDue(uid) };
   }
   if (LAZY_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
