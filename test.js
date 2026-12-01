@@ -213,6 +213,18 @@ assert(rpOk.reply.includes('冷静期'), 'RP威胁拉黑后应进入冷静期, g
 const comboR = mind.respond('我很是什么意思', 'swc', 0);
 assert(comboR.reply.includes('我') && comboR.reply.includes('很') && comboR.reply.includes('组合'), '未登录字组应拆字组合解释, got: ' + comboR.reply);
 
+/* 想象力 + 思考能力 */
+mind.respond('苹果是一种水果', 'sim', 0);
+const imagR = mind.respond('假如苹果会飞会怎样', 'sim', 0);
+assert(imagR.reply.includes('想象') && imagR.reply.includes('苹果') && imagR.reply.includes('不是确定的事实'), '想象力应用自己的记忆拼想象并声明非事实, got: ' + imagR.reply);
+const thinkR = mind.respond('你思考一下苹果', 'sim', 0);
+assert(thinkR.reply.includes('思考') && thinkR.reply.includes('苹果'), '思考请求应输出分步思考, got: ' + thinkR.reply);
+mind.respond('I have a happy dog', 'sime', 0);
+const imagEn = mind.respond('imagine a happy world', 'sime', 0);
+assert(/imagin/i.test(imagEn.reply), '英文想象请求应触发想象, got: ' + imagEn.reply);
+const thinkEmptyR = mind.respond('你思考一下', 'st', 99);
+assert(thinkEmptyR.reply.includes('记忆'), '无记忆时思考应诚实说明, got: ' + thinkEmptyR.reply);
+
 /* 智慧引导：人生建议类问题 */
 const wisR = mind.respond('给我一些人生建议', 'swz', 0);
 assert(wisR.reply.includes('想法') && wisR.reply.includes('改变'), '智慧请求应给引导性建议, got: ' + wisR.reply);
