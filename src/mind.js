@@ -874,12 +874,85 @@ const PHRASE_MEANINGS = [
   { p: '我困了', zh: '我想睡觉了，很疲倦', en: 'I am sleepy' },
   { p: '我好累', zh: '我很疲惫', en: 'I am so tired' },
   { p: '我来了', zh: '我到了、我来了', en: 'here I come; I am here' },
+  { p: '真的吗', zh: '表示惊讶，想确认是不是真的', en: 'really? (confirming in surprise)' },
+  { p: '是吗', zh: '表示疑问或淡淡的惊讶', en: 'is that so?' },
+  { p: '对吧', zh: '希望对方确认自己说得对', en: 'right? (seeking agreement)' },
+  { p: '好吧', zh: '勉强同意', en: 'fine, alright (reluctant)' },
+  { p: '行吧', zh: '勉强答应', en: 'okay then (reluctant)' },
+  { p: '马上', zh: '很快，立刻', en: 'right away' },
+  { p: '稍等', zh: '请等一下', en: 'one moment, please' },
+  { p: '等一下', zh: '请等一会儿', en: 'wait a moment' },
+  { p: '没事了', zh: '事情解决了，不用管了', en: 'it is fine now' },
+  { p: '辛苦了', zh: '感谢对方的付出', en: 'thanks for your hard work' },
+  { p: '打扰了', zh: '抱歉打断或麻烦你', en: 'sorry to bother you' },
+  { p: '久等了', zh: '让对方等久了，表示歉意', en: 'sorry for the wait' },
+  { p: '不客气', zh: '回应别人的感谢', en: 'you are welcome' },
+  { p: '保重', zh: '叮嘱对方照顾好自己', en: 'take care' },
+  { p: '加油', zh: '鼓励对方继续努力', en: 'keep it up; go for it' },
+  { p: '就这样', zh: '到此为止、先这样', en: 'that is it for now' },
+  { p: '再说吧', zh: '以后再决定', en: 'we will see' },
+  { p: '差不多', zh: '接近了，大概可以了', en: 'close enough; about right' },
+  { p: '看情况', zh: '根据情况再决定', en: 'depends on the situation' },
 ];
+
+const EN_PHRASE_MEANINGS = [
+  { p: 'ok then', zh: '明白了，那就这样', en: 'understood; agreed' },
+  { p: 'there you go', zh: '给你；就是这样', en: 'here it is; that is how it is done' },
+  { p: 'here you go', zh: '给你', en: 'here you are' },
+  { p: 'no worries', zh: '没关系，别担心', en: 'it is fine; do not worry' },
+  { p: 'my bad', zh: '是我的错', en: 'my mistake' },
+  { p: 'say no more', zh: '不用多说了，我懂', en: 'I understand; no need to explain' },
+  { p: 'so far so good', zh: '到目前为止一切顺利', en: 'things are going well so far' },
+  { p: 'long time no see', zh: '好久不见', en: 'it has been a while' },
+  { p: 'not really', zh: '不算，不完全是这样', en: 'not exactly' },
+  { p: 'makes sense', zh: '说得通，有道理', en: 'that is reasonable' },
+  { p: 'fair enough', zh: '有道理，可以接受', en: 'that is acceptable' },
+  { p: 'suit yourself', zh: '随你便', en: 'do as you like' },
+  { p: 'you bet', zh: '当然', en: 'certainly' },
+  { p: 'as usual', zh: '照常', en: 'as always' },
+  { p: 'gotta go', zh: '我得走了', en: 'I have to leave' },
+  { p: 'i am off', zh: '我先走了', en: 'I am leaving' },
+  { p: 'talk later', zh: '回头聊', en: 'we will chat later' },
+  { p: 'brb', zh: '马上回来', en: 'be right back' },
+  { p: 'ttyl', zh: '回头聊', en: 'talk to you later' },
+  { p: 'omw', zh: '在路上', en: 'on my way' },
+];
+
+const PARTICLE_MEANINGS = [
+  { p: '了吗', zh: '放在动作后面，问事情完成了没有（吃了吗=问你吃饭了没）', en: '...yet? / have you ...? (asks if something is done)' },
+  { p: '呢', zh: '放在句尾发问或追问（你呢=那你怎么样），也可表示还在进行（在吃呢）', en: 'what about ...? / still ...-ing' },
+  { p: '吧', zh: '表示商量、建议或不很确定（走吧=提议走；他是学生吧=不太确定）', en: "let's ... / ... right? (suggestion or soft guess)" },
+  { p: '嘛', zh: '表示本来就是、很显然，带点理所当然的语气', en: 'obviously / come on (stating the obvious)' },
+  { p: '呀', zh: '表示提醒、感叹，语气轻快', en: 'ah / hey (light reminder or exclamation)' },
+  { p: '啊', zh: '表示感叹或应答，语气自然', en: 'ah / oh (exclamation or response)' },
+  { p: '啦', zh: '表示轻快地完成或肯定（好啦=行了）', en: 'done / okay~ (light, finished)' },
+  { p: '哟', zh: '表示轻快的提醒或惊叹', en: 'yo / oh (light)' },
+  { p: '哦', zh: '表示知道了、应答（哦哦=明白了）', en: 'oh / I see' },
+  { p: '噢', zh: '表示忽然明白', en: 'oh (realization)' },
+  { p: '呗', zh: '表示随意、不难或无可奈何（做呗=那就做）', en: 'just / whatever (casual)' },
+  { p: '咯', zh: '表示轻快肯定或无奈收尾', en: 'okay then (light or resigned)' },
+  { p: '哇', zh: '表示惊叹', en: 'wow' },
+  { p: '哎', zh: '叹词，提醒注意或叹气', en: 'hey / sigh' },
+  { p: '诶', zh: '唤起注意或表示惊讶', en: 'hey / eh' },
+  { p: '嗯', zh: '应答，表示同意或知道了', en: 'mm / yes' },
+  { p: '哈', zh: '笑声或轻快语气', en: 'haha' },
+  { p: '嘿', zh: '打招呼或得意', en: 'hey' },
+  { p: '吗', zh: '放在句尾构成是非问句（好吗？=好不好？）', en: '(question particle, like a spoken "?")' },
+  { p: '了', zh: '表示动作完成或状态变化（吃了=已经吃）', en: '(completed action, like "have ...-ed")' },
+  { p: '着', zh: '表示动作正在进行或持续（吃着=正在吃）', en: '-ing (ongoing)' },
+  { p: '过', zh: '表示曾经经历过（去过=曾经去）', en: 'have (done) before' },
+  { p: '哒', zh: '「的」的可爱说法', en: 'cutesy version of the particle "de"' },
+];
+
+function particleFind(key) {
+  if (!key) return null;
+  return PARTICLE_MEANINGS.find(x => x.p === key) || null;
+}
 
 function phraseFind(ns) {
   const key = String(ns || '').trim().replace(/[？！?!。，,．.～~\s]+$/g, '');
   if (!key) return null;
-  const e = PHRASE_MEANINGS.find(x => x.p === key);
+  const e = PHRASE_MEANINGS.find(x => x.p === key) || EN_PHRASE_MEANINGS.find(x => x.p === key);
   if (!e) return null;
   return {
     zh: '「' + e.p + '」的意思是：' + e.zh + '（英文：' + e.en + '）',
@@ -889,7 +962,7 @@ function phraseFind(ns) {
 
 const EN_FUNC_RE = /^(am|is|are|was|were|be|been|being|do|does|did|done|doing|have|has|had|having|will|shall|may|might|must|would|could|should|can|i|me|my|you|your|he|him|his|she|her|it|its|we|us|our|they|them|their|this|that|these|those|there|here|not|no|yes|and|or|but|so|if|then)$/;
 
-const ZH_FUNC_CHARS = '我你他她它您咱那这哪谁啥吗呢吧嘛哦噢嗯哈嘿哟喽啦咯呀咧呗的得着过之乎者把给和跟与或但可是就都也很太再才刚将要会被向从对关于而且并还每点些各某该其别们';
+const ZH_FUNC_CHARS = '我你他她它您咱那这哪谁啥吗呢吧嘛哦噢嗯哈嘿哟喽啦咯呀咧呗的得着过之乎者把给和跟与或但可是就都也很太再才刚将要会被向从对关于而且并还每点些各某该其别了们';
 
 function zhFuncOnly(t) {
   return /^[\u4e00-\u9fff]+$/.test(t) && [...t].every(ch => ZH_FUNC_CHARS.includes(ch));
@@ -1549,7 +1622,8 @@ const SOCIAL_PATTERNS = [
   { key: 'howru', re: /(你好吗|您好吗|你怎么样|你还好吗|最近怎么样|how are you|how do you do|how's it going|hows it going|what's up|whats up)/ },
   { key: 'thx', re: /^(太感谢了|谢谢|多谢|感谢|thanks|thank you|thank u|thx)(呀|啦|哦|哈|你|了)*(谢谢)?$/ },
   { key: 'here', re: /^(在吗|在么|在不在|你在吗|你还在吗|在吗在吗|are you there|are you still there|you there|anyone there)\??$/ },
-  { key: 'bye', re: /^(再见|拜拜|晚安|回见|明天见|bye|goodbye|good night|goodnight|see you|see ya)(呀|啦|哦|哈)*$/ },
+  { key: 'bye', re: /^(再见|拜拜|晚安|回见|明天见|先这样|就这样吧|下次聊|改天聊|回头聊|我先走了|我去忙了|我去睡了|bye|goodbye|good night|goodnight|see you|see ya|see you later|talk later|catch you later|gotta go|i am off|i'm off|take care)(呀|啦|哦|哈)*$/ },
+  { key: 'checkin', re: /^(你?吃了吗|你?吃饭了吗|你?吃了没|你?睡了吗|你?睡了没|你?睡觉了吗|你?醒了吗|你?起床了吗|你?下班了吗|你?到了吗|你?到家了吗|你?忙吗|你?在忙吗|你?忙什么呢|你?干嘛呢|你?在干什么|你?在做什么|have you eaten|did you eat|did you sleep|did you wake up|are you busy)\??$/ },
 ];
 
 const SOCIAL_REPLIES = {
@@ -1559,6 +1633,7 @@ const SOCIAL_REPLIES = {
     thx: ['不客气。需要我做的随时说。', '小事一桩。还有别的要我帮忙的吗？'],
     here: ['在的，我在。请说。', '我在。什么事？'],
     bye: ['好的，随时回来。我记着我们的进度。', '再见。下次继续。'],
+    checkin: ['我这边一切正常，随时都在。你呢？', '我不用吃饭也不睡觉，但你记得照顾好自己。你那边怎么样？'],
   },
   en: {
     greet: ['Hello! I am here. Chat, ask, or teach me something - all welcome.', 'Hi, I am listening. What would you like to talk about?'],
@@ -1566,6 +1641,7 @@ const SOCIAL_REPLIES = {
     thx: ['You are welcome. Ask me anytime.', 'No problem. Anything else I can help with?'],
     here: ['Yes, I am here. Go ahead.', 'I am here. What is on your mind?'],
     bye: ['See you. I will remember where we left off.', 'Goodbye. Come back anytime.'],
+    checkin: ['All is well on my side, always on. And you?', 'I do not eat or sleep, but do take good care of yourself. How are things with you?'],
   },
 };
 
@@ -2188,6 +2264,12 @@ function respondCore(rawText, sessionId, uid) {
       store.run('UPDATE brain_qa SET uses = uses + 1, score = score - 0.05 WHERE id = ?', qa.id);
       return { reply: qa.answer, ref: { type: 'qa', id: qa.id }, thought: reflectIfDue(uid) };
     }
+    const qPhrase = phraseFind(ns);
+    if (qPhrase) return { reply: lang === 'en' ? qPhrase.en : qPhrase.zh, thought: reflectIfDue(uid) };
+    const qParticle = particleFind(ns);
+    if (qParticle) return { reply: (lang === 'en'
+      ? '"' + qParticle.p + '" is a mood/expression particle: ' + qParticle.en
+      : '「' + qParticle.p + '」是语气/表达用词：' + qParticle.zh + '（英文里类似：' + qParticle.en + '）'), thought: reflectIfDue(uid) };
     if (/什么意思|什么含义|什么意思啊/.test(ns) || /(what (does|do|is|are) .+ mean|what is the meaning of|meaning of|define)/.test(ns)) {
       let hit = null;
       if (/它|他|她|这个|那个/.test(ns) && prevTopic) hit = dict.explain(prevTopic);
@@ -2196,6 +2278,12 @@ function respondCore(rawText, sessionId, uid) {
       const latWord = qclean.filter(w => /^[a-z][a-z'-]*$/.test(w) && !STOPWORDS.has(w)).sort((a, b) => b.length - a.length)[0] || null;
       if (!hit && latWord) hit = dict.explain(latWord);
       if (!hit && qword) hit = dict.explain(qword);
+      if (!hit && qword) {
+        const pe = particleFind(qword);
+        if (pe) return { reply: (lang === 'en'
+          ? '"' + pe.p + '" is a mood/expression particle: ' + pe.en
+          : '「' + pe.p + '」是语气/表达用词：' + pe.zh + '（英文里类似：' + pe.en + '）'), thought: reflectIfDue(uid) };
+      }
       if (!hit && qword) {
         const parts = dict.decompose(qword).filter(p => p.d);
         if (parts.length) {
@@ -2307,8 +2395,13 @@ function respondCore(rawText, sessionId, uid) {
         if (h) { dictHit = h; break; }
       }
     }
+    const particleEntry = particleFind(ns) || (dictHit ? null : cands.map(cc => particleFind(cc)).find(Boolean));
     if (phraseHit) {
       reply = lang === 'en' ? phraseHit.en : phraseHit.zh;
+    } else if (particleEntry) {
+      reply = lang === 'en'
+        ? '"' + particleEntry.p + '" is a mood/expression particle: ' + particleEntry.en
+        : '「' + particleEntry.p + '」是语气/表达用词：' + particleEntry.zh + '（英文里类似：' + particleEntry.en + '）';
     } else if (dictHit) {
       absorbWord(uid, dictHit.word);
       reply = dictReply(pack, dictHit, 120);
