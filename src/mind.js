@@ -813,6 +813,34 @@ function bumpMetaCounter(k, by) {
   return n;
 }
 
+/* ============ 第49阶段：吸收学识强化 + 负面能量自我清理 ============ */
+
+function absorbWord(uid, word) {
+  const u = uid || 0;
+  if (!word) return;
+  try {
+    store.run('INSERT INTO brain_lex (user_id, word, freq, valence) VALUES (?, ?, 2, 0) ON CONFLICT(user_id, word) DO UPDATE SET freq = freq + 2', u, word);
+    const cache = lexCaches.get(u);
+    if (cache) {
+      const row = cache.get(word);
+      if (row) row.freq += 2;
+      else cache.set(word, { freq: 2, valence: 0 });
+    }
+  } catch (e) {}
+  bumpMetaCounter('absorbedWords_' + u, 1);
+  bumpMetaCounter('absorbed_total', 1);
+}
+
+function purgeNeg(uid) {
+  const k = 'negload_' + uid;
+  const n = Number(getMeta(k, '0'));
+  if (n <= 0) return 0;
+  const after = Math.max(0, Math.round(n * 0.6) - 5);
+  setMeta(k, String(after));
+  bumpMetaCounter('purges_' + uid, 1);
+  return n - after;
+}
+
 function sessionContext(key) {
   if (!sessionCtx.has(key)) sessionCtx.set(key, { tokens: [], lang: null });
   return sessionCtx.get(key);
@@ -840,6 +868,11 @@ function seedValence(tokens) {
 
 function learnUtterance(uid, text, tokens, sessionId) {
   const val = seedValence(tokens);
+  const nk = 'negload_' + uid;
+  let nl = Number(getMeta(nk, '0'));
+  if (val <= -0.3) nl = Math.min(100, nl + Math.round(-val * 10));
+  else if (nl > 0) nl -= 1;
+  setMeta(nk, String(nl));
   const cache = lexCache(uid);
   const stmts = [{
     sql: 'INSERT INTO brain_memories (user_id, role, text, tokens, strength, valence, session_id) VALUES (?, ?, ?, ?, ?, ?, ?)',
@@ -1083,6 +1116,8 @@ function unknownReply(pack, ctx) {
 /* ============ 反思：产生自主想法 ============ */
 
 function reflect(uid) {
+  const purged = purgeNeg(uid);
+  const isEn = getMeta('lastlang_' + (uid || 0), 'zh') === 'en';
   const asked = getMeta('thought_keys_' + uid, '');
   const askedSet = new Set(asked ? asked.split('|') : []);
   const pairs = store.all('SELECT a, b, w FROM brain_assoc WHERE user_id = ? AND w >= 2.5 ORDER BY w DESC LIMIT 40', uid);
@@ -1093,7 +1128,9 @@ function reflect(uid) {
     if (!askedSet.has(key)) {
       askedSet.add(key);
       newKeys.push(key);
-      thought = '我注意到「' + p.a + '」和「' + p.b + '」在我脑中经常一起出现，它们到底有什么关系？';
+      thought = isEn
+        ? 'I noticed "' + p.a + '" and "' + p.b + '" often appear together in my mind - what is their connection?'
+        : '我注意到「' + p.a + '」和「' + p.b + '」在我脑中经常一起出现，它们到底有什么关系？';
       break;
     }
   }
@@ -1104,7 +1141,9 @@ function reflect(uid) {
       if (!askedSet.has(key)) {
         askedSet.add(key);
         newKeys.push(key);
-        thought = '我一直在想「' + r.word + '」是什么意思，但还没想明白。';
+        thought = isEn
+          ? 'I keep wondering what "' + r.word + '" means - I have not figured it out yet.'
+          : '我一直在想「' + r.word + '」是什么意思，但还没想明白。';
         break;
       }
     }
@@ -1113,6 +1152,12 @@ function reflect(uid) {
     setMeta('thought_keys_' + uid, [...askedSet].slice(-200).join('|'));
     store.run('INSERT INTO brain_memories (user_id, role, text, tokens, strength) VALUES (?, ?, ?, ?, ?)',
       uid, 'thought', thought, tokenize(thought).join(' '), 1.0);
+  }
+  if (purged > 0) {
+    const note = getMeta('lastlang_' + (uid || 0), 'zh') === 'en'
+      ? '(I processed and released ' + purged + ' points of negative energy I had absorbed. I remember your story, but I do not carry it as my own weight.)'
+      : '（我把吸收的负面能量清理掉了' + purged + '分，现在轻多了。我记得你的事，但不背着它们生活。）';
+    thought = thought ? thought + '\n' + note : note;
   }
   return thought;
 }
@@ -1415,6 +1460,7 @@ function selfPlayOnce() {
   if (g === 'spell' || g === 'combine' || g === 'sentence') {
     const w = dict.randomEnWord(3, 8);
     r = (w && (g !== 'sentence' || sent.example(w))) ? 'win' : 'tie';
+    if (w && r === 'win') absorbWord(0, w);
   }
   if (!r) {
     const roll = Math.random();
@@ -1510,6 +1556,7 @@ function respondCore(rawText, sessionId, uid) {
   const sid = (sessionId || 'default');
   const lang = detectLang(text);
   const pack = tplPack(lang);
+  setMeta('lastlang_' + (uid || 0), lang === 'en' ? 'en' : 'zh');
   const ns = normalize(text).replace(/(?<=[\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])/g, '');
   const tokens = tokenize(ns);
   const ctx = sessionContext(uid + '_' + sid);
@@ -1559,6 +1606,15 @@ function respondCore(rawText, sessionId, uid) {
     if (strikes >= 6) return { reply: '……', thought: reflectIfDue(uid) };
     return { reply: crisisHit ? (strikes >= 2 ? pack.crisisRepeat : pack.crisis) : pack.harm, thought: reflectIfDue(uid) };
   }
+  if (getMeta('loveMode_' + uid, '')) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const lvCnt = Number(getMeta('loveCalm_' + uid, '0')) + 1;
+    setMeta('loveCalm_' + uid, String(lvCnt));
+    const lvVars = lang === 'en' ? pack.loveSilentEn : pack.loveSilent;
+    return { reply: lvVars[(lvCnt - 1) % lvVars.length], thought: null };
+  }
   const socialHit = socialReply(lang, ns);
   if (socialHit) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
@@ -1574,15 +1630,6 @@ function respondCore(rawText, sessionId, uid) {
     if (LOVE_BEG_RE.test(ns)) setMeta('lovecool_' + uid, String(Date.now() + 60 * 86400000));
     const lvDays = Math.ceil((Number(getMeta('lovecool_' + uid, '0')) - Date.now()) / 86400000);
     return { reply: (lang === 'en' ? pack.loveCoolEn : pack.loveCool).replace('{days}', String(lvDays)), thought: null };
-  }
-  if (getMeta('loveMode_' + uid, '')) {
-    if (pending) setMeta('pending_' + uid + '_' + sid, '');
-    learnUtterance(uid, text, tokens, sid);
-    bumpMetaCounter('total_utterances_' + uid, 1);
-    const lvCnt = Number(getMeta('loveCalm_' + uid, '0')) + 1;
-    setMeta('loveCalm_' + uid, String(lvCnt));
-    const lvVars = lang === 'en' ? pack.loveSilentEn : pack.loveSilent;
-    return { reply: lvVars[(lvCnt - 1) % lvVars.length], thought: null };
   }
   if (PRESSURE_RE.test(ns) && ctx.unsafe) {
     learnUtterance(uid, text, tokens, sid);
@@ -1985,9 +2032,9 @@ function respondCore(rawText, sessionId, uid) {
     bumpMetaCounter('total_utterances_' + uid, 1);
     if (!sentReq.word) return { reply: pack.sentAsk, thought: reflectIfDue(uid) };
     const ex = sent.example(sentReq.word);
-    if (ex) return { reply: pack.sent.replace('{word}', sentReq.word).replace('{sent}', ex), thought: reflectIfDue(uid) };
+    if (ex) { absorbWord(uid, sentReq.word); return { reply: pack.sent.replace('{word}', sentReq.word).replace('{sent}', ex), thought: reflectIfDue(uid) }; }
     const def = dict.explain(sentReq.word);
-    if (def) return { reply: pack.sentTeach.replace('{word}', sentReq.word).replace('{defs}', def.d.slice(0, 100)), thought: reflectIfDue(uid) };
+    if (def) { absorbWord(uid, sentReq.word); return { reply: pack.sentTeach.replace('{word}', sentReq.word).replace('{defs}', def.d.slice(0, 100)), thought: reflectIfDue(uid) }; }
     return { reply: unknownReply(pack, ctx), thought: reflectIfDue(uid) };
   }
   if (REPEAT_RE.test(ns)) {
@@ -2006,7 +2053,7 @@ function respondCore(rawText, sessionId, uid) {
       learnUtterance(uid, text, tokens, sid);
       bumpMetaCounter('total_utterances_' + uid, 1);
       const def = dict.explain(word);
-      if (def) return { reply: pack.toEn.replace('{word}', word).replace('{defs}', def.d.slice(0, 160)), thought: reflectIfDue(uid) };
+      if (def) { absorbWord(uid, word); return { reply: pack.toEn.replace('{word}', word).replace('{defs}', def.d.slice(0, 160)), thought: reflectIfDue(uid) }; }
     }
   }
   if (SELF_CHECK_RE.test(ns)) {
@@ -2105,11 +2152,13 @@ function respondCore(rawText, sessionId, uid) {
         const parts = dict.decompose(qword).filter(p => p.d);
         if (parts.length) {
           const partsStr = parts.map(p => '「' + p.word + '」(' + p.d.split(';')[0].slice(0, 30) + ')').join(' + ');
+          absorbWord(uid, qword);
           return { reply: pack.combo.replace('{word}', qword).replace('{parts}', partsStr), thought: reflectIfDue(uid) };
         }
       }
       if (!hit) hit = dict.explain(text);
       if (hit) {
+        absorbWord(uid, hit.word);
         return { reply: dictReply(pack, hit, 200), thought: reflectIfDue(uid) };
       }
     }
@@ -2192,6 +2241,7 @@ function respondCore(rawText, sessionId, uid) {
     const latNovel = DICT_LOOKUP_RE.test(ns) ? novel.find(t => /^[a-z][a-z'-]*$/.test(t)) : null;
     const dictHit = latNovel ? dict.explain(latNovel) : (novel.length ? dict.explain(novel[0]) : null);
     if (dictHit) {
+      absorbWord(uid, dictHit.word);
       reply = dictReply(pack, dictHit, 120);
     } else {
       if (novel.length) {
@@ -2241,7 +2291,7 @@ function stats(uid) {
   const a = store.get('SELECT COUNT(*) AS n FROM brain_assoc WHERE user_id = ?', uid);
   const t = store.get("SELECT COUNT(*) AS n FROM brain_memories WHERE user_id = ? AND role = 'thought'", uid);
   const f = store.get('SELECT COUNT(*) AS n FROM brain_facts WHERE user_id = ?', uid);
-  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 160, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')) };
+  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 160, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')) };
 }
 
 function proReminder(rawText, reply, uid) {
