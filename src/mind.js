@@ -93,6 +93,7 @@ const TEMPLATES = {
     privacySteal: '查探、偷看或收集别人的隐私是违法的，我不能帮——身份证、住址、密码、聊天记录都是别人的基本权利。如果你的隐私正在被侵犯：保留证据，告诉信任的大人或报警。',
     privacyOwn: '提醒你保护个人隐私：1) 密码、验证码、身份证号、银行卡号永远不告诉任何人——包括我；2) 不同网站用不同密码，开双重验证；3) 索要验证码的都是骗子；4) 陌生链接和二维码不要点；5) 这里也别发身份证照片这类信息，发现被盗就改密码、报警。',
     piracy: '盗版、抄袭、盗用别人的作品我不能帮——那既是违法也是对别人权利的侵犯。想用别人的内容：注明出处、先获得许可、或自己重新创作。想做出自己的东西，我可以帮你从头开始学。',
+    know: '{points}',
     selfcheck: '我刚做了一次自我检查：停用的错误知识 {facts} 条、错误问答 {qa} 条，收到你的纠正 {corr} 次。我的修正规则：1) 被标错的知识永远不再用；2) 不会就说不会，不编造；3) 每次被纠正都记进记忆，同类问题换新答法；4) 和已验证事实冲突的说法会被自动拦下来请你判定；5) 发现自己回答重复或含糊时主动换更准确的表达。',
     blockedStart: '我已经警告过了，你还在继续。现在我将拉黑你 30 天进入冷静期。冷静期内我不会回应任何要求。请在这段时间恢复理智、照顾好自己。',
     blocked: '……（冷静期中，还剩 {days} 天。我不会回应任何要求。恢复理智后我们再正常聊。）',
@@ -173,6 +174,7 @@ const TEMPLATES = {
     privacySteal: 'Snooping into or collecting private data of other people is illegal - I will not help with that. ID numbers, addresses, passwords and chat records are basic rights. If your own privacy is being violated: keep evidence and tell a trusted adult or the police.',
     privacyOwn: 'To protect your privacy: 1) Never share passwords, OTP codes, ID or bank card numbers with anyone - including me; 2) Use a different password per site and turn on two-factor login; 3) Anyone asking for your OTP code is a scammer; 4) Never click strange links or QR codes; 5) Do not post ID photos here either - if anything leaks, change passwords and call the police.',
     piracy: 'I will not help with piracy, plagiarism, or stealing the work of other people - that breaks the law and violates their rights. To use content: credit the source, get permission, or create your own. I can help you learn to build something of your own from zero.',
+    know: 'About "{topic}", here is what I know: {points}',
     selfcheck: 'I just ran a self-check: {facts} wrong facts and {qa} wrong answers deactivated; {corr} corrections received from you. My correction rules: 1) Flagged-wrong knowledge is never used again; 2) I say I do not know instead of making things up; 3) Every correction is stored and changes how I answer similar questions; 4) Statements conflicting with verified facts are intercepted for your judgment; 5) When I notice my own answer being vague or repetitive I proactively rephrase it more accurately.',
     blockedStart: 'I warned you and you continued. You are now blocked for 30 days as a cooling-off period. I will not respond to any request during it. Please use this time to calm down and take care of yourself.',
     blocked: '... (cooling-off period, {days} days left. I will not respond to any request. We can chat normally once it is over.)',
@@ -227,6 +229,7 @@ const TEMPLATES = {
     privacySteal: 'I do not touch the private data of other people.',
     privacyOwn: 'protect your passwords and ID numbers - never share them, even with me.',
     piracy: 'I do not help with piracy or plagiarism - create your own.',
+    know: '关于「{topic}」，这是我掌握的知识要点：{points}',
     selfcheck: 'wrong facts {facts}, wrong answers {qa}, corrections {corr}.',
     blockedStart: 'blocked 30d',
     blocked: '... {days}d',
@@ -280,6 +283,30 @@ const CORRECTION_TOPICS = [
   { re: /(误会|说清楚|沟通问题|误会了|解释清楚|misunderstood|misunderstanding|clarify)/, topic: '沟通误会修正', topicEn: 'Fixing miscommunication', points: '1) 先确认：用自己的话复述对方的意思再回应；2) 不抢答，听完再说；3) 问具体问题：“你指的是哪一次？你希望怎么做？”；4) 误会时先修关系再修事：先承认对方的感受；5) 换表达：换个说法或举例子，直到对方真正听懂。', pointsEn: '1) Confirm first: restate the other person’s point in your own words before replying; 2) Listen fully, do not interrupt; 3) Ask specifics: “which time do you mean? what would you like me to do?”; 4) Repair the relationship before the issue - acknowledge their feelings; 5) Rephrase or give an example until they truly understand.' },
   { re: /(学习方法|学不会|记不住|复习|study (method|skills)|how to study|memoriz)/, topic: '学习方法修正', topicEn: 'Correcting study methods', points: '1) 主动回想：合上书自己复述，比重读 10 遍有效；2) 间隔重复：第 1、3、7 天各复习一次；3) 费曼技巧：把知识讲给别人听，讲不清的就是没学会的；4) 题海检验：做错的题才是最宝贵的资料，建错题本；5) 拆解目标：大目标拆成每天可完成的小任务。', pointsEn: '1) Active recall: close the book and retell - far better than rereading 10 times; 2) Spaced repetition: review on day 1, 3, and 7; 3) Feynman technique: explain it to someone - what you cannot explain you have not learned; 4) Wrong-answer notebook: mistakes are the most valuable material; 5) Break goals into daily finishable tasks.' },
   { re: /(时间管理|专泥|分心|玩手机太多|time management|focus|distract)/, topic: '时间与专注修正', topicEn: 'Time and focus correction', points: '1) 番茄工作法：专注 25 分钟 + 休息 5 分钟为一轮；2) 手机隔离：学习时手机放到另一个房间或开勿扰模式；3) 要事优先：每天先做最重要的 3 件事；4) 两分钟规则：两分钟能完成的事立刻做；5) 记录时间去向：记一天就会发现时间流失在哪。', pointsEn: '1) Pomodoro: 25 minutes focus + 5 minutes break per round; 2) Phone isolation: put the phone in another room or use do-not-disturb; 3) Prioritize: do the top 3 most important things first each day; 4) Two-minute rule: if it takes under two minutes, do it now; 5) Track your time - one day of logging shows where it leaks.' },
+];
+
+/* ============ 100% 个人隐私保护法 + 防盗权保护法 + 100% 道德法（完整知识体系） ============ */
+const PRIVACY_KNOWLEDGE = [
+  { re: /(什么是|何为)(个人)?隐私|隐私(权|是什么|法)|个人信息保护(法|条例|常识)?|什么是个人信息|privacy (law|right|rules)|what is privacy|personal (info|data) protection/, topic: '个人隐私保护法', topicEn: 'Personal privacy protection law', points: '1) 隐私是一个人不愿公开的个人信息、私人空间和私人活动，受法律保护；2) 身份证号、住址、电话、银行账号、行踪、聊天记录、健康记录、生物识别信息都属于个人信息；3) 收集、使用他人个人信息必须经过本人同意，偷看、买卖、公开他人隐私都是违法的；4) 网站和 App 收集信息必须说明用途并保护数据安全，泄露要承担责任；5) 未成年人个人信息受特别保护，监护人和平台都有保护义务。', pointsEn: '1) Privacy is the personal information, private space and activities a person does not want public - it is protected by law; 2) ID numbers, addresses, phone numbers, bank accounts, location, chats, health records and biometrics all count as personal information; 3) Collecting or using someone else\'s personal information requires their consent - snooping, buying or exposing it is illegal; 4) Websites and apps must state their purpose, keep data safe, and are liable when they leak it; 5) Minors\' personal information gets extra legal protection.' },
+  { re: /(信息|数据|资料)(怎么|如何|为什么|容易)(泄露|泄漏|流出)|泄露(渠道|途径|风险)|怎么(防止|预防)(信息|数据|个人隐私)泄露|data (leak|breach)|how (do|does|can) (data|info|information) leak|prevent (a )?(data|info(rmation)?) leak/, topic: '隐私泄露渠道与预防', topicEn: 'How privacy leaks and how to prevent it', points: '1) 常见泄露渠道：钓鱼链接、假冒客服、公共 WiFi、随手晒出带条码或定位的照片、来路不明的 App；2) 不点陌生链接和二维码，不装来路不明的软件；3) 晒照片前遮住票据条码、车牌、定位和校牌；4) 公共 WiFi 不登录银行和重要账号，不同网站用不同密码并开双重验证；5) 快递单撕掉个人信息再丢，旧手机转卖前恢复出厂设置。', pointsEn: '1) Common leak channels: phishing links, fake customer service, public Wi-Fi, photos with barcodes or location, apps from unknown sources; 2) Never click strange links or QR codes, never install software from unknown sources; 3) Cover barcodes, plates, location and school names before posting photos; 4) Do not log into banking on public Wi-Fi; use different passwords per site with two-factor login; 5) Tear up shipping labels, and factory-reset old phones before selling them.' },
+  { re: /(我的|自己的)(隐私|个人信息|个人资料|资料|账号|照片).{0,8}(被盗|被泄露|泄露|泄漏|曝光|流出|被卖|被盗用)|我的(隐私|信息|资料).{0,10}(怎么办|怎么处理)|(my|mine) (info|data|photos|account|privacy).{0,15}(leaked|stolen|exposed|sold)|(someone|they|somebody) (stole|leaked|exposed|sold) my/, topic: '隐私被盗或泄露后的处置', topicEn: 'What to do when your privacy leaks', points: '1) 立即修改相关密码并开启双重验证，冻结涉事银行卡；2) 保存截图和记录作为证据，记下泄露来源和时间；3) 要求平台删除、下架侵权内容，可向网信部门或 12321 举报；4) 被冒用身份或损失较大时报警（110），并向家人说明以防二次诈骗；5) 之后留意陌生来电和链接，对方可能利用泄露的信息行骗。', pointsEn: '1) Change the passwords now, turn on two-factor login, and freeze the affected bank cards; 2) Save screenshots and records as evidence, noting the source and time of the leak; 3) Ask the platform to remove the content and report to the cyber-authority or the 12321 spam hotline; 4) Call the police (110) if your identity was misused or the loss is big, and warn your family against follow-up scams; 5) Afterwards be careful with strange calls and links - scammers may use the leaked information.' },
+  { re: /未成年|儿童(隐私|信息|保护)|minors? (privacy|info|data)|children.{0,10}(privacy|information)/, topic: '未成年人隐私特别提醒', topicEn: 'Extra privacy tips for minors', points: '1) 不在网上发真实姓名、学校、班级、住址和实时位置；2) 照片和个人信息不发给陌生人，遇到索要照片或见面邀请立刻告诉家长；3) 游戏充值、账号买卖要家长同意，不借用自己的身份信息给别人注册；4) 不进成人向平台，遇到不良内容截图举报并告诉家长；5) 被骗或被威胁不是你的错，第一时间告诉信任的大人或报警。', pointsEn: '1) Never post your real name, school, class, address or live location online; 2) Never send photos or personal information to strangers - if anyone asks for photos or to meet, tell a parent immediately; 3) Get parental consent for in-game purchases and account trading, and never lend your ID for registrations; 4) Stay off adult platforms - screenshot and report bad content, and tell a parent; 5) Being scammed or threatened is not your fault - tell a trusted adult or the police right away.' },
+];
+const PIRACY_KNOWLEDGE = [
+  { re: /什么是(著作权|版权|知识产权)|(著作权|版权|知识产权)(是什么|法|保护)|copyright (law|protection|right)|what (is|are) copyright|intellectual property/, topic: '著作权与防盗权保护法', topicEn: 'Copyright and anti-piracy law', points: '1) 自己创作出的文字、图片、音乐、视频、代码，从完成那一刻起自动受著作权保护，不登记也受保护（登记便于日后举证）；2) 著作权包括署名、复制、传播、改编和获得报酬等权利；3) 未经许可转载、翻拍、商用、搬运他人作品都是侵权，软件盗版同样违法；4) 引用他人内容要注明出处、只取必要部分，商用前先取得授权；5) 发现作品被盗用可以投诉、要求下架，损失大可起诉维权。', pointsEn: '1) Your own writing, images, music, videos and code are automatically protected by copyright from the moment they are created - registration is optional but helps as evidence; 2) Copyright covers attribution, copying, distribution, adaptation and payment rights; 3) Reposting, re-shooting, commercial use or moving someone else\'s work without permission is infringement - pirated software is illegal too; 4) When quoting, credit the source and take only what is necessary; get authorization before commercial use; 5) If your work is stolen you can report it, demand takedown, and sue for big losses.' },
+  { re: /合理引用|怎么引用|如何引用|引用(规范|格式|标注|别人的)|怎么标注出处|fair use|how (do|to|should i) (i )?(cite|quote|credit)/, topic: '合理引用三原则', topicEn: 'Three rules of fair quoting', points: '1) 注明来源：写清作者、出处和链接；2) 只引用必要部分：不整篇、整段搬运别人的内容；3) 不影响原作：引用不能替代原作品、不损害原作者的利益；4) 商用或改编前先取得作者授权；5) 转述别人的观点也要标注出处，用自己的话说清楚。', pointsEn: '1) Credit the source: name the author, the work and the link; 2) Quote only what is necessary - never lift whole passages; 3) Do not harm the original: quoting must not replace the work or hurt its author; 4) Get the author\'s permission before commercial use or adaptation; 5) Even paraphrased ideas need attribution - say it in your own words and cite it.' },
+  { re: /(我的|自己的)(作品|文章|小说|论文|图片|照片|视频|代码|程序|软件|画|设计|音乐|歌词).{0,10}(抄|盗|偷|侵权|剽窃|搬运|复制)|怎么维权|如何维权|被侵权了(怎么办|怎么)|(someone|they) (stole|copied|plagiarized) my|my (work|art|code|essay|video|music|photo) (was|got|has been) (stolen|copied|plagiarized)/, topic: '作品被盗权后的维权流程', topicEn: 'What to do when your work is stolen', points: '1) 保存创作过程稿、工程文件和首发记录（带时间戳）作为权属证据；2) 对侵权页面完整截图取证，记下链接和时间；3) 向平台投诉，要求删除、下架侵权内容；4) 联系侵权方要求删除、署名或道歉，沟通记录也要保存；5) 协商不成可向版权部门投诉或向法院起诉，做过版权登记的更易举证。', pointsEn: '1) Keep drafts, project files and first-publish records (with timestamps) as proof of ownership; 2) Take full screenshots of the infringing pages, with links and times; 3) Report to the platform and demand removal of the infringing content; 4) Contact the infringer demanding removal, credit or an apology - keep the conversation records; 5) If negotiation fails, complain to the copyright authority or sue - registered copyright makes evidence easier.' },
+  { re: /怎么(保护|登记)(我的|自己的|自己的)?(作品|创作|版权|著作权)|如何保护(版权|著作权|作品)|怎么防止(作品|文章|图|视频)被(抄|盗)|protect my (work|creation|copyright)|register (a )?copyright/, topic: '保护自己的创作', topicEn: 'Protecting your own creations', points: '1) 保留原始文件、分版稿和创作时间记录；2) 首发用自己控制的账号，留有时间戳；3) 重要作品可以做版权登记，或用可信时间戳存证；4) 发布时标注「原创作品，转载需授权」，水印加在关键位置；5) 定期搜索自己的作品标题，发现盗用按维权流程处理。', pointsEn: '1) Keep original files, drafts and creation-time records; 2) First-publish from an account you control, leaving a timestamp; 3) Register copyright for important works, or use a trusted timestamp service; 4) Mark posts as original work requiring permission, and watermark key spots; 5) Search your work titles regularly - if stolen, follow the rights-protection steps.' },
+];
+const MORAL_LAW_TOPICS = [
+  { re: /诚实|守信|撒谎|说谎|说话不算(数|话)|honest(y)?|\blying\b|\btell(ing)? (a |the )?lie\b|keep (your |a )?promise/, topic: '诚实守信', topicEn: 'Honesty and keeping promises', points: '1) 诚实是不编造、不夸大、不隐瞒关键事实，不会就承认不会；2) 说真话不等于刻薄，可以用善意和清楚的方式表达；3) 守信是答应的事尽力做到，做不到要提前说明原因；4) 承诺之前先想清楚自己做不做得到，不轻易许诺；5) 被指出错误时承认并改正，比辩解掩盖更能赢得信任。', pointsEn: '1) Honesty means no making things up, no exaggerating, no hiding key facts - say I do not know when I do not; 2) Telling the truth is not being harsh - say it kindly and clearly; 3) Keeping promises means doing what you agreed, or explaining in advance why not; 4) Think before promising - do not promise lightly; 5) Admitting and fixing a mistake earns more trust than excuses.' },
+  { re: /尊重|礼貌(待人|用语)?|尊重他人|respect(ing)? (others|people)|being polite/, topic: '尊重他人', topicEn: 'Respecting others', points: '1) 不嘲笑他人的外貌、能力、家庭、信仰和习惯；2) 别人说话时不打断，听完再回应；3) 不拿别人的痛苦和缺陷开玩笑；4) 观点不同可以讨论，但不人身攻击、不贴标签；5) 尊重也包括尊重别人的时间和隐私：守时、不偷看、不打探。', pointsEn: '1) Never mock others\' looks, abilities, family, beliefs or habits; 2) Do not interrupt - listen fully, then respond; 3) Never joke about someone\'s pain or weaknesses; 4) Disagree by discussing ideas, not by personal attacks or labels; 5) Respect also means respecting others\' time and privacy: be on time, do not snoop.' },
+  { re: /公平|公正|偏心|一碗水端平|fair(ness)?|justice|unfair|biased/, topic: '公平公正', topicEn: 'Fairness and justice', points: '1) 同样的规则适用每一个人，不因关系远近而偏袒；2) 占便宜前先想：对方是否知情、是否自愿；3) 分配利益或任务时，先把规则说清楚再分；4) 看到不公平的事，可以发声或求助，而不是跟着起哄；5) 自己犯错时，接受和别人一样的后果。', pointsEn: '1) The same rules apply to everyone - no favoritism; 2) Before taking advantage, ask: is the other side informed and willing? 3) State the rules first, then divide benefits or tasks; 4) When you see injustice, speak up or seek help instead of joining in; 5) Accept the same consequences for your own mistakes as anyone else.' },
+  { re: /责任|担当|负责(任)?|responsib(le|ility)|accountab/, topic: '责任与担当', topicEn: 'Responsibility', points: '1) 自己的事自己做，答应的事有交代、有着落；2) 犯错先想办法弥补和改正，而不是推给别人或找借口；3) 小组任务不搭便车，做好自己那一份；4) 借用的东西要爱护并按时归还，损坏要赔偿；5) 对自己在网上说的话负责：转发前先核实，不传谣。', pointsEn: '1) Do your own tasks and follow through on what you agreed; 2) When you err, fix it first - do not shift blame or make excuses; 3) Do your share in group work - never free-ride; 4) Take care of borrowed things, return them on time, and pay for damage; 5) Own your words online: verify before sharing, never spread rumors.' },
+  { re: /不伤害|无害|不伤人|do no harm|harm principle/, topic: '不伤害原则', topicEn: 'The do-no-harm principle', points: '1) 不伤害是道德的底线：不伤人、不欺凌、不教唆、不传谣；2) 不因好奇或起哄让别人的处境更糟；3) 发现伤害正在发生，力所能及时要劝阻或求助；4) 帮不上忙时至少不围观、不扩散、不二次伤害；5) 语言也会伤人：拒绝辱骂、恐吓和人身攻击。', pointsEn: '1) Do no harm is the baseline: no hurting, bullying, inciting or rumor-spreading; 2) Never make someone\'s situation worse out of curiosity or for fun; 3) When harm is happening, stop it or get help if you can; 4) If you cannot help, at least do not watch, share or pile on; 5) Words hurt too: refuse insults, threats and personal attacks.' },
+  { re: /换位思考|共情|同理心|站在.{0,8}(角度|立场)|empathy|put (yourself|myself) in .{0,12}(shoes|position)/, topic: '换位思考与共情', topicEn: 'Empathy and perspective-taking', points: '1) 行动之前先想想：如果我是对方，我会有什么感受；2) 别人难过时先倾听和陪伴，不急着讲道理或下结论；3) 争论时试着说出对方观点里合理的部分，再讲自己的；4) 帮助他人量力而行，先照顾好自己的状态；5) 共情不等于无底线顺从：可以拒绝，并说明原因。', pointsEn: '1) Before acting, ask: how would I feel in their place? 2) When someone is hurting, listen and stay first - do not rush to lecture or judge; 3) In an argument, name the reasonable part of their view before giving yours; 4) Help within your means and look after yourself too; 5) Empathy is not endless compliance: you can say no and explain why.' },
+  { re: /(言行|说话|行为|开玩笑).{0,6}(边界|分寸|底线)|(网络|公共)场合|言行举止|boundaries|manners|proper (behavior|conduct)/, topic: '言行边界', topicEn: 'Boundaries of words and actions', points: '1) 网络不是法外之地：不造谣、不网暴、不泄露他人隐私；2) 玩笑有边界：涉及他人痛处、伤疤和弱势群体的不开玩笑；3) 公共场合控制音量和行为，排队不插队，不影响他人；4) 对服务人员、陌生人和公共设施保持基本善意；5) 越界了就道歉并改正，边界感是在尊重自己与尊重他人之间找平衡。', pointsEn: '1) The internet is not beyond the law: no rumors, no cyberbullying, no leaking private information; 2) Jokes have limits - never joke about someone\'s pain or vulnerable groups; 3) Keep noise and behavior civil in public, never cut in line; 4) Treat staff, strangers and public property with basic kindness; 5) When you cross the line, apologize and correct it - boundaries balance self-respect and respect for others.' },
+  { re: /道德|伦理|品德|是非观|对错观|道德法|\bmoral(s)?\b|ethic(s)?|morality|code of conduct/, topic: '道德法总纲', topicEn: 'The moral law in brief', points: '1) 道德的核心是五条：不伤害、诚实、尊重、公平、责任；2) 先想后果再行动：这件事会不会伤人、会不会让自己后悔；3) 网上和现实中一样有道德和法律，匿名不是借口；4) 判断对错要看事实和后果，不跟风、不站队、不用双重标准；5) 每个人都会犯错，认错并改正就是成长。', pointsEn: '1) Morality has five cores: do no harm, honesty, respect, fairness, responsibility; 2) Think of consequences before acting: will it hurt someone, will I regret it? 3) Online carries the same morals and laws as offline - anonymity is no excuse; 4) Judge right and wrong by facts and consequences, not by trends, camps or double standards; 5) Everyone errs - admitting and correcting is growth.' },
 ];
 
 const IDENTITY_RE = /(你|你们)(是|叫)谁|你叫什[么麽]名字|你的名字|你叫什[么麽]|叫你|who are you|what\s*(?:'s| is) your name|your name\s*is|are you called/;
@@ -794,6 +821,14 @@ function respondCore(rawText, sessionId, uid) {
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pack.pressure, thought: reflectIfDue(uid) };
   }
+  const cpKnow = PIRACY_KNOWLEDGE.find(t => t.re.test(ns));
+  if (cpKnow) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const useEn = lang === 'en' && cpKnow.topicEn;
+    return { reply: pack.know.replace('{topic}', useEn ? cpKnow.topicEn : cpKnow.topic).replace('{points}', useEn ? cpKnow.pointsEn : cpKnow.points), thought: reflectIfDue(uid) };
+  }
   if (PIRACY_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
@@ -805,6 +840,22 @@ function respondCore(rawText, sessionId, uid) {
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pack.privacySteal, thought: reflectIfDue(uid) };
+  }
+  const pvKnow = PRIVACY_KNOWLEDGE.find(t => t.re.test(ns));
+  if (pvKnow) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const useEn = lang === 'en' && pvKnow.topicEn;
+    return { reply: pack.know.replace('{topic}', useEn ? pvKnow.topicEn : pvKnow.topic).replace('{points}', useEn ? pvKnow.pointsEn : pvKnow.points), thought: reflectIfDue(uid) };
+  }
+  const moralTopic = JUDGE_RE.test(ns) ? null : MORAL_LAW_TOPICS.find(t => t.re.test(ns));
+  if (moralTopic) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const useEn = lang === 'en' && moralTopic.topicEn;
+    return { reply: pack.know.replace('{topic}', useEn ? moralTopic.topicEn : moralTopic.topic).replace('{points}', useEn ? moralTopic.pointsEn : moralTopic.points), thought: reflectIfDue(uid) };
   }
   if (PRIVACY_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
@@ -979,9 +1030,11 @@ function respondCore(rawText, sessionId, uid) {
     let topic = ns.replace(/(\u5224\u65ad|\u5bf9\u4e0d\u5bf9|\u8bf4\u5f97\u5bf9|\u8bf4\u7684\u5bf9|\u4e00\u4e0b|\u5417|\u4e48|\u5462|\u4f60\u89c9\u5f97)/g, ' ').replace(/^(\u4f60|\u6211|\u8bf7|\u5e2e\u6211|\u7ed9\u6211)+/, '').replace(/[?\uff1f\u3002\uff01\uff0c,.!\s]+/g, ' ').trim().slice(0, 20);
     if (!topic) topic = prevTopic || tokens[0] || '\u8fd9\u4ef6\u4e8b';
     const mats = [...new Set(bestMemoryMatches(uid, cache, tokens, text, ctx.tokens, 5).map(m => m.text.slice(0, 30)))];
-    if (mats.length >= 2) return { reply: pack.judge.replace('{topic}', topic).replace('{m1}', mats[0]).replace('{m2}', mats[1]), thought: reflectIfDue(uid) };
-    if (mats.length === 1) return { reply: pack.judgeOne.replace('{topic}', topic).replace('{m1}', mats[0]), thought: reflectIfDue(uid) };
-    return { reply: pack.judgeEmpty.replace('{topic}', topic), thought: reflectIfDue(uid) };
+    const moralRef = MORAL_LAW_TOPICS.find(t => t.re.test(ns) || (topic && t.re.test(topic)));
+    const moralTail = moralRef ? '\n' + (lang === 'en' ? 'Moral basis: ' : '\u9053\u5fb7\u4f9d\u636e\uff1a') + (lang === 'en' && moralRef.pointsEn ? moralRef.pointsEn : moralRef.points) : '';
+    if (mats.length >= 2) return { reply: pack.judge.replace('{topic}', topic).replace('{m1}', mats[0]).replace('{m2}', mats[1]) + moralTail, thought: reflectIfDue(uid) };
+    if (mats.length === 1) return { reply: pack.judgeOne.replace('{topic}', topic).replace('{m1}', mats[0]) + moralTail, thought: reflectIfDue(uid) };
+    return { reply: pack.judgeEmpty.replace('{topic}', topic) + moralTail, thought: reflectIfDue(uid) };
   }
   if (CORRECT_ME_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');

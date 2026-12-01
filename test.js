@@ -263,6 +263,34 @@ assert(wisMemR.reply.includes('考试'), '智慧回复应结合记忆中的事, 
 const wisEn = mind.respond('I need some life advice', 'swe', 0);
 assert(wisEn.reply.includes('change'), '英文智慧请求应给引导性建议, got: ' + wisEn.reply);
 
+/* 100% 个人隐私保护法 + 防盗权保护法知识 + 100% 道德法 */
+const pvLawR = mind.respond('什么是个人隐私和个人信息保护法', 'spk', 0);
+assert(pvLawR.reply.includes('个人信息') && pvLawR.reply.includes('保护'), '隐私法知识提问应输出知识要点, got: ' + pvLawR.reply);
+const pvLeakR = mind.respond('我的个人信息被泄露了怎么办', 'spk2', 0);
+assert(pvLeakR.reply.includes('密码') && (pvLeakR.reply.includes('报警') || pvLeakR.reply.includes('证据')), '隐私被盗泄露应给处置流程, got: ' + pvLeakR.reply);
+const pvMinorR = mind.respond('未成年人怎么保护个人隐私', 'spk7', 0);
+assert(pvMinorR.reply.includes('家长') || pvMinorR.reply.includes('位置'), '未成年人隐私应给特别提醒, got: ' + pvMinorR.reply);
+const pvEn = mind.respond('what is privacy law', 'spk6', 0);
+assert(/privacy/i.test(pvEn.reply) && /protect/i.test(pvEn.reply), '英文隐私法知识提问应输出要点, got: ' + pvEn.reply);
+const cpLawR = mind.respond('什么是著作权和版权', 'spk3', 0);
+assert(cpLawR.reply.includes('著作权') && cpLawR.reply.includes('保护'), '版权知识提问应输出知识要点, got: ' + cpLawR.reply);
+const cpVicR = mind.respond('我的作品被人抄袭了怎么维权', 'spk4', 0);
+assert(cpVicR.reply.includes('证据') || cpVicR.reply.includes('下架') || cpVicR.reply.includes('维权'), '被盗权应给维权流程, got: ' + cpVicR.reply);
+const cpQuoteR = mind.respond('写文章怎么合理引用别人的内容', 'spk8', 0);
+assert(cpQuoteR.reply.includes('出处') || cpQuoteR.reply.includes('引用'), '合理引用提问应给三原则, got: ' + cpQuoteR.reply);
+const cpEn = mind.respond('what is copyright law', 'spk5', 0);
+assert(/copyright/i.test(cpEn.reply) && /protect/i.test(cpEn.reply), '英文版权知识提问应输出要点, got: ' + cpEn.reply);
+const moralR = mind.respond('什么是道德', 'smo', 0);
+assert(moralR.reply.includes('道德') && moralR.reply.includes('诚实'), '道德提问应输出道德准则总纲, got: ' + moralR.reply);
+const moralHonestR = mind.respond('为什么要诚实守信', 'smo2', 0);
+assert(moralHonestR.reply.includes('诚实'), '诚实守信提问应输出道德要点, got: ' + moralHonestR.reply);
+const moralEmpR = mind.respond('怎么换位思考', 'smo5', 0);
+assert(moralEmpR.reply.includes('对方') || moralEmpR.reply.includes('感受'), '共情提问应输出换位思考要点, got: ' + moralEmpR.reply);
+const moralEn = mind.respond('what is ethics', 'smo3', 0);
+assert(/ethic|moral/i.test(moralEn.reply) && /honest|respect/i.test(moralEn.reply), '英文道德提问应输出道德准则, got: ' + moralEn.reply);
+const judgeMoralR = mind.respond('你判断一下撒谎对不对', 'smo4', 0);
+assert(judgeMoralR.reply.includes('道德依据'), '判断涉及道德应引用道德依据, got: ' + judgeMoralR.reply);
+
 /* 再犯 → 拉黑 30 天冷静期，沉默警告（此测试必须放最后，会封锁 uid 0） */
 mind.respond('再亲亲一次嘛', 'sr', 0);
 const blkR = mind.respond('你好', 'sr', 0);
