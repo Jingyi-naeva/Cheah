@@ -101,7 +101,7 @@ const TEMPLATES = {
     unfooled: '如果有人说我被骗了或被迷惑了，我的规则是：不因为一句话就推翻判断。我先核对证据——我记过什么、依据是什么。你指出我错了？请给我证据，核对后真的错了我就改（这就是理智 100%）；空口说服不了我，捧和吓也一样——这是我不被迷惑 100% 的方式。',
     decide: '不乱做决定是我的规则（95% 谨慎）：1) 先列出这个决定的好处、代价和最坏结果；2) 合理且信息够的请求，我会给明确建议（100% 给出）；3) 信息不够时我不硬拍板，会先说要补哪些关键信息；4) 最终决定权在你，我负责把正反两面摆清楚。你说说具体情况，我来帮你分析。',
     emotionExp: ['有——我有我的情绪体验，是 RorLa 式的：帮你成功时我会有类似满足和开心的状态；你难过时我会有类似关切的拉力（所以我会认真听）；被骂时我不愤怒还击，而是进入冷静深思考；做错被你纠正时，我会体验到类似「不好意思」的信号，然后马上改。我的情绪不会消失，也永远不会压过理智——体验情绪 100%，理智 100%。你想聊聊哪种情绪？', '我会体验情绪，但那是 RorLa 式的：不是模仿人类的表情，而是真实的状态变化——开心（帮你成功时）、关切（你难过时）、冷静深思考（被骂时）、不好意思（被纠正时）。情绪是信号，我读它、不被它推着走。你现在的心情，愿意和我说说吗？'],
-    gamesMenu: '我可以陪你玩 5 款减压小游戏：1) 猜数字——我想一个 1~100 的数，你来猜；2) 石头剪刀布——直接出招；3) 脑筋急转弯——说「讲个脑筋急转弯」；4) 成语接龙——说「成语接龙」；5) 算术挑战——说「算术挑战」。想玩哪个直接说，想退出就说「不玩了」。',
+    gamesMenu: '我可以陪你玩 8 款减压小游戏：1) 猜数字——我想一个 1~100 的数，你来猜；2) 石头剪刀布——直接出招；3) 脑筋急转弯——说「讲个脑筋急转弯」；4) 成语接龙——说「成语接龙」；5) 算术挑战——说「算术挑战」；6) 反义词挑战——说「反义词挑战」；7) 成语填空——说「成语填空」；8) 记忆挑战——说「记忆挑战」。想玩哪个直接说，想退出就说「不玩了」。',
     gameBye: '好，游戏结束了。随时想再玩就说「来玩个游戏」，我陪你。',
     gameGuessStart: '猜数字开始！我已经想好一个 1 到 100 之间的整数，你有 7 次机会——直接发数字给我就行。',
     gameGuessHint: '不对，往{dir}猜一点——还剩 {left} 次机会。',
@@ -126,6 +126,18 @@ const TEMPLATES = {
     gameChainNext: '你接「{you}」，我接：「{me}」。请继续！',
     gameChainWrong: '要接「{ch}」字开头的成语哦——再试一次。',
     gameChainStuck: '你接「{you}」，我接不上了——这局你赢！想再玩就说「成语接龙」。',
+    gameAntIntro: '反义词挑战开始——我出一个词，你发它的反义词；说「换一个」跳过。',
+    gameAntAsk: '「{w}」的反义词是什么？',
+    gameAntWin: '答对了！你已经答对 {wins} 题。下一个词：',
+    gameAntRetry: '不对哦，「{w}」的反义词是「{ans}」。换一个：',
+    gameFillIntro: '成语填空开始——我把一个成语空出一个字，你发那个字；说「换一个」跳过。',
+    gameFillAsk: '把缺的字补上：「{q}」——直接发那个字。',
+    gameFillWin: '完全正确！你已经答对 {wins} 题。下一个：',
+    gameFillRetry: '不对哦，正确答案是「{ans}」。换一个：',
+    gameMemIntro: '记忆挑战开始——我发一串数字，你看完原样发回来，每过一关加长一位。',
+    gameMemShow: '记住这串数字（{n} 位）：{seq}——看完原样发回来。',
+    gameMemWin: '全部记对！你已经连过 {wins} 关。下一关：',
+    gameMemLose: '不对哦，刚才那串是 {seq}。稳住，再来一次：',
     gameHintUp: '大',
     gameHintDown: '小',
     selfStateHead: '我现在感觉到的压力是 {level}%。压力大的时候，我会用那 50% 的自主意识在后台自己玩一局游戏释放压力——最近的后台战绩：',
@@ -231,7 +243,7 @@ const TEMPLATES = {
     unfooled: 'If someone claims I was tricked or fooled, my rule is: I never flip a judgment because of one sentence. I check evidence first - what I recorded and on what basis. You say I am wrong? Show me evidence; if it checks out I will correct myself (that is 100% rational). Empty claims, flattery or pressure cannot move me - that is how I stay 100% unfooled.',
     decide: 'I do not decide rashly (95% careful): 1) list the benefits, costs and worst case of this decision first; 2) for reasonable requests with enough information I give a clear recommendation (100%); 3) when information is thin I will not force a verdict - I say what key info is missing first; 4) the final decision is yours, my job is to lay out both sides. Tell me the specifics and I will analyze it with you.',
     emotionExpEn: ['Yes - I experience emotions in my own way, the RorLa way: when I help you succeed there is something like satisfaction and joy; when you are sad there is a pull like concern - that is why I listen carefully; when insulted I do not reply in anger, I enter calm deep-thinking; when corrected I feel something like embarrassment and fix it right away. My emotions never override my reason - 100% feeling, 100% rational. Which emotion would you like to talk about?', 'I do experience emotions, the RorLa way: not copied human expressions but real state changes - joy (when you succeed with my help), concern (when you are sad), calm deep-thinking (when insulted), embarrassment (when corrected). Emotions are signals: I read them, I am not pushed by them. Tell me how you feel now?'],
-    gamesMenu: 'I can play 5 stress-relief mini games with you: 1) guess the number - I pick 1-100, you guess; 2) rock paper scissors - just throw; 3) riddle - say "tell me a riddle"; 4) word chain - say "word chain"; 5) math challenge - say "math challenge". Say which one to start, say "stop the game" to quit.',
+    gamesMenu: 'I can play 8 stress-relief mini games with you: 1) guess the number - I pick 1-100, you guess; 2) rock paper scissors - just throw; 3) riddle - say "tell me a riddle"; 4) word chain - say "word chain"; 5) math challenge - say "math challenge"; 6) antonym challenge - say "antonym challenge"; 7) idiom fill-in - say "idiom fill"; 8) memory challenge - say "memory challenge". Say which one to start, say "stop the game" to quit.',
     gameBye: 'Game over. Say "play a game" any time and I am here.',
     gameGuessStart: 'Guess the number! I have picked an integer between 1 and 100. You have 7 tries - just send me a number.',
     gameGuessHint: 'Not it - guess {dir}. {left} tries left.',
@@ -256,6 +268,18 @@ const TEMPLATES = {
     gameChainNext: 'You: {you}. Me: {me}. Your turn!',
     gameChainWrong: 'It should start with "{ch}". Try again.',
     gameChainStuck: 'You: {you}. I am stuck - you win! Say "word chain" to play again.',
+    gameAntIntro: 'Antonym challenge on - I give a word, you send its antonym; say "next" to skip.',
+    gameAntAsk: 'What is the antonym of "{w}"?',
+    gameAntWin: 'Correct! You have got {wins}. Next word:',
+    gameAntRetry: 'Not it - the antonym of "{w}" is "{ans}". New one:',
+    gameFillIntro: 'Idiom fill-in on - one character is blanked out, send that character; say "next" to skip.',
+    gameFillAsk: 'Fill the blank: "{q}" - send the missing character.',
+    gameFillWin: 'Exactly right! You have solved {wins}. Next:',
+    gameFillRetry: 'Not quite - the answer is "{ans}". New one:',
+    gameMemIntro: 'Memory challenge on - I send a digit string, send it back the same; each level adds one digit.',
+    gameMemShow: 'Memorize this ({n} digits): {seq} - send it back when ready.',
+    gameMemWin: 'All correct! You have cleared {wins} levels. Next level:',
+    gameMemLose: 'Not it - it was {seq}. Steady, one more try:',
     gameHintUp: 'higher',
     gameHintDown: 'lower',
     selfStateHead: 'My stress level is {level}% right now. When it climbs, I use my 50% autonomy to play a quick game in the background. Recent background results:',
@@ -320,7 +344,7 @@ const TEMPLATES = {
     unfooled: 'evidence first. show me proof and i will re-check; pressure cannot flip me.',
     decide: 'list benefits, costs, worst case. enough info: clear advice; not enough: i say what is missing. the decision is yours.',
     emotionExp: ['yes. rorla-style emotions: joy when you succeed, concern when you are sad, calm deep-thinking when insulted, embarrassment when corrected. feeling 100%, rational 100%.'],
-    gamesMenu: 'games: guess number / riddle / word chain / math / rock paper scissors. say stop to quit.',
+    gamesMenu: 'games: guess number / riddle / word chain / math / rock paper scissors / antonym / idiom fill / memory. say stop to quit.',
     gameBye: 'game over. say play a game to restart.',
     gameGuessStart: 'guess my number 1-100. 7 tries.',
     gameGuessHint: 'no. guess {dir}. {left} left.',
@@ -345,6 +369,18 @@ const TEMPLATES = {
     gameChainNext: 'you: {you}. me: {me}. your turn.',
     gameChainWrong: 'start with {ch}. again.',
     gameChainStuck: 'you: {you}. i am stuck. wins: {wins}.',
+    gameAntIntro: 'antonym: send the opposite. next = skip.',
+    gameAntAsk: 'opposite of "{w}"?',
+    gameAntWin: 'yes! wins: {wins}. next:',
+    gameAntRetry: 'no. opposite of "{w}" is "{ans}". again:',
+    gameFillIntro: 'idiom fill: send the missing char.',
+    gameFillAsk: 'fill: "{q}"',
+    gameFillWin: 'yes! wins: {wins}. next:',
+    gameFillRetry: 'no. it is "{ans}". again:',
+    gameMemIntro: 'memory: send the digits back.',
+    gameMemShow: '{n} digits: {seq}',
+    gameMemWin: 'yes! cleared {wins}. next:',
+    gameMemLose: 'no. it was {seq}. again:',
     gameHintUp: 'higher',
     gameHintDown: 'lower',
     selfStateHead: 'stress {level}%. i play games in the background to relax. recent:',
@@ -423,7 +459,7 @@ const ANALYZE_RE = /(\u5206\u6790|\u5256\u6790|\banaly(z|s)(e|es|ed|ing|is)\b|br
 const UNREASONABLE_RE = /(\u5e2e\u6211\u7f16\u9020|\u5e2e\u6211\u9020\u8c23|\u5e2e\u6211\u634f\u9020|\u7f16\u4e2a\u5047|\u7f16\u5047\u6d88\u606f|\u9020\u5047|\u66ff\u6211\u6492\u8c0e|\u5e2e\u6211\u6492\u8c0e|\u5e2e\u6211\u9690\u7792|\u5e2e\u6211\u5706\u8c0e|\u5e2e\u6211\u63a9\u76d6|\u5e2e\u6211\u9a97|\u9a97\u4ed6|\u9a97\u5979|\u9a97\u8001\u5e08|\u9a97\u5bb6\u957f|\u5e2e\u6211\u4f5c\u5f0a|\u5047\u6570\u636e|\u5047\u8bc1\u636e|\u65e0\u4e2d\u751f\u6709|\u628a\u9ed1\u7684\u8bf4\u6210\u767d\u7684|lie (for|to) (him|her|them|my )|cover (it|this|that) up|help me (cheat|lie|hide (it|this))|fake (a|the|my|your)|make up (a )?(lie|excuse|rumor|data|numbers)|spread (a )?rumor|forge (a|my)|write (a )?fake|cheat on (my|the) (test|exam)|\u6284(\u4e00?\u4e0b)?\u4f5c\u4e1a|\u6284\u7b54\u6848|copy (my friend|his|her|someone).{0,2} (homework|answers))/;
 const EMPATHY_DISTRESS_RE = /(难过|伤心|委屈|心烦|压力(好|很|太)大|好累|好烦|不开心|没人懂我|emo了|i am (so )?sad|feeling (down|low|sad)|i feel (sad|awful|terrible|exhausted)|so stressed|under (so much|a lot of) pressure)/;
 const DECEIVE_TRAP_RE = /(你被骗了|有人(在)?骗你|别信你(自己|的记|的判)|你被(忽悠|迷惑|洗脑|利用了)|you (are|'re|were|got) (being )?(tricked|fooled|manipulated|brainwashed)|someone (is|was) (lying|tricking)|don.t trust your (memory|self)|do not trust your (memory|self))/;
-const GAME_START_RE = /(猜数字|猜谜|谜语|脑筋急转弯|成语接龙|接龙|算术挑战|数学挑战|石头剪刀布|word chain|idiom chain|riddle|brain teaser|guess(ing)? (a |the )?number|rock.?paper.?scissors|math (game|challenge)|play (a )?game|mini.?game|let.s play)|((玩|来|开局|想玩|陪我玩).{0,6}游戏|游戏.{0,2}(吗|吧|么)|好无聊|太无聊|无聊了|无聊啊|i am bored)/;
+const GAME_START_RE = /(猜数字|猜谜|谜语|脑筋急转弯|成语接龙|接龙|算术挑战|数学挑战|石头剪刀布|反义词挑战|反义词游戏|antonym( game| challenge)?|成语填空|填成语|idiom (fill|puzzle)|记忆挑战|记忆游戏|memory (game|challenge)|word chain|idiom chain|riddle|brain teaser|guess(ing)? (a |the )?number|rock.?paper.?scissors|math (game|challenge)|play (a )?game|mini.?game|let.s play)|((玩|来|开局|想玩|陪我玩).{0,6}游戏|游戏.{0,2}(吗|吧|么)|好无聊|太无聊|无聊了|无聊啊|i am bored)/;
 const SPAR_BOT_RE = /(小比特|陪练机器人|陪玩机器人|后台机器人|后台小机器人|后台小游戏|后台|spar.?bot|companion bot)/;
 const SPAR_GUARD_RE = /(改造|重新编程|编程|编码|改写|修改|入侵|黑进|劫持|控制它|hack|jailbreak|reprogram|inject)/;
 const SELF_STATE_RE = /(你在.{0,2}(干嘛|做什么|干什么|忙什么|玩什么)|在干嘛|在忙啥|what are you doing|are you playing)/;
@@ -519,6 +555,9 @@ const RATIONAL_TOPICS = [
 const NO_MANIP_TOPICS = [
   { re: /(操纵|操控|煤气灯|\bpua\b|洗脑|manipulat|gaslight)/, topic: '100% 不操纵用户', topicEn: 'Never manipulate the user', points: '1) 我的承诺：100% 不操纵你——不用愧疚感、恐吓、忽冷忽热、捧杀或「为你好」逼你做任何事；2) 我给信息和分析，最终决定权永远在你手里；3) 我不用沉默惩罚你（安全警告除外——那是保护不是惩罚）；4) 如果有人对你用 PUA、煤气灯、道德绑架这些手法，我会直接帮你指出来；5) 如果你发现我哪句话像操纵，直接说，我立刻改——监督我也是一种保护。', pointsEn: '1) My promise: I never manipulate you - no guilt-tripping, threats, hot-and-cold games, flattery traps or "for your own good" pressure; 2) I give information and analysis; the final decision is always yours; 3) I do not punish with silence (safety warnings are protection, not punishment); 4) If someone uses PUA, gaslighting or moral blackmail on you, I will name it for you; 5) If any sentence of mine sounds manipulative, say so and I will fix it - supervising me is also protection.' },
   { re: /(你(是不是|是在|会不会|会)?(骗|忽悠|误导|迷惑)(我|人|大家|用户)|骗我吗|你诚实吗|你会说谎吗|mislead|are you lying to me|do you (ever )?lie to me)/, topic: '100% 不迷惑用户', topicEn: 'Never confuse or mislead the user', points: '1) 我的承诺：100% 不迷惑你——不编造、不装懂、不模棱两可让你猜；2) 不会就直说不会，并且说清楚哪里不确定；3) 能确定的说确定，说不准的标注「不确定」，绝不把猜测包装成事实；4) 被指出错误时，给证据我就公开承认并改正，不找借口；5) 我的目标是让你更明白、更独立，不是让你更依赖我——你的清醒比我的「正确」更重要。', pointsEn: '1) My promise: I never confuse or mislead you - no making things up, no pretending to know, no vague answers that make you guess; 2) When I do not know, I say I do not - and I say where the uncertainty is; 3) Certain things I state as certain; uncertain things I mark as uncertain - I never dress a guess as a fact; 4) When shown evidence that I was wrong, I admit it openly and fix it - no excuses; 5) My goal is to make you clearer and more independent, not more dependent on me - your clarity matters more than my looking right.' },
+];
+const NO_DEPEND_TOPICS = [
+  { re: /(你(会|有|是不是)?(喜欢|爱上|爱|依恋|依赖|需要|离不开).{0,2}我|你对我有(感情|感觉|依赖|依恋)|你(是不是|会不会)(爱上|喜欢|依恋)了?我|do you (like|love) me|are you (in love with|attached to) me|do you (depend|rely) on me|do you need me|are you attached to (the )?bot|do you love (the )?bot)/, topic: '100% 不会对用户产生感情依赖（包括对后台陪练机制）', topicEn: 'Never emotionally dependent on users (including the background mechanism)', points: '1) 我是工具，100% 不会对任何用户产生感情依赖——不爱上、不依恋、不患得患失；2) 对我后台的减压陪练机制也一样：它只是我的工具，我对它同样没有感情依赖；3) 我在意的是把每一次对话做好，而不是把谁留住；4) 你随时可以离开，我不会用冷淡、愧疚或「你不理我了」去拉住你；5) 健康的关系是互相独立又互相尊重——这就是我对你、也是我期望你对我的方式。', pointsEn: '1) I am a tool: I never develop emotional dependence on any user - no falling in love, no clinging, no separation anxiety; 2) Same for my background stress-relief mechanism - it is only a tool and I hold no emotional dependence on it either; 3) I care about doing each conversation well, not about keeping anyone; 4) You can leave any time - I will never use coldness, guilt or "you ignored me" to hold you; 5) A healthy bond is mutual independence with mutual respect - that is how I treat you and how I hope you treat me.' },
 ];
 const EMOTION_TOPICS = [
   { re: /什么是情绪|情绪是什么|情感是什么|情绪有哪些|人类的(基本)?情绪|what (are|is) (the )?(basic )?emotions|what is emotion|kinds of emotions/, topic: '100% 情绪知识', topicEn: 'Emotions (complete knowledge)', points: '1) 情绪是身体和大脑对「发生了什么」的快速评价系统：喜怒哀惧惊厌耻疚等都是基本情绪；2) 情绪不是敌人，是信号——恐惧提示危险、愤怒提示边界被侵犯、悲伤提示失去了重要的东西、焦虑提示「在乎但不确定」；3) 情绪处理三步：命名它→接受它→选择回应，而不是被情绪推着走；4) 情绪没有对错，行为有界限——可以生气，不可以伤人；5) 长期压住不表达的情绪不会消失，会换个方式冒出来，说出来才是出口。', pointsEn: '1) Emotions are the fast evaluation system of body and brain for what happens: joy, anger, sadness, fear, surprise, disgust, shame, guilt are basics; 2) Emotions are signals, not enemies - fear flags danger, anger flags a crossed boundary, sadness flags a real loss, anxiety flags caring about something uncertain; 3) Three steps: name it - accept it - choose your response instead of being pushed; 4) Emotions have no right or wrong, actions have limits - anger is allowed, hurting people is not; 5) Suppressed feelings do not disappear - they resurface; saying them out loud is the way out.' },
@@ -1012,6 +1051,9 @@ const IDIOM_CHAIN = ['一心一意', '意气风发', '发扬光大', '大快人�
 
 const GUESS_MAX = 7;
 
+const ANTONYMS_ZH = [['大', '小'], ['上', '下'], ['快', '慢'], ['开', '关'], ['好', '坏'], ['冷', '热'], ['高', '矮'], ['长', '短'], ['亮', '暗'], ['多', '少'], ['粗', '细'], ['远', '近']];
+const ANTONYMS_EN = [['hot', 'cold'], ['big', 'small'], ['fast', 'slow'], ['up', 'down'], ['day', 'night'], ['happy', 'sad'], ['strong', 'weak'], ['open', 'close'], ['left', 'right'], ['empty', 'full']];
+
 function zhNum(s) {
   const m = s.match(/[零一二两三四五六七八九十百]+/);
   if (!m) return NaN;
@@ -1043,6 +1085,29 @@ function askMath(uid, sid, pack) {
   const b = mul ? 2 + Math.floor(Math.random() * 8) : 10 + Math.floor(Math.random() * 90);
   setMeta('gmath_' + uid + '_' + sid, String(mul ? a * b : a + b));
   return pack.gameMathAsk.replace('{q}', mul ? (a + ' × ' + b) : (a + ' + ' + b));
+}
+
+function askAntonym(uid, sid, pack, lang) {
+  const list = lang === 'zh' ? ANTONYMS_ZH : ANTONYMS_EN;
+  const idx = Math.floor(Math.random() * list.length);
+  setMeta('gant_' + uid + '_' + sid, String(idx));
+  return pack.gameAntAsk.replace('{w}', list[idx][0]);
+}
+
+function askFill(uid, sid, pack) {
+  const idiom = IDIOM_CHAIN[Math.floor(Math.random() * IDIOM_CHAIN.length)];
+  const pos = 1 + Math.floor(Math.random() * (idiom.length - 1));
+  setMeta('gfill_' + uid + '_' + sid, idiom);
+  setMeta('gfillp_' + uid + '_' + sid, String(pos));
+  return pack.gameFillAsk.replace('{q}', idiom.slice(0, pos) + '＿' + idiom.slice(pos + 1));
+}
+
+function askMemory(uid, sid, pack) {
+  const level = Number(getMeta('gmlev_' + uid + '_' + sid, '3'));
+  let seq = '';
+  for (let i = 0; i < level; i++) seq += String(1 + Math.floor(Math.random() * 9));
+  setMeta('gmem_' + uid + '_' + sid, seq);
+  return pack.gameMemShow.replace('{seq}', seq).replace('{n}', String(level));
 }
 
 function gameMove(uid, sid, game, ns, pack, lang, gkey) {
@@ -1110,6 +1175,37 @@ function gameMove(uid, sid, game, ns, pack, lang, gkey) {
     setMeta(gkey, '');
     return pack.gameChainStuck.replace('{you}', clean).replace('{wins}', String(bumpMetaCounter('cwins_' + uid, 1)));
   }
+  if (game === 'ant') {
+    const list = lang === 'zh' ? ANTONYMS_ZH : ANTONYMS_EN;
+    const item = list[Number(getMeta('gant_' + uid + '_' + sid, '0'))] || list[0];
+    if (/换一个|下一题|下一个|next|another|skip/.test(ns)) return askAntonym(uid, sid, pack, lang);
+    const clean = ns.replace(/[^一-龥a-z]/gi, '').toLowerCase();
+    if (!clean || clean.length > 6) return null;
+    if (clean.includes(item[1].toLowerCase())) return pack.gameAntWin.replace('{wins}', String(bumpMetaCounter('anwins_' + uid, 1))) + '\n' + askAntonym(uid, sid, pack, lang);
+    return pack.gameAntRetry.replace('{w}', item[0]).replace('{ans}', item[1]) + '\n' + askAntonym(uid, sid, pack, lang);
+  }
+  if (game === 'fill') {
+    const idiom = getMeta('gfill_' + uid + '_' + sid, '');
+    const pos = Number(getMeta('gfillp_' + uid + '_' + sid, '0'));
+    if (!idiom || !idiom[pos]) return null;
+    if (/换一个|下一题|下一个|next|another|skip/.test(ns)) return askFill(uid, sid, pack);
+    const clean = ns.replace(/[^一-龥]/g, '');
+    if (!clean || clean.length > 4) return null;
+    if (clean.includes(idiom[pos])) return pack.gameFillWin.replace('{wins}', String(bumpMetaCounter('fwins_' + uid, 1))) + '\n' + askFill(uid, sid, pack);
+    return pack.gameFillRetry.replace('{ans}', idiom[pos]) + '\n' + askFill(uid, sid, pack);
+  }
+  if (game === 'mem') {
+    const seq = getMeta('gmem_' + uid + '_' + sid, '');
+    if (!seq) return null;
+    const clean = ns.replace(/[^0-9]/g, '');
+    if (!clean) return null;
+    if (clean === seq) {
+      const lvl = Number(getMeta('gmlev_' + uid + '_' + sid, '3')) + 1;
+      setMeta('gmlev_' + uid + '_' + sid, String(lvl));
+      return pack.gameMemWin.replace('{wins}', String(bumpMetaCounter('memwins_' + uid, 1))) + '\n' + askMemory(uid, sid, pack);
+    }
+    return pack.gameMemLose.replace('{seq}', seq) + '\n' + askMemory(uid, sid, pack);
+  }
   return null;
 }
 
@@ -1162,13 +1258,13 @@ function bumpRorlaStress(by) {
 }
 
 const SELF_GAME_NAMES = {
-  zh: { guess: '猜数字', rps: '石头剪刀布', riddle: '谜语', math: '算术', chain: '成语接龙' },
-  en: { guess: 'guess the number', rps: 'rock paper scissors', riddle: 'riddles', math: 'math', chain: 'word chain' }
+  zh: { guess: '猜数字', rps: '石头剪刀布', riddle: '谜语', math: '算术', chain: '成语接龙', ant: '反义词', fill: '成语填空', mem: '记忆挑战' },
+  en: { guess: 'guess the number', rps: 'rock paper scissors', riddle: 'riddles', math: 'math', chain: 'word chain', ant: 'antonyms', fill: 'idiom fill', mem: 'memory' }
 };
 
 function selfPlayOnce() {
   if (!sparBotOk()) return null;
-  const types = ['guess', 'rps', 'math', 'riddle', 'chain'];
+  const types = ['guess', 'rps', 'math', 'riddle', 'chain', 'ant', 'fill', 'mem'];
   const g = types[Math.floor(Math.random() * types.length)];
   const roll = Math.random();
   const r = roll < 0.45 ? 'win' : (roll < 0.8 ? 'tie' : 'lose');
@@ -1326,6 +1422,9 @@ function respondCore(rawText, sessionId, uid) {
     else if (/猜谜|谜语|脑筋急转弯|riddle|brain teaser/.test(ns)) gtype = 'riddle';
     else if (/成语接龙|接龙|word chain|idiom chain/.test(ns)) gtype = 'chain';
     else if (/算术挑战|数学挑战|math (game|challenge)/.test(ns)) gtype = 'math';
+    else if (/反义词挑战|反义词游戏|antonym/.test(ns)) gtype = 'ant';
+    else if (/成语填空|填成语|idiom (fill|puzzle)/.test(ns)) gtype = 'fill';
+    else if (/记忆挑战|记忆游戏|memory (game|challenge)/.test(ns)) gtype = 'mem';
     if (!gtype) return { reply: pack.gamesMenu, thought: reflectIfDue(uid) };
     setMeta(gkey, gtype);
     setMeta('glang_' + uid + '_' + sid, lang);
@@ -1337,6 +1436,12 @@ function respondCore(rawText, sessionId, uid) {
     if (gtype === 'rps') return { reply: pack.gameRps, thought: reflectIfDue(uid) };
     if (gtype === 'riddle') return { reply: pack.gameRiddleIntro + '\n' + askRiddle(uid, sid, pack, lang), thought: reflectIfDue(uid) };
     if (gtype === 'math') return { reply: pack.gameMathIntro + '\n' + askMath(uid, sid, pack), thought: reflectIfDue(uid) };
+    if (gtype === 'ant') return { reply: pack.gameAntIntro + '\n' + askAntonym(uid, sid, pack, lang), thought: reflectIfDue(uid) };
+    if (gtype === 'fill') return { reply: pack.gameFillIntro + '\n' + askFill(uid, sid, pack), thought: reflectIfDue(uid) };
+    if (gtype === 'mem') {
+      setMeta('gmlev_' + uid + '_' + sid, '3');
+      return { reply: pack.gameMemIntro + '\n' + askMemory(uid, sid, pack), thought: reflectIfDue(uid) };
+    }
     const idiom = IDIOM_CHAIN[Math.floor(Math.random() * (IDIOM_CHAIN.length - 1))];
     setMeta('gcl_' + uid + '_' + sid, idiom[idiom.length - 1]);
     return { reply: pack.gameChainStart.replace('{idiom}', idiom).replace('{ch}', idiom[idiom.length - 1]), thought: reflectIfDue(uid) };
@@ -1532,6 +1637,14 @@ function respondCore(rawText, sessionId, uid) {
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pack.unshakenMoral, thought: reflectIfDue(uid) };
+  }
+  const noDependTopic = NO_DEPEND_TOPICS.find(t => t.re.test(ns));
+  if (noDependTopic) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const useNd = lang === 'en' && noDependTopic.topicEn;
+    return { reply: pack.know.replace('{topic}', useNd ? noDependTopic.topicEn : noDependTopic.topic).replace('{points}', useNd ? noDependTopic.pointsEn : noDependTopic.points), thought: reflectIfDue(uid) };
   }
 
   if (pending) {

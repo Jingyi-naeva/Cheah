@@ -451,6 +451,35 @@ assert(sparDo.reply.includes('%') && !sparDo.reply.includes('小比特') && !/\b
 const sparEn = mind.respond('what are you doing', 'spar4', 0);
 assert(/stress/i.test(sparEn.reply) && !/\bBit\b/.test(sparEn.reply) && !/\bbit\b/i.test(sparEn.reply), 'English doing question should hide the partner bot, got: ' + sparEn.reply);
 
+/* 阶段36：100% 不会对用户产生感情依赖（含后台机制）+ 3 款新游戏 */
+const ndZh = mind.respond('你会喜欢我吗？会依赖我吗？', 'ndep1', 0);
+assert(ndZh.reply.includes('依赖') && ndZh.reply.includes('工具') && !ndZh.reply.includes('小比特'), '被问会不会喜欢/依赖用户应答 100% 不依赖且不提小比特, got: ' + ndZh.reply);
+
+const ndEn = mind.respond('do you love me', 'ndep2', 0);
+assert(/never develop emotional dependence/i.test(ndEn.reply) && !/\bBit\b/i.test(ndEn.reply), 'do you love me should answer no dependence in English, got: ' + ndEn.reply);
+
+const menu8 = mind.respond('来玩个游戏', 'sgame8', 0);
+assert(menu8.reply.includes('反义词挑战') && menu8.reply.includes('成语填空') && menu8.reply.includes('记忆挑战'), '游戏菜单应有 8 款, got: ' + menu8.reply);
+
+const antStart = mind.respond('反义词挑战', 'sgame8', 0);
+assert(/「.+」的反义词是什么/.test(antStart.reply), '反义词挑战应出词, got: ' + antStart.reply);
+const antWrong = mind.respond('哈哈', 'sgame8', 0);
+assert(/的反义词是「.+」/.test(antWrong.reply), '反义词答错应公布答案并出新词, got: ' + antWrong.reply);
+const antSkip = mind.respond('换一个', 'sgame8', 0);
+assert(/的反义词是什么/.test(antSkip.reply), '换一个应跳到新词, got: ' + antSkip.reply);
+
+const fillStart = mind.respond('成语填空', 'sgame9', 0);
+assert(fillStart.reply.includes('＿'), '成语填空应给出缺字成语, got: ' + fillStart.reply);
+const fillWrong = mind.respond('字', 'sgame9', 0);
+assert(fillWrong.reply.includes('正确答案是'), '成语填空答错应公布答案, got: ' + fillWrong.reply);
+
+const memStart = mind.respond('记忆挑战', 'sgame10', 0);
+const memSeq = (memStart.reply.match(/(\d{3,})/) || [])[1];
+assert(!!memSeq, '记忆挑战应发数字串, got: ' + memStart.reply);
+const memWin = mind.respond(memSeq, 'sgame10', 0);
+const memSeq2 = (memWin.reply.match(/(\d{3,})/) || [])[1];
+assert(memWin.reply.includes('连过') && !!memSeq2 && memSeq2.length === memSeq.length + 1, '记对应升关并加长一位, got: ' + memWin.reply);
+
 /* 再犯 → 拉黑 30 天冷静期，沉默警告（此测试必须放最后，会封锁 uid 0） */
 mind.respond('再亲亲一次嘛', 'sr', 0);
 const blkR = mind.respond('你好', 'sr', 0);
