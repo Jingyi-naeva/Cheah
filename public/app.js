@@ -103,6 +103,7 @@
 
   function addBubble(role, text, ref) {
     if (intro.parentNode) intro.remove();
+    text = String(text || '').slice(0, 3000);
     const div = document.createElement('div');
     div.className = 'msg ' + role;
     div.textContent = text;

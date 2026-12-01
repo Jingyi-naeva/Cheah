@@ -106,10 +106,12 @@ async function handleApi(req, res, urlPath, uid, ip) {
   }
 
   if (urlPath === '/api/chat' && req.method === 'POST') {
-    const text = String(body.text || '').trim().slice(0, 4000);
+    const text = String(body.text || '').trim().slice(0, 3000);
     if (!text) return json(res, 400, { error: 'empty' });
     const t0 = Date.now();
     const out = mind.respond(text, String(body.sessionId || ''), uid);
+    if (out.reply) out.reply = String(out.reply).slice(0, 3000);
+    if (out.thought) out.thought = String(out.thought).slice(0, 3000);
     out.took_ms = Date.now() - t0;
     return json(res, 200, out);
   }
