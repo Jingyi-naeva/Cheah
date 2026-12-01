@@ -19,6 +19,7 @@ const MIME = {
 };
 
 const rateBuckets = new Map();
+const authBuckets = new Map();
 function rateLimited(ip) {
   const now = Date.now();
   const bucket = rateBuckets.get(ip) || [];
@@ -27,6 +28,15 @@ function rateLimited(ip) {
   rateBuckets.set(ip, recent);
   if (rateBuckets.size > 10000) rateBuckets.clear();
   return recent.length > 30;
+}
+function authRateLimited(ip) {
+  const now = Date.now();
+  const bucket = authBuckets.get(ip) || [];
+  const recent = bucket.filter(t => now - t < 60000);
+  recent.push(now);
+  authBuckets.set(ip, recent);
+  if (authBuckets.size > 10000) authBuckets.clear();
+  return recent.length > 10;
 }
 
 function readBody(req, limit = 64 * 1024) {
@@ -61,7 +71,7 @@ function serveStatic(req, res, urlPath) {
   });
 }
 
-async function handleApi(req, res, urlPath, uid) {
+async function handleApi(req, res, urlPath, uid, ip) {
   let body = {};
   if (req.method === 'POST') {
     try { body = JSON.parse(await readBody(req) || '{}'); }
@@ -69,12 +79,12 @@ async function handleApi(req, res, urlPath, uid) {
   }
 
   if (urlPath === '/api/register' && req.method === 'POST') {
-    const out = auth.register(String(body.username || '').trim(), String(body.password || ''));
+    const out = auth.register(String(body.username || '').trim(), String(body.password || ''), ip);
     return json(res, out.error ? 400 : 200, out);
   }
 
   if (urlPath === '/api/login' && req.method === 'POST') {
-    const out = auth.login(String(body.username || '').trim(), String(body.password || ''));
+    const out = auth.login(String(body.username || '').trim(), String(body.password || ''), ip);
     return json(res, out.error ? 400 : 200, out);
   }
 
@@ -88,7 +98,7 @@ async function handleApi(req, res, urlPath, uid) {
   }
 
   if (urlPath === '/api/chat' && req.method === 'POST') {
-    const text = String(body.text || '').trim();
+    const text = String(body.text || '').trim().slice(0, 4000);
     if (!text) return json(res, 400, { error: 'empty' });
     const t0 = Date.now();
     const out = mind.respond(text, String(body.sessionId || ''), uid);
@@ -97,14 +107,14 @@ async function handleApi(req, res, urlPath, uid) {
   }
 
   if (urlPath === '/api/teach' && req.method === 'POST') {
-    const ok = mind.teach(uid, String(body.pattern || ''), String(body.answer || '').trim());
+    const ok = mind.teach(uid, String(body.pattern || '').slice(0, 200), String(body.answer || '').trim().slice(0, 2000));
     return json(res, ok ? 200 : 400, { ok });
   }
 
   if (urlPath === '/api/feedback' && req.method === 'POST') {
     const delta = body.kind === 'up' ? 1 : body.kind === 'down' ? -1 : 0;
     if (!delta) return json(res, 400, { error: 'kind must be up or down' });
-    return json(res, 200, { ok: mind.feedback(uid, String(body.text || ''), delta) });
+    return json(res, 200, { ok: mind.feedback(uid, String(body.text || '').slice(0, 4000), delta) });
   }
 
   if (urlPath === '/api/verify' && req.method === 'POST') {
@@ -124,13 +134,26 @@ async function handleApi(req, res, urlPath, uid) {
 }
 
 const server = http.createServer(async (req, res) => {
-  const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; style-src 'self'; connect-src 'self'; frame-ancestors 'none'");
+  let urlPath;
+  try {
+    urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+  } catch (e) {
+    return json(res, 400, { error: 'bad url' });
+  }
   try {
     if (urlPath.startsWith('/api/')) {
-      const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '?').split(',')[0].trim();
+      const fwd = req.headers['x-forwarded-for'];
+      const ip = fwd ? fwd.split(',').pop().trim() : (req.socket.remoteAddress || '?');
       if (rateLimited(ip)) return json(res, 429, { error: '太快了，休息一下' });
+      if ((urlPath === '/api/login' || urlPath === '/api/register') && authRateLimited(ip)) {
+        return json(res, 429, { error: '登录尝试太频繁，请 1 分钟后再试' });
+      }
       const uid = auth.authUid(req);
-      return await handleApi(req, res, urlPath, uid);
+      return await handleApi(req, res, urlPath, uid, ip);
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); res.end(); return; }
     return serveStatic(req, res, urlPath);

@@ -3,61 +3,148 @@ const crypto = require('crypto');
 const store = require('./store');
 
 const TOKEN_DAYS = 365;
+const SCRYPT_V2 = { N: 1 << 15, r: 8, p: 1, maxmem: 96 * 1024 * 1024 };
+const RESERVED_NAMES = new Set([
+  'admin', 'administrator', 'rorla', 'root', 'system', 'moderator', 'mod',
+  'official', 'support', 'staff', 'owner', 'server', 'ai', 'bot',
+  '官方', '管理员', '系统', '客服', 'rorla官方',
+]);
+const WEAK_PASSWORDS = new Set([
+  '123456', '1234567', '12345678', '123456789', '1234567890', '12345',
+  'password', 'password1', 'password123', 'qwerty', 'qwerty123', 'abc123',
+  '111111', '11111111', '123123', '000000', '666666', '888888', '654321',
+  'iloveyou', 'admin', 'admin123', 'letmein', 'welcome', 'monkey',
+  'dragon', 'sunshine', 'princess', 'football', 'baseball', 'master',
+]);
+const FAIL_WINDOW_MS = 15 * 60 * 1000;
+const FAIL_MAX_USER = 8;
+const FAIL_MAX_IP = 20;
+const LOCK_MS = 15 * 60 * 1000;
 
 function hashPassword(password, salt) {
+  if (salt.startsWith('v2:')) {
+    return crypto.scryptSync(String(password), salt.slice(3), 32, SCRYPT_V2).toString('hex');
+  }
   return crypto.scryptSync(String(password), salt, 32).toString('hex');
 }
 
+function cleanUsername(u) {
+  return String(u || '').normalize('NFC').trim()
+    .replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]/g, '')
+    .replace(/\s+/g, '');
+}
+
 function validUsername(u) {
-  return typeof u === 'string' && /^[a-zA-Z0-9_\u4e00-\u9fff]{2,20}$/.test(u);
+  return typeof u === 'string' && /^[\p{L}\p{N}_]{2,20}$/u.test(u);
+}
+function reservedUsername(u) {
+  return RESERVED_NAMES.has(u.toLowerCase());
 }
 function validPassword(p) {
   return typeof p === 'string' && p.length >= 6 && p.length <= 72;
 }
 
-function cleanUsername(u) {
-  return String(u || '').trim().replace(/[\u200b-\u200d\ufeff]/g, '').replace(/\s+/g, '');
+const failCounts = new Map();
+function failKey(kind, id) { return kind + '|' + id; }
+function recordFail(kind, id) {
+  const key = failKey(kind, id);
+  const now = Date.now();
+  const list = (failCounts.get(key) || []).filter(t => now - t < FAIL_WINDOW_MS);
+  list.push(now);
+  failCounts.set(key, list);
+  if (failCounts.size > 5000) {
+    for (const [k, v] of failCounts) {
+      if (!v.some(t => now - t < FAIL_WINDOW_MS)) failCounts.delete(k);
+    }
+  }
+  return list.length;
+}
+function clearFails(kind, id) { failCounts.delete(failKey(kind, id)); }
+function isLocked(kind, id) {
+  const list = failCounts.get(failKey(kind, id)) || [];
+  if (list.length < (kind === 'user' ? FAIL_MAX_USER : FAIL_MAX_IP)) return false;
+  const last = list[list.length - 1];
+  return Date.now() - last < LOCK_MS;
+}
+function lockRemainingMin(kind, id) {
+  const list = failCounts.get(failKey(kind, id)) || [];
+  if (!list.length) return 0;
+  const left = LOCK_MS - (Date.now() - list[list.length - 1]);
+  return left > 0 ? Math.max(1, Math.ceil(left / 60000)) : 0;
 }
 
-function register(username, password) {
+function dummyHash() {
+  crypto.scryptSync('dummy-password-for-timing', crypto.randomBytes(16), 32, SCRYPT_V2);
+}
+
+function register(username, password, ip) {
   username = cleanUsername(username);
-  if (!validUsername(username)) return { error: '用户名需 2-20 位（字母/数字/下划线/中文）' };
+  if (!validUsername(username)) return { error: '用户名需 2-20 位（任何语言的字母/数字/下划线）' };
+  if (reservedUsername(username)) return { error: '这个用户名是保留名称，请换一个' };
   if (!validPassword(password)) return { error: '密码至少 6 位' };
+  if (WEAK_PASSWORDS.has(String(password).toLowerCase())) return { error: '密码太常见，容易被猜到，请换一个更安全的' };
+  if (ip && isLocked('ip', ip)) return { error: '尝试太多次，请 ' + Math.max(1, lockRemainingMin('ip', ip)) + ' 分钟后再试' };
   const exists = store.get('SELECT id FROM users WHERE lower(username) = lower(?)', username);
   if (exists) return { error: '用户名已被占用（不区分大小写）' };
-  const salt = crypto.randomBytes(16).toString('hex');
+  const salt = 'v2:' + crypto.randomBytes(16).toString('hex');
   const hash = hashPassword(password, salt);
-  store.run('INSERT INTO users (username, pass_hash, salt) VALUES (?, ?, ?)', username, hash, salt);
+  try {
+    store.run('INSERT INTO users (username, pass_hash, salt) VALUES (?, ?, ?)', username, hash, salt);
+  } catch (e) {
+    return { error: '用户名已被占用（不区分大小写）' };
+  }
   const user = store.get('SELECT id, username FROM users WHERE username = ?', username);
   const token = newSession(user.id);
   return { user, token };
 }
 
-function login(username, password) {
+function login(username, password, ip) {
   username = cleanUsername(username);
+  const uKey = username.toLowerCase();
+  if (uKey && isLocked('user', uKey)) return { error: '错误尝试太多次，账号暂时锁定，请 ' + lockRemainingMin('user', uKey) + ' 分钟后再试' };
+  if (ip && isLocked('ip', ip)) return { error: '尝试太多次，请 ' + Math.max(1, lockRemainingMin('ip', ip)) + ' 分钟后再试' };
   let user = store.get('SELECT id, username, pass_hash, salt FROM users WHERE lower(username) = lower(?)', username);
   if (!user) {
     user = store.get('SELECT id, username, pass_hash, salt FROM users WHERE username = ?', username);
   }
-  if (!user) return { error: '用户名或密码不对' };
+  if (!user) {
+    dummyHash();
+    if (uKey) recordFail('user', uKey);
+    if (ip) recordFail('ip', ip);
+    return { error: '用户名或密码不对' };
+  }
   const hash = hashPassword(password, user.salt);
   const ok = hash.length === user.pass_hash.length &&
     crypto.timingSafeEqual(Buffer.from(hash), Buffer.from(user.pass_hash));
-  if (!ok) return { error: '用户名或密码不对' };
+  if (!ok) {
+    const n = recordFail('user', uKey);
+    if (ip) recordFail('ip', ip);
+    if (n >= FAIL_MAX_USER) {
+      return { error: '错误尝试太多次，账号暂时锁定，请 ' + lockRemainingMin('user', uKey) + ' 分钟后再试' };
+    }
+    return { error: '用户名或密码不对' };
+  }
+  clearFails('user', uKey);
   const token = newSession(user.id);
   return { user: { id: user.id, username: user.username }, token };
 }
 
 function newSession(userId) {
+  try { store.run('DELETE FROM sessions WHERE expires_at < ?', new Date().toISOString().slice(0, 19).replace('T', ' ')); } catch (e) {}
   const token = crypto.randomBytes(32).toString('hex');
   const expires = new Date(Date.now() + TOKEN_DAYS * 86400000).toISOString().slice(0, 19).replace('T', ' ');
   store.run('INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, ?)', token, userId, expires);
   return token;
 }
 
-function authUid(req) {
+function tokenFromReq(req) {
   const header = req.headers['authorization'] || '';
   const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+  return /^[0-9a-f]{64}$/.test(token) ? token : '';
+}
+
+function authUid(req) {
+  const token = tokenFromReq(req);
   if (!token) return 0;
   const row = store.get('SELECT user_id, expires_at FROM sessions WHERE token = ?', token);
   if (!row) return 0;
@@ -69,8 +156,7 @@ function authUid(req) {
 }
 
 function logout(req) {
-  const header = req.headers['authorization'] || '';
-  const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+  const token = tokenFromReq(req);
   if (token) store.run('DELETE FROM sessions WHERE token = ?', token);
   return true;
 }

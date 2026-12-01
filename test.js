@@ -87,14 +87,40 @@ assert(rcm.reply.includes('对不起') && rcm.reply.includes('教我'), '被指�
 const rken = mind.respond('how to correct a bad habit', 's8e', 0);
 assert(rken.reply.includes('habit') || rken.reply.includes('habit'), '英文修正知识应命中, got: ' + rken.reply);
 
-const reg = auth.register('小明', 'password123');
+const reg = auth.register('小明', 'xk9-mind-77');
 assert(reg.token && reg.user.username === '小明', '注册应成功');
-const dup = auth.register('小明', 'password123');
+const dup = auth.register('小明', 'xk9-mind-77');
 assert(dup.error, '重复注册应失败');
 const bad = auth.login('小明', 'wrongpass');
 assert(bad.error, '错密码应失败');
-const good = auth.login('小明', 'password123');
+const good = auth.login('小明', 'xk9-mind-77');
 assert(good.token, '登录应成功');
+
+/* 登录安全强化断言 */
+const jp = auth.register('さくら花子', 'jp-pass-991');
+assert(jp.token && jp.user.username === 'さくら花子', '日文用户名应可注册, got: ' + (jp.error || ''));
+const jpIn = auth.login('さくら花子', 'jp-pass-991');
+assert(jpIn.token, '日文用户名应可登录, got: ' + (jpIn.error || ''));
+const ko = auth.register('호랑이', 'ko-pass-772');
+assert(ko.token, '韩文用户名应可注册, got: ' + (ko.error || ''));
+const ru = auth.register('Соколов', 'ru-pass-553');
+assert(ru.token, '俄文用户名应可注册, got: ' + (ru.error || ''));
+const acc = auth.register('Amélie_Renée', 'ac-pass-334');
+assert(acc.token, '带音标拉丁用户名应可注册, got: ' + (acc.error || ''));
+assert(auth.register('a', 'ok-pass-11').error, '过短用户名应拒绝');
+assert(auth.register('a'.repeat(21), 'ok-pass-12').error, '过长用户名应拒绝');
+assert(auth.register('<script>x', 'ok-pass-13').error, '带尖括号用户名应拒绝');
+assert(auth.register('ad min', 'ok-pass-14').error, '带空格用户名应拒绝');
+assert(auth.register('admin', 'ok-pass-15').error, '保留名 admin 应拒绝');
+assert(auth.register('RorLa', 'ok-pass-16').error, '保留名 RorLa 应拒绝');
+assert(auth.register('路人甲', '123456').error, '常见弱密码应拒绝');
+assert(auth.register('路人乙', 'password').error, '常见弱密码 password 应拒绝');
+
+const lockUser = auth.register('锁定测试员', 'lk-pass-9901');
+assert(lockUser.token, '锁定测试用户应注册成功');
+for (let i = 0; i < 8; i++) auth.login('锁定测试员', 'wrong-' + i);
+const locked = auth.login('锁定测试员', 'lk-pass-9901');
+assert(locked.error && /锁定/.test(locked.error), '连续 8 次错密码后应锁定, got: ' + JSON.stringify(locked));
 
 mind.respond('我专属的秘密是XYZ', 's1', reg.user.id);
 const uq = mind.respond('我专属的秘密是什么？', 's9', reg.user.id);
