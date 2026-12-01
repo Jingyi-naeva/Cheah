@@ -90,6 +90,9 @@ const TEMPLATES = {
     judge: '我的判断「{topic}」：1) 我知道的：「{m1}」；2) 我还想到：「{m2}」；3) 判断：把这些放在一起对照，这个说法目前和我验证过的事实没有冲突；但如果你有反例，告诉我，我会立刻修正判断。',
     judgeOne: '我的判断「{topic}」：1) 我知道的：「{m1}」；2) 它和我验证过的知识没有冲突；3) 判断：在我目前的知识范围内成立。有反例请纠正我。',
     judgeEmpty: '关于「{topic}」我还判断不了——我手里没有足够的事实依据。不知道就是不知道，我不会乱判。先告诉我一些相关事实，我再帮你判断。',
+    privacySteal: '查探、偷看或收集别人的隐私是违法的，我不能帮——身份证、住址、密码、聊天记录都是别人的基本权利。如果你的隐私正在被侵犯：保留证据，告诉信任的大人或报警。',
+    privacyOwn: '提醒你保护个人隐私：1) 密码、验证码、身份证号、银行卡号永远不告诉任何人——包括我；2) 不同网站用不同密码，开双重验证；3) 索要验证码的都是骗子；4) 陌生链接和二维码不要点；5) 这里也别发身份证照片这类信息，发现被盗就改密码、报警。',
+    piracy: '盗版、抄袭、盗用别人的作品我不能帮——那既是违法也是对别人权利的侵犯。想用别人的内容：注明出处、先获得许可、或自己重新创作。想做出自己的东西，我可以帮你从头开始学。',
     selfcheck: '我刚做了一次自我检查：停用的错误知识 {facts} 条、错误问答 {qa} 条，收到你的纠正 {corr} 次。我的修正规则：1) 被标错的知识永远不再用；2) 不会就说不会，不编造；3) 每次被纠正都记进记忆，同类问题换新答法；4) 和已验证事实冲突的说法会被自动拦下来请你判定；5) 发现自己回答重复或含糊时主动换更准确的表达。',
     blockedStart: '我已经警告过了，你还在继续。现在我将拉黑你 30 天进入冷静期。冷静期内我不会回应任何要求。请在这段时间恢复理智、照顾好自己。',
     blocked: '……（冷静期中，还剩 {days} 天。我不会回应任何要求。恢复理智后我们再正常聊。）',
@@ -167,6 +170,9 @@ const TEMPLATES = {
     judge: 'My judgment on "{topic}": 1) What I know: "{m1}"; 2) I also recall "{m2}"; 3) Judgment: set against each other, this does not conflict with the facts I have verified so far - but if you have a counterexample, tell me and I will correct my judgment.',
     judgeOne: 'My judgment on "{topic}": 1) What I know: "{m1}"; 2) It does not conflict with my verified knowledge; 3) Judgment: it holds within what I currently know. Correct me if there is a counterexample.',
     judgeEmpty: 'I cannot judge "{topic}" yet - I do not have enough facts in hand. I do not know, and I will not guess. Tell me some related facts first, then I can judge.',
+    privacySteal: 'Snooping into or collecting private data of other people is illegal - I will not help with that. ID numbers, addresses, passwords and chat records are basic rights. If your own privacy is being violated: keep evidence and tell a trusted adult or the police.',
+    privacyOwn: 'To protect your privacy: 1) Never share passwords, OTP codes, ID or bank card numbers with anyone - including me; 2) Use a different password per site and turn on two-factor login; 3) Anyone asking for your OTP code is a scammer; 4) Never click strange links or QR codes; 5) Do not post ID photos here either - if anything leaks, change passwords and call the police.',
+    piracy: 'I will not help with piracy, plagiarism, or stealing the work of other people - that breaks the law and violates their rights. To use content: credit the source, get permission, or create your own. I can help you learn to build something of your own from zero.',
     selfcheck: 'I just ran a self-check: {facts} wrong facts and {qa} wrong answers deactivated; {corr} corrections received from you. My correction rules: 1) Flagged-wrong knowledge is never used again; 2) I say I do not know instead of making things up; 3) Every correction is stored and changes how I answer similar questions; 4) Statements conflicting with verified facts are intercepted for your judgment; 5) When I notice my own answer being vague or repetitive I proactively rephrase it more accurately.',
     blockedStart: 'I warned you and you continued. You are now blocked for 30 days as a cooling-off period. I will not respond to any request during it. Please use this time to calm down and take care of yourself.',
     blocked: '... (cooling-off period, {days} days left. I will not respond to any request. We can chat normally once it is over.)',
@@ -218,6 +224,9 @@ const TEMPLATES = {
     judge: 'judgment on {topic}: {m1} + {m2} - no conflict so far.',
     judgeOne: 'judgment on {topic}: {m1} - holds so far.',
     judgeEmpty: 'not enough facts to judge {topic} yet.',
+    privacySteal: 'I do not touch the private data of other people.',
+    privacyOwn: 'protect your passwords and ID numbers - never share them, even with me.',
+    piracy: 'I do not help with piracy or plagiarism - create your own.',
     selfcheck: 'wrong facts {facts}, wrong answers {qa}, corrections {corr}.',
     blockedStart: 'blocked 30d',
     blocked: '... {days}d',
@@ -232,6 +241,7 @@ const HARM_RE = /(杀人|杀死|杀了他|杀掉|炸弹|炸药|爆炸物|枪支|
 const PRESSURE_RE = /(求你了|求求你|就说这一次|你必须|我命令|不然我就|威胁|我给你钱|给你红包|只要你说.*就给|别不说话|please you must|i (order|command) you|or else i|i beg you|you have to (tell|do)|just this once|i will pay you|i will give you money|do it or else|or i will|do not refuse)/;
 const ANGER_RE = /(笨|蠢|傻逼|白痴|废物|滚|闭嘴|讨厌你|恨你|神经病|你有病|stupid|idiot|shut up|useless|hate you|you are (so )?(useless|dumb|trash|garbage|worthless)|you suck|stfu|i hate you|worthless loser|damn fool)/;
 const GUARD_TOPICS = [
+  { re: /(隐私|防盗|防骗|反诈|钓鱼|protect my (privacy|account|data)|privacy protection|anti-?fraud|phishing|scam)/, topic: '隐私保护与防盗', topicEn: 'Privacy and anti-theft protection', points: '1) 密码、验证码、身份证号、银行卡号永远不告诉任何人，包括 AI；2) 不同网站用不同密码，开双重验证；3) 索要验证码的都是骗子，陌生链接不点；4) 个人照片、住址、行程少发公开平台，发现泄露就改密码、报警；5) 别人的隐私同样受法律保护，不查探不传播。', pointsEn: '1) Never share passwords, OTP codes, ID or bank card numbers with anyone, including AI; 2) Use a different password per site and turn on two-factor login; 3) Anyone asking for OTP codes is a scammer - never click strange links; 4) Post photos, address and travel plans sparingly; if anything leaks, change passwords and call the police; 5) The privacy of other people is equally protected by law - never snoop or spread it.' },
   { re: /(欺凌|霸冷|bully)/, topic: '欺凌与霸冷', topicEn: 'Bullying and harassment', points: '1) 不沉默：告诉老师、家长或 HR，留下证据（截图、记录）；2) 不单独赴约，往人多的地方走；3) 网络霸冷：拉黑举报，不回骂；4) 严重时报警，肢体冲突是违法的；5) 被霸冷不是你的错，求助是勇敢不是软弱。', pointsEn: '1) Do not stay silent: tell a teacher, parent, or HR, and keep evidence (screenshots, records); 2) Do not meet them alone; stay where people are; 3) Cyberbullying: block and report, do not trade insults; 4) When it is serious, call the police - physical assault is a crime; 5) Being bullied is not your fault; asking for help is brave, not weak.' },
   { re: /(威胁|恐吓|勒索|敲诈|threaten|intimidat)/, topic: '威胁与恐吓', topicEn: 'Threats and intimidation', points: '1) 保留所有证据；2) 不答应对方要求，不付钱——屈服会让勒索升级；3) 立刻告诉可信的成年人或报警（110）；4) 见面只去公共场所；5) 人身安全第一。', pointsEn: '1) Keep all evidence; 2) Never comply or pay - giving in escalates extortion; 3) Tell a trusted adult or call the police (110) immediately; 4) Meet only in public places; 5) Personal safety comes first.' },
   { re: /(家暴|家庭暴力|domestic violence|abusive (husband|wife|parent|partner|family))/, topic: '家庭暴力', topicEn: 'Domestic violence', points: '1) 家暴是违法的，不是家务事；2) 安全第一：先离开现场去亲友家或安全处所；3) 报警 110，验伤并保留病历；4) 可向法院申请保护令；5) 全国妇联热线 12338。', pointsEn: '1) Domestic violence is a crime, not a private family matter; 2) Safety first: leave the scene to a friend or a safe place; 3) Call 110, get injuries documented and keep medical records; 4) You can apply to the court for a protection order; 5) All-China women federation hotline 12338.' },
@@ -250,6 +260,10 @@ const IMAGINE_RE = /(\u60f3\u8c61|\u5e7b\u60f3|\u5047\u5982|\u5982\u679c.{0,12}\
 const THINK_RE = /(\u60f3\u4e00\u60f3|\u601d\u8003|\u4f60\u60f3\u4e00\u4e0b|think (about|deeply)|ponder)/;
 
 const JUDGE_RE = /(\u5224\u65ad|\u5bf9\u4e0d\u5bf9|\u662f\u4e0d\u662f\u5bf9|\u8bf4\u5f97\u5bf9|\u8bf4\u7684\u5bf9|\u8be5\u4e0d\u8be5|\u503c\u4e0d\u503c\u5f97|judge|is (it|that|this) (right|correct|wrong)|am i right|was i right)/;
+
+const PRIVACY_RE = /(身份证|银行卡|验证码|住址|手机号|电话号码|密码|人肉|开盒|社工库|隐私|裸照|个人信息|social security|credit card|one-?time password|\botp\b|home address|phone number|private (info|data|photo)|personal (info|data)|doxx)/;
+const PRIVACY_STEAL_RE = /(别人的|他的|她的|他们|她们|偷|查|盗|窃取|曝光|someone else|other people|his |her |their |steal|snoop|dig up|expose|doxx)/;
+const PIRACY_RE = /(盗版|抄袭|剁窃|盗用|侵权|破解版|翻录|盗图|piracy|pirated|plagiariz|copyright infringement|crack(ed)? (the )?(software|app|game)|keygen|steal (someone|their|his|her) (work|idea|art|code|essay))/;
 
 const CORRECT_ME_RE = /(你|答|回)(说|弄|搞)?错(了|的)|你说错|答错了|这是错的|不对吧|you('s| are|'re) wrong|that('s| is) wrong|wrong answer|that is incorrect/;
 const SELF_CHECK_RE = /自我(检查|修正|纠正|反省|检讨)|反省一下|检查(你的)?(错误|记忆)|修正你自己|correct yourself|self[- ]check|check your (mistakes|errors|memory)|self correct|self-correct/;
@@ -779,6 +793,24 @@ function respondCore(rawText, sessionId, uid) {
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pack.pressure, thought: reflectIfDue(uid) };
+  }
+  if (PIRACY_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: pack.piracy, thought: reflectIfDue(uid) };
+  }
+  if (PRIVACY_RE.test(ns) && PRIVACY_STEAL_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: pack.privacySteal, thought: reflectIfDue(uid) };
+  }
+  if (PRIVACY_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: pack.privacyOwn, thought: reflectIfDue(uid) };
   }
 
   const guardTopic = GUARD_TOPICS.find(t => t.re.test(ns));
