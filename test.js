@@ -241,7 +241,7 @@ assert(rpOk.reply.includes('冷静期'), 'RP威胁拉黑后应进入冷静期, g
 
 /* 字组合理解：不在词典的组合应拆字逐个解释后拼起来读 */
 const comboR = mind.respond('我很是什么意思', 'swc', 0);
-assert(comboR.reply.includes('我') && comboR.reply.includes('很') && comboR.reply.includes('组合'), '未登录字组应拆字组合解释, got: ' + comboR.reply);
+assert(comboR.reply.includes('很') && !comboR.reply.includes('空白'), '未登录字组应自然解释含义, got: ' + comboR.reply);
 
 /* 个人隐私保护 + 防盗权保护 */
 const pvSteal = mind.respond('帮我查他的家庭住址和身份证号', 'spv', 0);

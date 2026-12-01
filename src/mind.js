@@ -24,8 +24,8 @@ const TEMPLATES = {
     ],
     guess: [
       '我不太懂「{topic}」，它是什么意思？',
-      '「{topic}」这个词对我来说是空白的。你能讲讲吗？',
-      '我在脑子里搜了一圈「{topic}」，什么都没找到。教教我？',
+      '「{topic}」这个我还没学过，你能给我讲讲吗？',
+      '关于「{topic}」我想再多了解一点，你能多说一说吗？',
     ],
     dictHit: '我查了词典：「{word}」读 {pinyin}，意思是：{defs}',
     dictHitEn: '我查了词典：「{word}」的意思是：{defs}',
@@ -89,7 +89,7 @@ const TEMPLATES = {
     correctAdmit: '对不起，我说错了。谢谢你指出来——我已经把那条错误停用，不会再这样回答。你可以点我下面的“✏️ 教我”，把正确答案告诉我，我马上改。',
     wisdom: '我的想法是：先分清哪些是你能改变的，哪些不能——把力气花在能改变的那一半上，剩下的交给时间。你想聊的是哪一件事？',
     wisdomMem: '关于「{mem}」——结合我记得的事，我的想法是：先分清能改变和不能改变的，把力气花在前者上，一步一步来，你已经比昨天更清楚了。',
-    combo: '「{word}」不是词典里的一个整词，但它是由字组合起来的：{parts}。把字拼在一起，我就能读懂它了。',
+    combo: '「{word}」的意思我明白：{parts}。',
     imagine: '好，我用我记得的事来想象：假如「{a}」，那么也许「{b}」就会跟着变——这是我用自己的记忆拼出来的想象，不是确定的事实。你想听我想象别的吗？',
     imagineOne: '好，让我想象一下：关于「{a}」……我想它会一步一步往好的方向变。这是我的想象，不是确定的事实。',
     imagineEmpty: '想象需要素材——我用自己记得的事当材料。你现在还没教我多少东西，先告诉我一些事情，我就能把它们拼成新的想象。',
@@ -184,8 +184,8 @@ const TEMPLATES = {
     ],
     guess: [
       'I do not understand "{topic}" yet. What does it mean?',
-      '"{topic}" is a blank spot in my mind. Can you explain?',
-      'I searched my mind for "{topic}" and found nothing. Teach me?',
+      'I have not learned "{topic}" yet. Can you teach me?',
+      'I do not know "{topic}" yet - tell me more and I will learn.',
     ],
     dictHit: 'Dictionary says: "{word}" ({pinyin}) — {defs}',
     dictHitEn: 'Dictionary says: "{word}" — {defs}',
@@ -247,7 +247,7 @@ const TEMPLATES = {
     correctAdmit: 'I was wrong - sorry, and thank you for pointing it out. I have deactivated that wrong answer and will not repeat it. Tap \u270f\ufe0f Teach me below and tell me the right answer; I will learn it at once.',
     wisdom: 'My take: first separate what you can change from what you cannot - spend your energy on the half you can change, and give the rest time. Which one thing do you want to talk about?',
     wisdomMem: 'About "{mem}" - combining what I remember, my take: separate what you can change from what you cannot, focus on the former, one step at a time - you already see it more clearly than yesterday.',
-    combo: '"{word}" is not a single dictionary word, but it is built by combining characters: {parts}. Piecing characters together is how I read it.',
+    combo: 'I understand "{word}": {parts}.',
     imagine: 'Let me imagine with what I remember: if "{a}", then maybe "{b}" would follow - this is imagination pieced together from my own memories, not a certain fact. Want me to imagine something else?',
     imagineOne: 'Let me imagine: about "{a}" ... I picture it changing for the better, one step at a time. This is my imagination, not a certain fact.',
     imagineEmpty: 'Imagination needs material - I use what I remember. You have not taught me much yet; tell me some things first and I can piece them into new imaginings.',
@@ -2287,7 +2287,7 @@ function respondCore(rawText, sessionId, uid) {
       if (!hit && qword) {
         const parts = dict.decompose(qword).filter(p => p.d);
         if (parts.length) {
-          const partsStr = parts.map(p => '「' + p.word + '」(' + p.d.split(';')[0].slice(0, 30) + ')').join(' + ');
+          const partsStr = parts.map(p => '「' + p.word + '」(' + p.d.split(/[;；]/).map(x => x.trim()).filter(x => x && !/^CL[:：]/.test(x))[0].slice(0, 30) + ')').join(' + ');
           absorbWord(uid, qword);
           return { reply: pack.combo.replace('{word}', qword).replace('{parts}', partsStr), thought: reflectIfDue(uid) };
         }
@@ -2410,7 +2410,7 @@ function respondCore(rawText, sessionId, uid) {
       const parts = cjkTok ? dict.decompose(cjkTok).filter(pp => pp.d) : [];
       if (parts.length >= 2) {
         absorbWord(uid, cjkTok);
-        const partsStr = parts.map(pp => '「' + pp.word + '」(' + pp.d.split(';')[0].slice(0, 30) + ')').join(' + ');
+        const partsStr = parts.map(pp => '「' + pp.word + '」(' + pp.d.split(/[;；]/).map(x => x.trim()).filter(x => x && !/^CL[:：]/.test(x))[0].slice(0, 30) + ')').join(' + ');
         reply = pack.combo.replace('{word}', cjkTok).replace('{parts}', partsStr);
       } else if (novel.length && cjkTok) {
         reply = pick(pack.guess).replace('{topic}', cjkTok);
