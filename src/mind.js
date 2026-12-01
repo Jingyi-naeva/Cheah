@@ -27,8 +27,8 @@ const TEMPLATES = {
       '「{topic}」这个我还没学过，你能给我讲讲吗？',
       '关于「{topic}」我想再多了解一点，你能多说一说吗？',
     ],
-    dictHit: '我查了词典：「{word}」读 {pinyin}，意思是：{defs}',
-    dictHitEn: '我查了词典：「{word}」的意思是：{defs}',
+    dictHit: '「{word}」（读 {pinyin}）的意思是：{defs}',
+    dictHitEn: '「{word}」的意思是：{defs}',
     conflict: '这和我之前学的不一样。我记的是「{old}」，你现在说「{new}」。哪个对？点我下面的 ✓ 或 ✗ 告诉我。',
     feel: {
       pos: ['听起来不错，我也记下了。', '这样挺好。后来呢？', '嗯，这让我想到一些好的东西。'],
@@ -187,8 +187,8 @@ const TEMPLATES = {
       'I have not learned "{topic}" yet. Can you teach me?',
       'I do not know "{topic}" yet - tell me more and I will learn.',
     ],
-    dictHit: 'Dictionary says: "{word}" ({pinyin}) — {defs}',
-    dictHitEn: 'Dictionary says: "{word}" — {defs}',
+    dictHit: 'I understand "{word}" ({pinyin}): {defs}',
+    dictHitEn: 'I understand "{word}": {defs}',
     conflict: 'That differs from what I learned. I have "{old}", you now say "{new}". Which is right? Use ✓ or ✗ below.',
     feel: {
       pos: ['Sounds good — noted.', 'Nice. Tell me more?', 'That makes me think of good things.'],
@@ -742,7 +742,7 @@ function dictReply(pack, hit, maxLen) {
   const tpl = hit.p ? pack.dictHit : (pack.dictHitEn || pack.dictHit);
   let reply = tpl.replace('{word}', hit.word).replace('{pinyin}', hit.p).replace('{defs}', hit.d.slice(0, maxLen));
   const ex = sent.example(hit.word);
-  if (ex) reply += (hit.p ? '。造句：「' + ex + '」' : ' — Example: "' + ex + '"');
+  if (ex) reply += (hit.p ? '。比如：「' + ex + '」' : ' — for example: "' + ex + '"');
   return reply;
 }
 
@@ -1623,6 +1623,13 @@ const SOCIAL_PATTERNS = [
   { key: 'thx', re: /^(太感谢了|谢谢|多谢|感谢|thanks|thank you|thank u|thx)(呀|啦|哦|哈|你|了)*(谢谢)?$/ },
   { key: 'here', re: /^(在吗|在么|在不在|你在吗|你还在吗|在吗在吗|are you there|are you still there|you there|anyone there)\??$/ },
   { key: 'bye', re: /^(再见|拜拜|晚安|回见|明天见|先这样|就这样吧|下次聊|改天聊|回头聊|我先走了|我去忙了|我去睡了|bye|goodbye|good night|goodnight|see you|see ya|see you later|talk later|catch you later|gotta go|i am off|i'm off|take care)(呀|啦|哦|哈)*$/ },
+  { key: 'morning', re: /^(早安|早上好|早呀|早啊|早|good morning|morning)[呀啊哈!！。\s]*$/ },
+  { key: 'nicemeet', re: /^(很高兴认识你|认识你很高兴|幸会|请多指教|好久不见|nice to meet you|pleased to meet you|long time no see)[呀哈!！。\s]*$/ },
+  { key: 'sorry', re: /^(对不起|抱歉|不好意思|没关系|不要紧|没事|sorry|my bad|my apologies|no worries|it is fine|it is okay)[呀啊哈!！。\s]*$/ },
+  { key: 'congrats', re: /^(恭喜|祝贺|恭喜恭喜|congrats|congratulations)[呀啊哈!！。\s]*$/ },
+  { key: 'goodluck', re: /^(祝你好运|一路顺风|good luck|bon voyage)[呀啊!！。\s]*$/ },
+  { key: 'howold', re: /^(你几岁|你多大|你多大了|how old are you)\??$/ },
+  { key: 'wherefrom', re: /^(你在哪里|你在哪|你从哪里来|你住在哪里|你在什么地方|where are you|where do you live)\??$/ },
   { key: 'checkin', re: /^(你?吃了吗|你?吃饭了吗|你?吃了没|你?睡了吗|你?睡了没|你?睡觉了吗|你?醒了吗|你?起床了吗|你?下班了吗|你?到了吗|你?到家了吗|你?忙吗|你?在忙吗|你?忙什么呢|你?干嘛呢|你?在干什么|你?在做什么|have you eaten|did you eat|did you sleep|did you wake up|are you busy)\??$/ },
 ];
 
@@ -1634,6 +1641,13 @@ const SOCIAL_REPLIES = {
     here: ['在的，我在。请说。', '我在。什么事？'],
     bye: ['好的，随时回来。我记着我们的进度。', '再见。下次继续。'],
     checkin: ['我这边一切正常，随时都在。你呢？', '我不用吃饭也不睡觉，但你记得照顾好自己。你那边怎么样？'],
+    morning: ['早安！新的一天，我在。有什么想聊的？', '早呀。今天想从什么开始？'],
+    nicemeet: ['我也很高兴认识你。想聊什么、问什么都可以。', '你好呀。慢慢来，我一直在学。'],
+    sorry: ['没关系，别放在心上。', '没事的。我们继续。'],
+    congrats: ['恭喜！好事值得高兴。', '太好了，为你高兴！'],
+    goodluck: ['加油，你一定可以的。', '祝你好运！我会在这里等你回来。'],
+    howold: ['我不像人类那样有年龄。我每天都比昨天多学一点。', '我没有岁数，只有学到的东西越来越多。'],
+    wherefrom: ['我住在服务器里，一直在后台运转。你呢，你在哪里？', '我就在这里陪你聊天，哪儿也不去。'],
   },
   en: {
     greet: ['Hello! I am here. Chat, ask, or teach me something - all welcome.', 'Hi, I am listening. What would you like to talk about?'],
@@ -1642,6 +1656,13 @@ const SOCIAL_REPLIES = {
     here: ['Yes, I am here. Go ahead.', 'I am here. What is on your mind?'],
     bye: ['See you. I will remember where we left off.', 'Goodbye. Come back anytime.'],
     checkin: ['All is well on my side, always on. And you?', 'I do not eat or sleep, but do take good care of yourself. How are things with you?'],
+    morning: ['Good morning! I am on. What shall we start with?', 'Morning! Ready when you are.'],
+    nicemeet: ['Nice to meet you too. Ask or teach me anything.', 'Likewise. What would you like to talk about?'],
+    sorry: ['It is fine. Do not worry about it.', 'No problem at all. Let us keep going.'],
+    congrats: ['Congratulations! That is wonderful.', 'Great news - I am happy for you!'],
+    goodluck: ['Good luck - you have got this.', 'Wishing you the best. I am here when you return.'],
+    howold: ['I do not have an age like people do - I just learn more every day.', 'No age here; only more things learned each day.'],
+    wherefrom: ['I live on a server, always running in the background. How about you?', 'I am right here with you, wherever you are.'],
   },
 };
 

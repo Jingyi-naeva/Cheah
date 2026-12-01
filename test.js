@@ -42,7 +42,7 @@ const rafter = mind.respond('香蕉是什么？', 's3', 0);
 assert(rafter.reply.includes('水果'), '判错的陈述不应再被采信, got: ' + rafter.reply);
 
 const rmean = mind.respond('苹果是什么意思', 's3', 0);
-assert(rmean.reply.includes('词典') || rmean.reply.includes('Ping') || rmean.reply.includes('ping'), '词典应能解释词义, got: ' + rmean.reply);
+assert(rmean.reply.includes('苹果') && rmean.reply.includes('意思'), '词典应能解释词义, got: ' + rmean.reply);
 
 const ren = mind.respond('what does happiness mean', 's3', 0);
 assert(ren.reply.includes('well-being') || ren.reply.includes('emotions'), '英语问句应命中英语词典, got: ' + ren.reply);
@@ -56,7 +56,7 @@ assert(sentEn.reply.includes('Example') && sentEn.reply.includes('happiness'), '
 const sentAsk = mind.respond('给我造个句子', 's5n', 0);
 assert(sentAsk.reply.includes('哪个词') || sentAsk.reply.includes('word'), '无词造句应反问, got: ' + sentAsk.reply);
 
-assert(rmean.reply.includes('造句') || rmean.reply.includes('Example'), '查词回复应自动带例句, got: ' + rmean.reply);
+assert(rmean.reply.includes('比如') || rmean.reply.includes('Example'), '查词回复应自动带例句, got: ' + rmean.reply);
 
 const idzh = mind.respond('你叫什么名字', 's6z', 0);
 assert(idzh.reply.includes('RorLa'), '应知道自己叫 RorLa, got: ' + idzh.reply);
