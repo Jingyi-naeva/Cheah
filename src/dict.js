@@ -140,4 +140,20 @@ function segment(run) {
   return out;
 }
 
-module.exports = { lookup, lookupRun, explain, decompose, size, segment };
+let enKeys = null;
+function randomEnWord(minLen = 3, maxLen = 9) {
+  const m = loadEn();
+  if (!m.size) return null;
+  if (!enKeys) enKeys = Array.from(m.keys());
+  for (let i = 0; i < 120; i++) {
+    const w = enKeys[Math.floor(Math.random() * enKeys.length)];
+    if (w.length < minLen || w.length > maxLen) continue;
+    if (!/^[a-z]+$/.test(w)) continue;
+    const d = m.get(w).d;
+    if (!d || d.length < 8) continue;
+    return { word: w, def: d };
+  }
+  return null;
+}
+
+module.exports = { lookup, lookupRun, explain, decompose, size, segment, randomEnWord };

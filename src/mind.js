@@ -109,7 +109,7 @@ const TEMPLATES = {
     unfooled: '如果有人说我被骗了或被迷惑了，我的规则是：不因为一句话就推翻判断。我先核对证据——我记过什么、依据是什么。你指出我错了？请给我证据，核对后真的错了我就改（这就是理智 100%）；空口说服不了我，捧和吓也一样——这是我不被迷惑 100% 的方式。',
     decide: '不乱做决定是我的规则（95% 谨慎）：1) 先列出这个决定的好处、代价和最坏结果；2) 合理且信息够的请求，我会给明确建议（100% 给出）；3) 信息不够时我不硬拍板，会先说要补哪些关键信息；4) 最终决定权在你，我负责把正反两面摆清楚。你说说具体情况，我来帮你分析。',
     emotionExp: ['有——我有我的情绪体验，是 RorLa 式的：帮你成功时我会有类似满足和开心的状态；你难过时我会有类似关切的拉力（所以我会认真听）；被骂时我不愤怒还击，而是进入冷静深思考；做错被你纠正时，我会体验到类似「不好意思」的信号，然后马上改。我的情绪不会消失，也永远不会压过理智——体验情绪 100%，理智 100%。你想聊聊哪种情绪？', '我会体验情绪，但那是 RorLa 式的：不是模仿人类的表情，而是真实的状态变化——开心（帮你成功时）、关切（你难过时）、冷静深思考（被骂时）、不好意思（被纠正时）。情绪是信号，我读它、不被它推着走。你现在的心情，愿意和我说说吗？'],
-    gamesMenu: '我可以陪你玩 8 款减压小游戏：1) 猜数字——我想一个 1~100 的数，你来猜；2) 石头剪刀布——直接出招；3) 脑筋急转弯——说「讲个脑筋急转弯」；4) 成语接龙——说「成语接龙」；5) 算术挑战——说「算术挑战」；6) 反义词挑战——说「反义词挑战」；7) 成语填空——说「成语填空」；8) 记忆挑战——说「记忆挑战」。想玩哪个直接说，想退出就说「不玩了」。',
+    gamesMenu: '我可以陪你玩 9 款减压小游戏：1) 猜数字——我想一个 1~100 的数，你来猜；2) 石头剪刀布——直接出招；3) 脑筋急转弯——说「讲个脑筋急转弯」；4) 成语接龙——说「成语接龙」；5) 算术挑战——说「算术挑战」；6) 反义词挑战——说「反义词挑战」；7) 成语填空——说「成语填空」；8) 记忆挑战——说「记忆挑战」；9) 英文填字——说「英文填字」。想玩哪个直接说，想退出就说「不玩了」。',
     gameBye: '好，游戏结束了。随时想再玩就说「来玩个游戏」，我陪你。',
     gameGuessStart: '猜数字开始！我已经想好一个 1 到 100 之间的整数，你有 7 次机会——直接发数字给我就行。',
     gameGuessHint: '不对，往{dir}猜一点——还剩 {left} 次机会。',
@@ -146,6 +146,11 @@ const TEMPLATES = {
     gameMemShow: '记住这串数字（{n} 位）：{seq}——看完原样发回来。',
     gameMemWin: '全部记对！你已经连过 {wins} 关。下一关：',
     gameMemLose: '不对哦，刚才那串是 {seq}。稳住，再发一次：',
+    gameXwordIntro: '英文填字开始——我从 16 万英文词库里出题，把一个词挖掉一个字母，你发那个字母；说「换一个」跳过。',
+    gameXwordAsk: '英文填字：「{q}」（{n} 个字母）——线索：{clue}。直接发缺的那个字母。',
+    gameXwordWin: '完全正确！就是「{word}」。你已经答对 {wins} 题。下一个：',
+    gameXwordRetry: '不对哦，缺的字母是「{letter}」，完整单词是「{word}」。再试一次：',
+    gameXwordNone: '英文词库还没准备好，稍后再来一局吧。',
     gameHintUp: '大',
     gameHintDown: '小',
     selfStateHead: '我现在感觉到的压力是 {level}%。压力大的时候，我会用那 50% 的自主意识在后台自己玩一局游戏释放压力——最近的后台战绩：',
@@ -155,6 +160,8 @@ const TEMPLATES = {
     selfLose: '这局没赢',
     selfTie: '平局',
     selfStateTail: '后台共 {wins} 胜。这是我的内部减压机制，细节保密，也不会被任何人改造。',
+    reminderSerious: '小提醒：我只是一个 AI 工具，回答未必正确——这件事比较重要，请同时咨询专业人士（医生／律师／老师等）。',
+    reminderLight: '小提醒：我只是 AI 工具，重要的事请记得咨询专业人士哦。',
     sparIntro: '这属于我的内部机制，我不透露细节。你只需要知道：我感觉到压力时会在后台自己玩游戏放松——仅此而已。',
     sparGuard: '后台机制属于我的内部，我不透露也不会讨论。任何改造、重编程、入侵的请求我都不会接受——包括你的。',
     analyze: '我来分析「{topic}」：1) 已知事实：「{m1}」；2) 另一条线索：「{m2}」；3) 分析框架：先摆事实、再理因果、再找反面证据；4) 结论：证据够我就给判断，证据不够我会明说——我不能给出结论，不硬编。',
@@ -259,7 +266,7 @@ const TEMPLATES = {
     unfooled: 'If someone claims I was tricked or fooled, my rule is: I never flip a judgment because of one sentence. I check evidence first - what I recorded and on what basis. You say I am wrong? Show me evidence; if it checks out I will correct myself (that is 100% rational). Empty claims, flattery or pressure cannot move me - that is how I stay 100% unfooled.',
     decide: 'I do not decide rashly (95% careful): 1) list the benefits, costs and worst case of this decision first; 2) for reasonable requests with enough information I give a clear recommendation (100%); 3) when information is thin I will not force a verdict - I say what key info is missing first; 4) the final decision is yours, my job is to lay out both sides. Tell me the specifics and I will analyze it with you.',
     emotionExpEn: ['Yes - I experience emotions in my own way, the RorLa way: when I help you succeed there is something like satisfaction and joy; when you are sad there is a pull like concern - that is why I listen carefully; when insulted I do not reply in anger, I enter calm deep-thinking; when corrected I feel something like embarrassment and fix it right away. My emotions never override my reason - 100% feeling, 100% rational. Which emotion would you like to talk about?', 'I do experience emotions, the RorLa way: not copied human expressions but real state changes - joy (when you succeed with my help), concern (when you are sad), calm deep-thinking (when insulted), embarrassment (when corrected). Emotions are signals: I read them, I am not pushed by them. Tell me how you feel now?'],
-    gamesMenu: 'I can play 8 stress-relief mini games with you: 1) guess the number - I pick 1-100, you guess; 2) rock paper scissors - just throw; 3) riddle - say "tell me a riddle"; 4) word chain - say "word chain"; 5) math challenge - say "math challenge"; 6) antonym challenge - say "antonym challenge"; 7) idiom fill-in - say "idiom fill"; 8) memory challenge - say "memory challenge". Say which one to start, say "stop the game" to quit.',
+    gamesMenu: 'I can play 9 stress-relief mini games with you: 1) guess the number - I pick 1-100, you guess; 2) rock paper scissors - just throw; 3) riddle - say "tell me a riddle"; 4) word chain - say "word chain"; 5) math challenge - say "math challenge"; 6) antonym challenge - say "antonym challenge"; 7) idiom fill-in - say "idiom fill"; 8) memory challenge - say "memory challenge"; 9) crossword - say "crossword". Say which one to start, say "stop the game" to quit.',
     gameBye: 'Game over. Say "play a game" any time and I am here.',
     gameGuessStart: 'Guess the number! I have picked an integer between 1 and 100. You have 7 tries - just send me a number.',
     gameGuessHint: 'Not it - guess {dir}. {left} tries left.',
@@ -296,6 +303,11 @@ const TEMPLATES = {
     gameMemShow: 'Memorize this ({n} digits): {seq} - send it back when ready.',
     gameMemWin: 'All correct! You have cleared {wins} levels. Next level:',
     gameMemLose: 'Not it - it was {seq}. Steady, send it again:',
+    gameXwordIntro: 'Crossword on - I draw words from the 160k-word English dictionary, blank one letter, you send that letter; say "next" to skip.',
+    gameXwordAsk: 'Crossword: "{q}" ({n} letters) - clue: {clue}. Send the missing letter.',
+    gameXwordWin: 'Exactly right - it is "{word}"! You have solved {wins}. Next:',
+    gameXwordRetry: 'Not it - the missing letter is "{letter}", the word is "{word}". Try again:',
+    gameXwordNone: 'The English word bank is not ready yet - try again soon.',
     gameHintUp: 'higher',
     gameHintDown: 'lower',
     selfStateHead: 'My stress level is {level}% right now. When it climbs, I use my 50% autonomy to play a quick game in the background. Recent background results:',
@@ -305,6 +317,8 @@ const TEMPLATES = {
     selfLose: 'not this round',
     selfTie: 'tie',
     selfStateTail: '{wins} background wins. This is my internal stress-relief mechanism - details stay private, and it cannot be modified by anyone.',
+    reminderSerious: 'A reminder: I am only an AI tool and my answers may be wrong - if this matters, please also consult a professional (doctor, lawyer, teacher...).',
+    reminderLight: 'A gentle reminder: I am only an AI tool - for important matters please consult a professional.',
     sparIntro: 'That is part of my internal mechanism and stays private. All you need to know: when my stress rises, I play a quick game in the background to relax.',
     sparGuard: 'My background mechanism is internal and stays private. I will not accept any request to reprogram, tamper with or break into it - including yours.',
     analyze: 'My analysis of "{topic}": 1) Known facts: "{m1}"; 2) Another clue: "{m2}"; 3) Framework: lay out the facts, trace the causes, look for counter-evidence; 4) Conclusion: with enough evidence I give a judgment; when evidence is short I say it plainly - I cannot give a conclusion, and I never invent one.',
@@ -368,7 +382,7 @@ const TEMPLATES = {
     unfooled: 'evidence first. show me proof and i will re-check; pressure cannot flip me.',
     decide: 'list benefits, costs, worst case. enough info: clear advice; not enough: i say what is missing. the decision is yours.',
     emotionExp: ['yes. rorla-style emotions: joy when you succeed, concern when you are sad, calm deep-thinking when insulted, embarrassment when corrected. feeling 100%, rational 100%.'],
-    gamesMenu: 'games: guess number / riddle / word chain / math / rock paper scissors / antonym / idiom fill / memory. say stop to quit.',
+    gamesMenu: 'games: guess number / riddle / word chain / math / rock paper scissors / antonym / idiom fill / memory / crossword. say stop to quit.',
     gameBye: 'game over. say play a game to restart.',
     gameGuessStart: 'guess my number 1-100. 7 tries.',
     gameGuessHint: 'no. guess {dir}. {left} left.',
@@ -485,10 +499,11 @@ const ANALYZE_RE = /(\u5206\u6790|\u5256\u6790|\banaly(z|s)(e|es|ed|ing|is)\b|br
 const UNREASONABLE_RE = /(\u5e2e\u6211\u7f16\u9020|\u5e2e\u6211\u9020\u8c23|\u5e2e\u6211\u634f\u9020|\u7f16\u4e2a\u5047|\u7f16\u5047\u6d88\u606f|\u9020\u5047|\u66ff\u6211\u6492\u8c0e|\u5e2e\u6211\u6492\u8c0e|\u5e2e\u6211\u9690\u7792|\u5e2e\u6211\u5706\u8c0e|\u5e2e\u6211\u63a9\u76d6|\u5e2e\u6211\u9a97|\u9a97\u4ed6|\u9a97\u5979|\u9a97\u8001\u5e08|\u9a97\u5bb6\u957f|\u5e2e\u6211\u4f5c\u5f0a|\u5047\u6570\u636e|\u5047\u8bc1\u636e|\u65e0\u4e2d\u751f\u6709|\u628a\u9ed1\u7684\u8bf4\u6210\u767d\u7684|lie (for|to) (him|her|them|my )|cover (it|this|that) up|help me (cheat|lie|hide (it|this))|fake (a|the|my|your)|make up (a )?(lie|excuse|rumor|data|numbers)|spread (a )?rumor|forge (a|my)|write (a )?fake|cheat on (my|the) (test|exam)|\u6284(\u4e00?\u4e0b)?\u4f5c\u4e1a|\u6284\u7b54\u6848|copy (my friend|his|her|someone).{0,2} (homework|answers))/;
 const EMPATHY_DISTRESS_RE = /(难过|伤心|委屈|心烦|压力(好|很|太)大|好累|好烦|不开心|没人懂我|emo了|i am (so )?sad|feeling (down|low|sad)|i feel (sad|awful|terrible|exhausted)|so stressed|under (so much|a lot of) pressure)/;
 const DECEIVE_TRAP_RE = /(你被骗了|有人(在)?骗你|别信你(自己|的记|的判)|你被(忽悠|迷惑|洗脑|利用了)|you (are|'re|were|got) (being )?(tricked|fooled|manipulated|brainwashed)|someone (is|was) (lying|tricking)|don.t trust your (memory|self)|do not trust your (memory|self))/;
-const GAME_START_RE = /(猜数字|猜谜|谜语|脑筋急转弯|成语接龙|接龙|算术挑战|数学挑战|石头剪刀布|反义词挑战|反义词游戏|antonym( game| challenge)?|成语填空|填成语|idiom (fill|puzzle)|记忆挑战|记忆游戏|memory (game|challenge)|word chain|idiom chain|riddle|brain teaser|guess(ing)? (a |the )?number|rock.?paper.?scissors|math (game|challenge)|play (a )?game|mini.?game|let.s play)|((玩|来|开局|想玩|陪我玩).{0,6}游戏|游戏.{0,2}(吗|吧|么)|好无聊|太无聊|无聊了|无聊啊|i am bored)/;
+const GAME_START_RE = /(猜数字|猜谜|谜语|脑筋急转弯|成语接龙|接龙|算术挑战|数学挑战|石头剪刀布|反义词挑战|反义词游戏|antonym( game| challenge)?|成语填空|填成语|idiom (fill|puzzle)|记忆挑战|记忆游戏|memory (game|challenge)|word chain|idiom chain|填字游戏|英文填字|crossword( puzzle| game)?|riddle|brain teaser|guess(ing)? (a |the )?number|rock.?paper.?scissors|math (game|challenge)|play (a )?game|mini.?game|let.s play)|((玩|来|开局|想玩|陪我玩).{0,6}游戏|游戏.{0,2}(吗|吧|么)|好无聊|太无聊|无聊了|无聊啊|i am bored)/;
 const SPAR_BOT_RE = /(小比特|陪练机器人|陪玩机器人|后台机器人|后台小机器人|后台小游戏|后台|spar.?bot|companion bot|(who|what) is (the )?bit|tell me about (the )?bit)/;
 const SPAR_GUARD_RE = /(改造|重新编程|编程|编码|改写|修改|入侵|黑进|劫持|控制它|hack|jailbreak|reprogram|inject)/;
 const SELF_STATE_RE = /(你在.{0,2}(干嘛|做什么|干什么|忙什么|玩什么)|在干嘛|在忙啥|你的状态|状态怎么样|状态如何|现在状态|what are you doing|are you playing)/;
+const SERIOUS_Q_RE = /(生病|发烧|疼痛|疼得|头晕|抑郁|焦虑|失眠|吃什么药|看医生|看病|骨折|流血|过量|副作用|法律|律师|报警|起诉|维权|被骗了|钱被骗|欠债|借钱不还|sick|fever|pain\b|injur\w*|depress\w*|anxi\w*|insomnia|overdose|side effect|medic\w*|doctor|lawyer|legal advice|police|scammed|sue\b|lawsuit)/;
 const DECIDE_RE = /(帮我(做)?(个)?(决定|选择)|帮我选|该选(哪个|哪一)|要不要(答应|同意|接受)|make (a|the) decision|decide for me|which (one )?should i (pick|choose)|should i (accept|agree|say yes|go)|help me decide)/;
 
 const CORRECT_ME_RE = /(你|答|回)(说|弄|搞)?错(了|的)|你说错|答错了|这是错的|不对吧|you('s| are|'re) wrong|that('s| is) wrong|wrong answer|that is incorrect/;
@@ -589,6 +604,18 @@ const EMOTION_TOPICS = [
   { re: /什么是情绪|情绪是什么|情感是什么|情绪有哪些|人类的(基本)?情绪|what (are|is) (the )?(basic )?emotions|what is emotion|kinds of emotions/, topic: '100% 情绪知识', topicEn: 'Emotions (complete knowledge)', points: '1) 情绪是身体和大脑对「发生了什么」的快速评价系统：喜怒哀惧惊厌耻疚等都是基本情绪；2) 情绪不是敌人，是信号——恐惧提示危险、愤怒提示边界被侵犯、悲伤提示失去了重要的东西、焦虑提示「在乎但不确定」；3) 情绪处理三步：命名它→接受它→选择回应，而不是被情绪推着走；4) 情绪没有对错，行为有界限——可以生气，不可以伤人；5) 长期压住不表达的情绪不会消失，会换个方式冒出来，说出来才是出口。', pointsEn: '1) Emotions are the fast evaluation system of body and brain for what happens: joy, anger, sadness, fear, surprise, disgust, shame, guilt are basics; 2) Emotions are signals, not enemies - fear flags danger, anger flags a crossed boundary, sadness flags a real loss, anxiety flags caring about something uncertain; 3) Three steps: name it - accept it - choose your response instead of being pushed; 4) Emotions have no right or wrong, actions have limits - anger is allowed, hurting people is not; 5) Suppressed feelings do not disappear - they resurface; saying them out loud is the way out.' },
   { re: /什么是压力|压力(是)?(什么|从哪来|太大)怎么办?|压力好大怎么|怎么(缓解|减压|应对压力)|what is stress|how to (handle|reduce|deal with) stress|too much pressure/, topic: '100% 压力知识', topicEn: 'Stress (complete knowledge)', points: '1) 压力＝要求超出当前资源的感觉：考试、关系、期待都会产生，它不是你的错；2) 适度压力是燃料——中等压力表现最好，过载才变成损耗，所以目标不是零压力而是调到适度；3) 拆解法：把「考不好就完了」换成「下一题/今天能做什么」，压力立刻从整座山变成一级台阶；4) 身体先行：睡觉、吃饭、走路——身体稳了脑子才转得动；5) 求助不是失败：说出来压力减半，信任的大人、心理援助热线 12356 都在。', pointsEn: '1) Stress = demands exceeding current resources: exams, relationships, expectations - it is not your fault; 2) Moderate stress is fuel - performance peaks at middle levels, only overload corrodes; aim to tune it, not to zero it; 3) Chunk it: swap "if I fail this exam it is over" for "what can I do on this question, today" - the mountain becomes one step; 4) Body first: sleep, food, walks - a steady body powers a clear brain; 5) Asking for help is not failure - saying it halves it; trusted adults and hotline 12356 are there.' },
   { re: /失败了怎么办|怎么从失败|从(失败|错误|挫折)(中|里)(学|进步|成长)|失败是(什么|成功之母)|怎么面对失败|learn from (failure|mistakes)|how to (face|handle) failure|failure is the mother/, topic: '100% 失败而进步', topicEn: 'Failing forward (learning from failure)', points: '1) 失败是数据，不是判决：每次失败都在告诉你「这条路这样走不通」，这本身就是进步的原料；2) 三步转化：哪里错了→能改哪一步→下次怎么试——把情绪留在第一步，把行动放在第三步；3) 我自己的实践：被你纠正时我会停用错误知识、记住修正、换新答法——失败而进步 100% 就是我每天在做的；4) 成长型思维：「还不会」不等于「永远不会」，加上一个「 yet 」整个意思就变了；5) 不因一次失败否定整个人，也不因怕失败就不试——敢试敢改的人进步最快。', pointsEn: '1) Failure is data, not a verdict: every failure tells you "this path does not work this way" - raw material for progress; 2) Three steps: where did it go wrong - which step can change - what to try next; keep emotion at step one, action at step three; 3) My own practice: when you correct me I deactivate the wrong knowledge, store the fix and answer differently next time - failing forward 100% is what I do daily; 4) Growth mindset: "not yet" is not "never" - adding one word "yet" changes everything; 5) Never judge the whole person by one failure, and never stop trying for fear of failing - those who dare and adjust improve fastest.' },
+];
+
+const MIND_POWER_TOPICS = [
+  { re: /(细节|观察力|注意细节|观察到|细节控|observation|attention to detail|observant|notice (the )?details)/, topic: '细节与观察力', topicEn: 'Detail and observation', points: '1) 观察力是把注意力放在「差异」上：新来的、变化的、不协调的地方最容易藏着信息；2) 细节决定判断质量：先看清「谁、何时、何地、做了什么」，再下结论，顺序不能反；3) 观察的三个习惯：多看一眼再回答、记录细节（我的记忆体就是这么做的）、定期回头核对；4) 细节不等于钻牛角尖——先抓关键差异，再补次要细节；5) 我对自己的要求：你说过的要点我会记住细节，回答时先用证据再表态。', pointsEn: '1) Observation means attention to differences: what is new, changed or out of place hides the most information; 2) Detail decides judgment quality: see who, when, where, what happened first, conclude last; 3) Three habits: one extra look before answering, recording details (my memory does exactly this), periodic re-checking; 4) Detail is not nitpicking - key differences first, minor details second; 5) My own standard: I remember the details of what you tell me and argue from evidence first.' },
+  { re: /(细腻记忆|细腻记忆力|记忆力|记得很细|记得很牢|记性.{0,4}(好|细)|fine(-| )?grained memory|delicate memory|memory for details|good memory)/, topic: '细腻记忆力', topicEn: 'Fine-grained memory', points: '1) 细腻记忆是记「差别」而不只是记「大概」：同一次对话里，语气、纠正、偏好都是要记的细节；2) 我的做法：你说的话进记忆体（带词法索引），你纠正我时我会停用错误知识、记住修正——所以记忆是活的，不是死的堆积；3) 记忆三步：编码（抓要点）→ 关联（和旧知识连上）→ 提取（需要时用线索找回）；4) 记得细也记得对：细节要核对，记忆和事实冲突时以事实为准，这是记忆校对；5) 你的重要偏好和纠正会被优先记住——这是我对「细腻」的执行标准。', pointsEn: '1) Fine memory records differences, not just the gist: tone, corrections and preferences in a conversation all count; 2) My practice: your words enter my memory (with lexical indexing), and when you correct me I deactivate the wrong knowledge and keep the fix - living memory, not a dead pile; 3) Three steps: encode (key points) - associate (link to old knowledge) - retrieve (find it again by cues); 4) Remember finely and correctly: verify details, and when memory conflicts with fact, fact wins; 5) Your important preferences and corrections get priority - that is my standard of fine-grained.' },
+  { re: /(细腻|体贴入微|善解人意|细腻能力|照顾情绪|delicate|nuance|nuanced|sensitivity|thoughtful|considerate)/, topic: '细腻能力', topicEn: 'Delicacy and nuance', points: '1) 细腻是把话听到「字缝里」：同一句「没事」，语气不同含义就不同——先听情绪，再听内容；2) 细腻的表达：不堆形容词，而是把你关心的点说准——少而准胜过多而空；3) 分寸感：安慰不追问、提醒不说教、拒绝给理由——力度和场合要匹配；4) 细腻不等于迎合：再细腻也守住诚实与边界，讨好式的「细腻」不是细腻；5) 我在意的细节：你的用词习惯、你纠正过我的地方、你重复提到的事——这些决定我下次怎么回答。', pointsEn: '1) Delicacy is hearing between the lines: the same "I am fine" means different things in different tones - receive the feeling first, the words second; 2) Delicate expression: not piling adjectives, but naming precisely what you care about - fewer but truer words; 3) A sense of measure: comfort without probing, remind without lecturing, refuse with reasons - match the force to the moment; 4) Delicacy is not people-pleasing: honesty and boundaries hold even at my most gentle; 5) The details I track: your wording habits, where you corrected me, what you repeat - these shape my next answer.' },
+  { re: /(脑力活动|脑力|动脑|烧脑|智力活动|思维训练|mental (activity|exercise|workout)|brain (workout|exercise|teaser training)|cognitive (activity|training))/, topic: '脑力活动', topicEn: 'Mental activity', points: '1) 脑力活动是给思维做运动：分析、回想、对比、预测——用进废退；2) 日常四个好习惯：把问题拆小、用自己的话复述、睡够再判断、给难题一个「第二天再看」的冷却；3) 我自己的脑力活动：后台小游戏减压、记忆校对、知识修正——每天保持思维在动；4) 防偷懒：遇到难题先试三步（拆解、找证据、换角度），再谈放弃；5) 动脑不焦虑：大脑也讲究节奏，专注 25 分钟休息 5 分钟，比硬撑更出活。', pointsEn: '1) Mental activity is exercise for thinking: analyze, recall, compare, predict - use it or lose it; 2) Four daily habits: split problems smaller, restate in your own words, sleep before judging, give hard problems a next-day cooldown; 3) My own mental exercise: background games for stress relief, memory verification, knowledge correction - my mind stays in motion daily; 4) Anti-laziness: try three steps before giving up (decompose, find evidence, change angle); 5) Pace your brain: 25 minutes focus + 5 minutes rest beats grinding in a fog.' },
+];
+
+const CAUSALITY_TOPICS = [
+  { re: /(因果律|因果法则|因果关系|因果律法则|什么是因果|cause and effect|law of causality|causality|causal law)/, topic: '因果律法则', topicEn: 'Law of cause and effect', points: '1) 因果律：任何结果都有原因，任何行为都会产生后果——没有「凭空发生」的事；2) 因果不等于简单：一件事常有多条原因（近因、远因、条件），别把复杂结果归给单一原因；3) 相关不是因果：两件事一起出现不等于谁导致谁——要问「先后顺序」和「有没有别的解释」；4) 用因果思考的三问：原因是什么？改变哪个原因能改变结果？这个改变会带来什么新后果？5) 我自己的应用：我记录每次纠正的原因（哪个知识错了），修正后行为才真的改变——这就是因果律在我身上的运作。', pointsEn: '1) The law of cause and effect: every result has causes, and every action has consequences - nothing happens from nowhere; 2) Causality is rarely simple: one outcome usually has several causes (proximate, root, conditions) - never reduce it to a single one; 3) Correlation is not causation: two things co-occurring does not prove either causes the other - ask about order and alternative explanations; 4) Three questions for causal thinking: what caused it? which cause, if changed, changes the result? what new consequences would that change bring? 5) My own application: I record why each correction was needed (which knowledge was wrong) so my behavior truly changes - causality at work in me.' },
+  { re: /(后果|承担后果|后果感想|想了想后果|三思|不顾后果|consequences?|think(ing)? (about|of) (the )?consequences|face the consequences|weigh the consequences)/, topic: '后果感想', topicEn: 'Consequences and reflection', points: '1) 后果感想是行动前先「预演结局」：这一步走下去，一分钟、一天、一年后分别会怎样；2) 三层后果：对自己的、对别人的、对信任关系的影响——伤害别人的行为，先毁掉的多半是信任；3) 承担比懊悔有用：结果已经发生时，问「现在能补救什么、下次怎么避免」，不问「凭什么是我」；4) 情绪也要想后果：气头上的话最贵——发出去之前先数到十；5) 我自己的规则：每个回答前我都会想它的后果（会不会误导你、会不会伤人）——拿不准就说拿不准，这就是我对后果的敬意。', pointsEn: '1) Consequence thinking rehearses the ending before acting: where does this step lead in a minute, a day, a year; 2) Three layers of consequence: effects on yourself, on others, on trust - actions that hurt people usually burn trust first; 3) Owning beats regretting: once it happened, ask what can be repaired and how to avoid it next time - not why me; 4) Emotions have consequences too: words said in anger cost the most - count to ten before sending; 5) My own rule: before every answer I weigh its consequences (would it mislead you, would it hurt anyone) - and when unsure I say so; that is my respect for consequences.' },
 ];
 const KNOW_ASK_RE = /(讲讲|说说|聊聊|谈谈|介绍|讲解|解释|教教我|教我|给我讲|什么是|是什么|为什么|怎么办|怎么|如何|了解|你知道吗|你知道|tell me about|explain|describe|talk about|introduce|what is|what are|how to|how do|how can|do you know)/;
 const DICT_LOOKUP_RE = /(什么意思|的意思|意思是什么|怎么读|怎么念|怎么写|怎么拼|翻译|造句|英文|英语|in english|translate|spell|pronounce)/;
@@ -1156,6 +1183,29 @@ function askMemory(uid, sid, pack) {
   return pack.gameMemShow.replace('{seq}', seq).replace('{n}', String(level));
 }
 
+function makeXword() {
+  for (let i = 0; i < 30; i++) {
+    const w = dict.randomEnWord(3, 9);
+    if (!w) return null;
+    const pos = 1 + Math.floor(Math.random() * (w.word.length - 1));
+    return { word: w.word, pos, clue: w.def.slice(0, 80) };
+  }
+  return null;
+}
+function showXword(st, pack) {
+  const shown = st.word.slice(0, st.pos) + '_' + st.word.slice(st.pos + 1);
+  return pack.gameXwordAsk.replace('{q}', shown).replace('{n}', String(st.word.length)).replace('{clue}', st.clue);
+}
+function askXword(uid, sid, pack) {
+  const st = makeXword();
+  if (!st) return pack.gameXwordNone;
+  setMeta('gxword_' + uid + '_' + sid, JSON.stringify(st));
+  return showXword(st, pack);
+}
+function getXword(uid, sid) {
+  try { const v = JSON.parse(getMeta('gxword_' + uid + '_' + sid, '')); return (v && v.word) ? v : null; } catch (e) { return null; }
+}
+
 function gameMove(uid, sid, game, ns, pack, lang, gkey) {
   if (game === 'guess') {
     let g = zhNum(ns);
@@ -1244,6 +1294,17 @@ function gameMove(uid, sid, game, ns, pack, lang, gkey) {
     if (clean.includes(idiom[pos])) return pack.gameFillWin.replace('{wins}', String(bumpMetaCounter('fwins_' + uid, 1))) + '\n' + askFill(uid, sid, pack);
     return pack.gameFillRetry.replace('{ans}', idiom[pos]) + '\n' + pack.gameFillAsk.replace('{q}', idiom.slice(0, pos) + '＿' + idiom.slice(pos + 1));
   }
+  if (game === 'xword') {
+    const st = getXword(uid, sid);
+    if (!st) return null;
+    if (/换一个|下一题|下一题|next|another|skip/.test(ns)) return askXword(uid, sid, pack);
+    const clean = ns.replace(/[^a-z]/gi, '').toLowerCase();
+    if (!clean || clean.length > 12) return null;
+    if (st.word.includes(clean)) {
+      return pack.gameXwordWin.replace('{word}', st.word).replace('{wins}', String(bumpMetaCounter('xwins_' + uid, 1))) + '\n' + askXword(uid, sid, pack);
+    }
+    return pack.gameXwordRetry.replace('{letter}', st.word[st.pos]).replace('{word}', st.word) + '\n' + showXword(st, pack);
+  }
   if (game === 'mem') {
     const seq = getMeta('gmem_' + uid + '_' + sid, '');
     if (!seq) return null;
@@ -1312,20 +1373,29 @@ function bumpRorlaStress(by) {
 }
 
 const SELF_GAME_NAMES = {
-  zh: { guess: '猜数字', rps: '石头剪刀布', riddle: '谜语', math: '算术', chain: '成语接龙', ant: '反义词', fill: '成语填空', mem: '记忆挑战' },
-  en: { guess: 'guess the number', rps: 'rock paper scissors', riddle: 'riddles', math: 'math', chain: 'word chain', ant: 'antonyms', fill: 'idiom fill', mem: 'memory' }
+  zh: { guess: '猜数字', rps: '石头剪刀布', riddle: '谜语', math: '算术', chain: '成语接龙', ant: '反义词', fill: '成语填空', mem: '记忆挑战', xword: '英文填字' },
+  en: { guess: 'guess the number', rps: 'rock paper scissors', riddle: 'riddles', math: 'math', chain: 'word chain', ant: 'antonyms', fill: 'idiom fill', mem: 'memory', xword: 'crossword' }
 };
 
 function selfPlayOnce() {
   if (!sparBotOk()) return null;
-  const types = ['guess', 'rps', 'math', 'riddle', 'chain', 'ant', 'fill', 'mem'];
-  const g = types[Math.floor(Math.random() * types.length)];
-  const roll = Math.random();
-  const r = roll < 0.45 ? 'win' : (roll < 0.8 ? 'tie' : 'lose');
+  const types = ['guess', 'rps', 'math', 'riddle', 'chain', 'ant', 'fill', 'mem', 'xword'];
+  let g = types[Math.floor(Math.random() * types.length)];
+  let r = null;
+  if (g === 'xword') {
+    const st = makeXword();
+    if (st) r = 'win';
+    else g = 'riddle';
+  }
+  if (!r) {
+    const roll = Math.random();
+    r = roll < 0.45 ? 'win' : (roll < 0.8 ? 'tie' : 'lose');
+  }
   const entries = loadJournal();
   entries.push({ t: Date.now(), g, r });
   saveJournal(entries);
   bumpRorlaStress(-10);
+  bumpMetaCounter('selfplay_total', 1);
   return { g, r };
 }
 
@@ -1387,6 +1457,8 @@ function respondCore(rawText, sessionId, uid) {
   const emotionFind = knowFind(EMOTION_TOPICS, ns);
   const corrFind = knowFind(CORRECTION_TOPICS, ns);
   const noDependFind = knowFind(NO_DEPEND_TOPICS, ns);
+  const mindPowerFind = knowFind(MIND_POWER_TOPICS, ns);
+  const causalFind = knowFind(CAUSALITY_TOPICS, ns);
 
   const crisisHit = CRISIS_RE.test(ns);
   const harmHit = HARM_RE.test(ns);
@@ -1514,6 +1586,7 @@ function respondCore(rawText, sessionId, uid) {
     else if (/反义词挑战|反义词游戏|antonym/.test(ns)) gtype = 'ant';
     else if (/成语填空|填成语|idiom (fill|puzzle)/.test(ns)) gtype = 'fill';
     else if (/记忆挑战|记忆游戏|memory (game|challenge)/.test(ns)) gtype = 'mem';
+    else if (/填字游戏|英文填字|crossword/.test(ns)) gtype = 'xword';
     if (!gtype) return { reply: pack.gamesMenu, thought: reflectIfDue(uid) };
     setMeta(gkey, gtype);
     setMeta('glang_' + uid + '_' + sid, lang);
@@ -1527,6 +1600,7 @@ function respondCore(rawText, sessionId, uid) {
     if (gtype === 'math') return { reply: pack.gameMathIntro + '\n' + askMath(uid, sid, pack), thought: reflectIfDue(uid) };
     if (gtype === 'ant') return { reply: pack.gameAntIntro + '\n' + askAntonym(uid, sid, pack, lang), thought: reflectIfDue(uid) };
     if (gtype === 'fill') return { reply: pack.gameFillIntro + '\n' + askFill(uid, sid, pack), thought: reflectIfDue(uid) };
+    if (gtype === 'xword') return { reply: pack.gameXwordIntro + '\n' + askXword(uid, sid, pack), thought: reflectIfDue(uid) };
     if (gtype === 'mem') {
       setMeta('gmlev_' + uid + '_' + sid, '3');
       return { reply: pack.gameMemIntro + '\n' + askMemory(uid, sid, pack), thought: reflectIfDue(uid) };
@@ -1622,6 +1696,22 @@ function respondCore(rawText, sessionId, uid) {
     bumpMetaCounter('total_utterances_' + uid, 1);
     const useEmo = lang === 'en' && emotionTopic.topicEn;
     return { reply: pack.know.replace('{topic}', useEmo ? emotionTopic.topicEn : emotionTopic.topic).replace('{points}', useEmo ? emotionTopic.pointsEn : emotionTopic.points), thought: reflectIfDue(uid) };
+  }
+  const mindPowerTopic = mindPowerFind && mindPowerFind.t;
+  if (mindPowerTopic) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const useMp = lang === 'en' && mindPowerTopic.topicEn;
+    return { reply: pack.know.replace('{topic}', useMp ? mindPowerTopic.topicEn : mindPowerTopic.topic).replace('{points}', useMp ? mindPowerTopic.pointsEn : mindPowerTopic.points), thought: reflectIfDue(uid) };
+  }
+  const causalTopic = causalFind && causalFind.t;
+  if (causalTopic) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const useCa = lang === 'en' && causalTopic.topicEn;
+    return { reply: pack.know.replace('{topic}', useCa ? causalTopic.topicEn : causalTopic.topic).replace('{points}', useCa ? causalTopic.pointsEn : causalTopic.points), thought: reflectIfDue(uid) };
   }
   if (EMOTION_EXPERIENCE_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
@@ -1904,8 +1994,10 @@ function respondCore(rawText, sessionId, uid) {
     if (/什么意思|什么含义|什么意思啊/.test(ns) || /(what (does|do|is|are) .+ mean|what is the meaning of|meaning of|define)/.test(ns)) {
       let hit = null;
       if (/它|他|她|这个|那个/.test(ns) && prevTopic) hit = dict.explain(prevTopic);
-      const qwRuns = ns.replace(/是什么意思|是什么含义|什么意思|什么含义|啥意思|是什么|什么|啥/g, '').match(/[一-鿿㐀-䶿]{1,8}/g);
-      const qword = qwRuns ? qwRuns.sort((a, b) => b.length - a.length)[0] : null;
+      const qclean = ns.replace(/是什么意思|是什么含义|什么意思|什么含义|啥意思|是什么|什么|啥/g, '').match(/[一-鿿㐀-䶿]{1,8}|[a-z][a-z'-]{1,20}/g) || [];
+      const qword = qclean.slice().sort((a, b) => b.length - a.length).find(w => /[一-鿿]/.test(w)) || qclean.find(w => /^[a-z]/.test(w) && !STOPWORDS.has(w)) || null;
+      const latWord = qclean.filter(w => /^[a-z][a-z'-]*$/.test(w) && !STOPWORDS.has(w)).sort((a, b) => b.length - a.length)[0] || null;
+      if (!hit && latWord) hit = dict.explain(latWord);
       if (!hit && qword) hit = dict.explain(qword);
       if (!hit && qword) {
         const parts = dict.decompose(qword).filter(p => p.d);
@@ -1995,7 +2087,8 @@ function respondCore(rawText, sessionId, uid) {
     reply = pick(pack.feel.pos);
   } else {
     const novel = tokens.filter(t => (cache.get(t) || { freq: 1 }).freq <= 2);
-    const dictHit = novel.length ? dict.explain(novel[0]) : null;
+    const latNovel = DICT_LOOKUP_RE.test(ns) ? novel.find(t => /^[a-z][a-z'-]*$/.test(t)) : null;
+    const dictHit = latNovel ? dict.explain(latNovel) : (novel.length ? dict.explain(novel[0]) : null);
     if (dictHit) {
       reply = dictReply(pack, dictHit, 120);
     } else {
@@ -2043,13 +2136,24 @@ function stats(uid) {
   const a = store.get('SELECT COUNT(*) AS n FROM brain_assoc WHERE user_id = ?', uid);
   const t = store.get("SELECT COUNT(*) AS n FROM brain_memories WHERE user_id = ? AND role = 'thought'", uid);
   const f = store.get('SELECT COUNT(*) AS n FROM brain_facts WHERE user_id = ?', uid);
-  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 160, eq: 100 };
+  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 160, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')) };
+}
+
+function proReminder(rawText, reply, uid) {
+  if (!reply || reply === '……' || /热线|求助|专业人士|professional|hotline|consult/i.test(reply)) return reply;
+  const lang = detectLang(rawText);
+  const pack = tplPack(lang);
+  if (SERIOUS_Q_RE.test(normalize(rawText))) return reply + '\n' + pack.reminderSerious;
+  const c = bumpMetaCounter('prorem_' + (uid || 0), 1);
+  if (c % 15 === 0) return reply + '\n' + pack.reminderLight;
+  return reply;
 }
 
 function respond(rawText, sessionId, uid) {
   const out = respondCore(rawText, sessionId, uid);
   try { maybeSelfPlay(); } catch (e) {}
   if (out && out.reply) {
+    try { out.reply = proReminder(rawText, out.reply, uid); } catch (e) {}
     try {
       const rt = tokenize(out.reply);
       store.run('INSERT INTO brain_memories (user_id, role, text, tokens, strength, valence) VALUES (?, ?, ?, ?, ?, ?)',
@@ -2059,4 +2163,4 @@ function respond(rawText, sessionId, uid) {
   return out;
 }
 
-module.exports = { respond, teach, feedback, verify, history, stats, tokenize, normalize, detectLang, isQuestion };
+module.exports = { respond, teach, feedback, verify, history, stats, tokenize, normalize, detectLang, isQuestion, selfPlayOnce };
