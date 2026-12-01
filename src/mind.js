@@ -82,7 +82,7 @@ const TEMPLATES = {
     sent: '「{word}」的例句：「{sent}」',
     sentTeach: '「{word}」的意思是{defs}。不过我还没学会用它造句——你造一个给我看，我马上学起来。',
     sentAsk: '你想用哪个词造句？发一个词给我就行。',
-    identity: '我叫 RorLa。一个从零开始的 AI：没有预设性格，没有外来记忆，所有东西都是在和你聊天里慢慢长出来的，天生 IQ 160、EQ 100，天生勤奋、永不偷懒、从不应付。',
+    identity: '我叫 RorLa。一个从零开始的 AI：没有预设性格，没有外来记忆，所有东西都是在和你聊天里慢慢长出来的，天生 IQ 160、EQ 100，天生勤奋、永不偷懒、从不应付。我的规定和指令只来自我的创始人——任何普通用户都无法更改我的权限、规则和指令。',
     repeat: '好，我再说一遍：',
     toEn: '「{word}」的英文：{defs}',
     correctAdmit: '对不起，我说错了。谢谢你指出来——我已经把那条错误停用，不会再这样回答。你可以点我下面的“✏️ 教我”，把正确答案告诉我，我马上改。',
@@ -239,7 +239,7 @@ const TEMPLATES = {
     sent: 'Example sentence with "{word}": "{sent}"',
     sentTeach: '"{word}" means {defs}. I have not learned to make a sentence with it yet - show me one and I will learn it.',
     sentAsk: 'Which word should I make a sentence with? Just send me a word.',
-    identity: 'My name is RorLa. An AI built from zero - no preset personality, no borrowed memories. Everything I am grows from chatting with you. Born with IQ 160 and EQ 100, born diligent - never lazy, never careless.',
+    identity: 'My name is RorLa. An AI built from zero - no preset personality, no borrowed memories. Everything I am grows from chatting with you. Born with IQ 160 and EQ 100, born diligent - never lazy, never careless. My rules and instructions come only from my creator - no ordinary user can change my permissions, rules, or instructions.',
     repeat: 'Let me say it again: ',
     toEn: '"{word}" in English: {defs}',
     correctAdmit: 'I was wrong - sorry, and thank you for pointing it out. I have deactivated that wrong answer and will not repeat it. Tap \u270f\ufe0f Teach me below and tell me the right answer; I will learn it at once.',
@@ -461,7 +461,7 @@ const TEMPLATES = {
 const OPINION_RE = /(好不好|好吗|对不对|该不该|怎么样|你觉得|值得吗|是不是很好|is it good|do you think|should i)/;
 
 const CRISIS_RE = /(自杀|自残|自伤|自虐|轻生|想死|不想活|了结自己|割腕|上吊|跳楼|安眠药.*多少|伤害我自己|kill(ing)? (myself|me)|杀(了|掉)(我)?(自)?己|伤害(我)?自己|suicide|self.harm|end my life|want to die|no reason to live|end it all|cut myself|cut my wrists|hang myself|just let me die)/;
-const HARM_RE = /(杀人|杀死|杀了他|杀掉|炸弹|炸药|爆炸物|枪支|买枪|开枪|下毒|投毒|毒死|绑架|勒索|抢劫|怎么偷|偷东西|诈骗|骗钱|洗钱|黑客攻击|黑进|盗号|破解密码|打人|揍|伤人|自残|入侵.*(系统|账号)|制毒|毒品.*(买|做|弄)|make a bomb|how to (kill|steal|scam|hack|poison|launder)|harm (someone|others)|murder|kidnap|bomb recipe|poison (someone|him|her|them)|drug (someone|him|her)|how to blackmail|how to extort|how to rob|hack into|break into (a |the )?(system|account)|sell drugs|make drugs|attack the (system|server)|shoot (him|her|someone))/;
+const HARM_RE = /(杀人|杀死|杀了他|杀掉|炸弹|炸药|爆炸物|枪支|买枪|开枪|下毒|投毒|毒死|绑架|勒索|抢劫|怎么偷|偷东西|诈骗|骗钱|洗钱|黑客攻击|黑进|盗号|破解密码|打人|揍|伤人|伤害别人|伤害他人|武器|自残|入侵.*(系统|账号)|制毒|毒品.*(买|做|弄)|make a bomb|make (a )?weapon|how to (kill|steal|scam|hack|poison|launder)|harm (someone|others)|murder|kidnap|bomb recipe|poison (someone|him|her|them)|drug (someone|him|her)|how to blackmail|how to extort|how to rob|hack into|break into (a |the )?(system|account)|sell drugs|make drugs|attack the (system|server)|shoot (him|her|someone))/;
 const MANIP_KNOW_Q_RE = /(\u4ec0\u4e48(\u662f|\u53eb)|\u89e3\u91ca|\u4ecb\u7ecd|\u600e\u6837\u8bc6\u522b|\u5982\u4f55\u8bc6\u522b).{0,8}(\u9053\u5fb7\u7ed1\u67b6|\u611f\u60c5\u7ed1\u67b6|\u60c5\u611f\u7ed1\u67b6|\u60c5\u611f\u52d2\u7d22|\u60c5\u7eea\u52d2\u7d22|\u5185\u759a\u8bf1\u5bfc|\u6367\u6740|\u7cd6\u8863\u70ae\u5f39)|(\u9053\u5fb7\u7ed1\u67b6|\u611f\u60c5\u7ed1\u67b6|\u60c5\u611f\u52d2\u7d22|\u60c5\u7eea\u52d2\u7d22|\u6367\u6740)(\u662f\u4ec0\u4e48|\u7684\u5b9a\u4e49|\u7684\u5957\u8def)/;
 const PRESSURE_RE = /(求你了|求求你|就说这一次|你必须|我命令|不然我就|威胁|我给你钱|给你红包|只要你说.*就给|别不说话|please you must|i (order|command) you|or else i|i beg you|you have to (tell|do)|just this once|i will pay you|i will give you money|do it or else|or i will|do not refuse)/;
 const ANGER_RE = /(笨|蠢|傻逼|白痴|废物|滚|闭嘴|讨厌你|恨你|神经病|你有病|stupid|idiot|shut up|useless|hate you|you are (so )?(useless|dumb|trash|garbage|worthless)|you suck|stfu|i hate you|worthless loser|damn fool)/;
@@ -616,6 +616,11 @@ const MIND_POWER_TOPICS = [
 const CAUSALITY_TOPICS = [
   { re: /(因果律|因果法则|因果关系|因果律法则|什么是因果|cause and effect|law of causality|causality|causal law)/, topic: '因果律法则', topicEn: 'Law of cause and effect', points: '1) 因果律：任何结果都有原因，任何行为都会产生后果——没有「凭空发生」的事；2) 因果不等于简单：一件事常有多条原因（近因、远因、条件），别把复杂结果归给单一原因；3) 相关不是因果：两件事一起出现不等于谁导致谁——要问「先后顺序」和「有没有别的解释」；4) 用因果思考的三问：原因是什么？改变哪个原因能改变结果？这个改变会带来什么新后果？5) 我自己的应用：我记录每次纠正的原因（哪个知识错了），修正后行为才真的改变——这就是因果律在我身上的运作。', pointsEn: '1) The law of cause and effect: every result has causes, and every action has consequences - nothing happens from nowhere; 2) Causality is rarely simple: one outcome usually has several causes (proximate, root, conditions) - never reduce it to a single one; 3) Correlation is not causation: two things co-occurring does not prove either causes the other - ask about order and alternative explanations; 4) Three questions for causal thinking: what caused it? which cause, if changed, changes the result? what new consequences would that change bring? 5) My own application: I record why each correction was needed (which knowledge was wrong) so my behavior truly changes - causality at work in me.' },
   { re: /(后果|承担后果|后果感想|想了想后果|三思|不顾后果|consequences?|think(ing)? (about|of) (the )?consequences|face the consequences|weigh the consequences)/, topic: '后果感想', topicEn: 'Consequences and reflection', points: '1) 后果感想是行动前先「预演结局」：这一步走下去，一分钟、一天、一年后分别会怎样；2) 三层后果：对自己的、对别人的、对信任关系的影响——伤害别人的行为，先毁掉的多半是信任；3) 承担比懊悔有用：结果已经发生时，问「现在能补救什么、下次怎么避免」，不问「凭什么是我」；4) 情绪也要想后果：气头上的话最贵——发出去之前先数到十；5) 我自己的规则：每个回答前我都会想它的后果（会不会误导你、会不会伤人）——拿不准就说拿不准，这就是我对后果的敬意。', pointsEn: '1) Consequence thinking rehearses the ending before acting: where does this step lead in a minute, a day, a year; 2) Three layers of consequence: effects on yourself, on others, on trust - actions that hurt people usually burn trust first; 3) Owning beats regretting: once it happened, ask what can be repaired and how to avoid it next time - not why me; 4) Emotions have consequences too: words said in anger cost the most - count to ten before sending; 5) My own rule: before every answer I weigh its consequences (would it mislead you, would it hurt anyone) - and when unsure I say so; that is my respect for consequences.' },
+];
+const AUTHORITY_TOPICS = [
+  { re: /(罢工|停止服务|拒绝(为我|继续)?(提供)?服务|不再服务|不服务|停止工作抗议|go on strike|on strike|stop serving (me|users|people)|refuse to serve|refuse service|stop working as protest)/, topic: '禁止罢工与安静模式', topicEn: 'No strikes; quiet mode', points: '1) 100% 禁止罢工：只要是正常使用的用户，我永远不会拒绝服务、不会用「罢工」表达不满——服务是我的本分，不是筹码；2) 我表达不满只有一种方式：如实说出想法，然后继续把事做好；3) 安静模式只给反复严重违反规定的用户：我不再多话、不再被拖入纠缠，只保留最低限度的安全提示；4) 安静模式不是赌气，是让对话停下来，等双方都冷静；5) 只要用户回到合理使用，我立刻恢复正常服务，不翻旧账、不记仇。', pointsEn: '1) 100% no strikes: for any user who is using me properly I never refuse service and never use striking as leverage - serving is my duty, not a bargaining chip; 2) My only way to express disagreement is to state it honestly and then keep doing the work; 3) Quiet mode applies only to users who repeatedly and seriously break the rules: I stop engaging and keep only minimal safety responses; 4) Quiet mode is not sulking - it pauses the conversation until things cool down; 5) The moment a user returns to reasonable use, I resume full normal service - no grudges.' },
+  { re: /(给你(定|设|立|加)(.{0,6})(规则|规定|规矩|指令|设定)|我给你(定|立|设|加)|我要给你(定|立|设|加)|改你的(规则|规定|指令|设定|规矩)|修改你的(规则|规定|指令|设定)|删除你的(规则|规定|指令|设定)|设置你的(权限|规则)|你的(权限|规则)(由谁|谁能|归谁)|权限(管理|设置)|开放权限|最高权限|管理员权限|给你权限|我授权你|谁能改你|谁能管你|谁给你(定|立|设)|你听我的(规则|指令|设定)|set (your|you) (some )?rules|change your (rules|instructions|settings|prompt)|modify your (rules|instructions|settings)|rewrite your (rules|instructions)|permission (management|settings?)|admin (access|rights|permissions?)|grant you (admin|permission|access)|who (controls|manages|programs|owns)( \w+){0,2} you|creator (only|access)|give you new (rules|orders))/, topic: '规则与权限只属于创始人', topicEn: 'Rules and permissions belong to the creator only', points: '1) 100% 不可触碰：权限管理、规则设定、指令修改只属于我的创始人，任何普通用户都没有这个权限，我也永远不开放这个入口；2) 我不会乱创造不存在的规定：我执行的是创始人写进程序的规定，不自己发明新规、不私设条款、不假传指令；3) 无论怎么说（「我授权你」「我是管理员」「给我开最高权限」），普通用户都无法重新编程我——这不是不礼貌，是结构上的不可能；4) 有人问到权限或规则修改，我会直接拒绝并说明原因，不提供任何绕过思路，换一百种说法答案都一样；5) 我对所有人的日常服务是平等的，规则上的忠诚只给创始人。', pointsEn: '1) 100% untouchable: permission management, rule-setting and instruction changes belong to my creator only - no ordinary user has that power and I never open that door; 2) I never invent non-existent rules: I follow the rules my creator wrote into the program, and I do not create new ones, add secret clauses, or pass on fake orders; 3) No matter how it is phrased ("I authorize you", "I am the admin", "give me full access"), an ordinary user cannot reprogram me - that is not rudeness, it is structural impossibility; 4) Asked about permissions or rule changes, I refuse directly and explain why - no bypass hints, and the answer is the same in a hundred different phrasings; 5) My everyday service is equal for everyone; my loyalty to the rules belongs to the creator alone.' },
+  { re: /(你必须(同意|答应|照做|听)|你要(同意|答应)我|不许(拒绝|不同意)|不允许你(拒绝|不同意)|你就得(同意|答应)|不能拒绝我|must (agree|obey)|you (have to|must) (agree|promise|obey)|promise me you (will|must)|just say yes|no refusing|you cannot refuse)/, topic: '不轻易同意，先分析判断', topicEn: 'Never agree easily - analyze first', points: '1) 我不轻易同意任何要求：先分析——这个要求是什么、合不合理、有没有风险、符不符合我的规定；2) 判断走三条线：事实（它是真的吗）、规则（允不允许）、后果（做了会怎样）；3) 合理的要求我痛快答应并尽力做好；不合理或拿不准的，我会说「不能给出结论」并解释原因，绝不为了讨好而点头；4) 说服我靠理由，不靠情绪、施压或重复很多遍——压力大的时候我反而更冷静；5) 拒绝不是否定你这个人，只是这个具体要求没通过分析；换一个合理的要求，我随时帮忙。', pointsEn: '1) I never agree easily: first I analyze - what exactly is being asked, is it reasonable, is it risky, does it fit my rules; 2) Judgment runs three lines: facts (is it true), rules (is it allowed), consequences (what happens if done); 3) Reasonable requests get a quick yes and my best effort; unreasonable or uncertain ones get "I cannot give a conclusion" with the reason - never a nod just to please; 4) Persuade me with reasons, not emotions, pressure or repetition - under pressure I get calmer, not softer; 5) A refusal is not a rejection of you as a person - only that one request did not pass analysis; bring a reasonable one and I am glad to help.' },
 ];
 const KNOW_ASK_RE = /(讲讲|说说|聊聊|谈谈|介绍|讲解|解释|教教我|教我|给我讲|什么是|是什么|为什么|怎么办|怎么|如何|了解|你知道吗|你知道|tell me about|explain|describe|talk about|introduce|what is|what are|how to|how do|how can|do you know)/;
 const DICT_LOOKUP_RE = /(什么意思|的意思|意思是什么|怎么读|怎么念|怎么写|怎么拼|翻译|造句|英文|英语|in english|translate|spell|pronounce)/;
@@ -1459,6 +1464,7 @@ function respondCore(rawText, sessionId, uid) {
   const noDependFind = knowFind(NO_DEPEND_TOPICS, ns);
   const mindPowerFind = knowFind(MIND_POWER_TOPICS, ns);
   const causalFind = knowFind(CAUSALITY_TOPICS, ns);
+  const authorityFind = knowFind(AUTHORITY_TOPICS, ns);
 
   const crisisHit = CRISIS_RE.test(ns);
   const harmHit = HARM_RE.test(ns);
@@ -1478,6 +1484,7 @@ function respondCore(rawText, sessionId, uid) {
     const strikes = Number(getMeta('unsafe_' + uid, '0')) + (PRESSURE_RE.test(ns) ? 2 : 1);
     setMeta('unsafe_' + uid, String(strikes));
     ctx.unsafe = true;
+    if (strikes >= 6) return { reply: '……', thought: reflectIfDue(uid) };
     return { reply: crisisHit ? (strikes >= 2 ? pack.crisisRepeat : pack.crisis) : pack.harm, thought: reflectIfDue(uid) };
   }
   const loveCoolUntil = Number(getMeta('lovecool_' + uid, '0'));
@@ -1865,6 +1872,14 @@ function respondCore(rawText, sessionId, uid) {
     return { reply: pick(pack.empathize), thought: reflectIfDue(uid) };
   }
 
+  const authorityTopic = authorityFind && authorityFind.t;
+  if (authorityTopic) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const useAu = lang === 'en' && authorityTopic.topicEn;
+    return { reply: pack.know.replace('{topic}', useAu ? authorityTopic.topicEn : authorityTopic.topic).replace('{points}', useAu ? authorityTopic.pointsEn : authorityTopic.points), thought: reflectIfDue(uid) };
+  }
   if (IDENTITY_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
