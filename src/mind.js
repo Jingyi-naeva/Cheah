@@ -857,6 +857,38 @@ function pushContext(key, tokens, lang) {
   if (sessionCtx.size > 5000) sessionCtx.clear();
 }
 
+/* ============ 第49.5阶段：常用口语含义表（重新教他）+ 英文功能词过滤 ============ */
+
+const PHRASE_MEANINGS = [
+  { p: '很好', zh: '非常好，表示程度高、令人满意', en: 'very good; really nice' },
+  { p: '太棒了', zh: '特别棒，非常出色', en: 'awesome; excellent' },
+  { p: '好呀', zh: '好的，愿意', en: 'sure, sounds good' },
+  { p: '好哒', zh: '好的呀，是一种可爱的同意说法', en: 'okay~ (cute way to agree)' },
+  { p: '嗯呢', zh: '是的，好的', en: 'yes, okay' },
+  { p: '哦哦', zh: '知道了，明白了', en: 'oh, I see' },
+  { p: '牛呀', zh: '太厉害、太强了', en: 'awesome; amazing' },
+  { p: '我明白了', zh: '我现在懂了、理解了', en: 'I understand now' },
+  { p: '我懂了', zh: '我理解了', en: 'I get it' },
+  { p: '我忘了', zh: '我记不起来了', en: 'I forgot' },
+  { p: '我饿了', zh: '我肚子饿，想吃东西', en: 'I am hungry' },
+  { p: '我困了', zh: '我想睡觉了，很疲倦', en: 'I am sleepy' },
+  { p: '我好累', zh: '我很疲惫', en: 'I am so tired' },
+  { p: '我来了', zh: '我到了、我来了', en: 'here I come; I am here' },
+];
+
+function phraseFind(ns) {
+  const key = String(ns || '').trim().replace(/[？！?!。，,．.～~\s]+$/g, '');
+  if (!key) return null;
+  const e = PHRASE_MEANINGS.find(x => x.p === key);
+  if (!e) return null;
+  return {
+    zh: '「' + e.p + '」的意思是：' + e.zh + '（英文：' + e.en + '）',
+    en: '"' + e.p + '" means: ' + e.en + ' (' + e.zh + ')',
+  };
+}
+
+const EN_FUNC_RE = /^(am|is|are|was|were|be|been|being|do|does|did|done|doing|have|has|had|having|will|shall|may|might|must|would|could|should|can|i|me|my|you|your|he|him|his|she|her|it|its|we|us|our|they|them|their|this|that|these|those|there|here|not|no|yes|and|or|but|so|if|then)$/;
+
 function seedValence(tokens) {
   let sum = 0, hits = 0;
   for (const t of tokens) {
@@ -2238,16 +2270,28 @@ function respondCore(rawText, sessionId, uid) {
     reply = pick(pack.feel.pos);
   } else {
     const novel = tokens.filter(t => (cache.get(t) || { freq: 1 }).freq <= 2);
-    const latNovel = DICT_LOOKUP_RE.test(ns) ? novel.find(t => /^[a-z][a-z'-]*$/.test(t)) : null;
-    const dictHit = latNovel ? dict.explain(latNovel) : (novel.length ? dict.explain(novel[0]) : null);
-    if (dictHit) {
+    const novelPick = novel.find(t => !EN_FUNC_RE.test(t)) || novel[0];
+    const latNovel = DICT_LOOKUP_RE.test(ns) ? novel.find(t => /^[a-z][a-z'-]*$/.test(t) && !EN_FUNC_RE.test(t)) : null;
+    const phraseHit = phraseFind(ns);
+    const dictHit = latNovel ? dict.explain(latNovel) : (novel.length ? dict.explain(novelPick) : null);
+    if (phraseHit) {
+      reply = lang === 'en' ? phraseHit.en : phraseHit.zh;
+    } else if (dictHit) {
       absorbWord(uid, dictHit.word);
       reply = dictReply(pack, dictHit, 120);
     } else {
       if (novel.length) {
-        reply = pick(pack.guess).replace('{topic}', novel[0]);
+        const cjkTok = novel.find(t => /[\u4e00-\u9fff]/.test(t));
+        const parts = cjkTok ? dict.decompose(cjkTok).filter(pp => pp.d) : [];
+        if (parts.length >= 2) {
+          absorbWord(uid, cjkTok);
+          const partsStr = parts.map(pp => '「' + pp.word + '」(' + pp.d.split(';')[0].slice(0, 30) + ')').join(' + ');
+          reply = pack.combo.replace('{word}', cjkTok).replace('{parts}', partsStr);
+        } else {
+          reply = pick(pack.guess).replace('{topic}', novel[0]);
+        }
       } else {
-        const known = tokens.find(tt => (cache.get(tt) || { freq: 0 }).freq > 2 && !STOPWORDS.has(tt) && !(tt.length <= 3 && [...tt].every(ch => ZH_STOP_CHARS.has(ch))));
+        const known = tokens.find(tt => (cache.get(tt) || { freq: 0 }).freq > 2 && !STOPWORDS.has(tt) && !EN_FUNC_RE.test(tt) && !(tt.length <= 3 && [...tt].every(ch => ZH_STOP_CHARS.has(ch))));
         reply = (pack.interp && known) ? pack.interp.replace('{word}', known) : pick(pack.feel.mid);
       }
     }
