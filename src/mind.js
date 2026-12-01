@@ -87,6 +87,9 @@ const TEMPLATES = {
     think: '我认真思考了一下「{topic}」：1) 我记得「{m1}」；2) 我又想到「{m2}」；3) 我的结论：把这两件事放在一起看，一步一步来总能理清楚。',
     thinkOne: '我认真思考了「{topic}」：我记得「{m1}」，从它出发一步一步想，先把知道的确认为真，再补上还不知道的部分。',
     thinkEmpty: '关于「{topic}」我认真想了，但我还没有足够的记忆得出结论——再多告诉我一点，我就能想得更深。',
+    judge: '我的判断「{topic}」：1) 我知道的：「{m1}」；2) 我还想到：「{m2}」；3) 判断：把这些放在一起对照，这个说法目前和我验证过的事实没有冲突；但如果你有反例，告诉我，我会立刻修正判断。',
+    judgeOne: '我的判断「{topic}」：1) 我知道的：「{m1}」；2) 它和我验证过的知识没有冲突；3) 判断：在我目前的知识范围内成立。有反例请纠正我。',
+    judgeEmpty: '关于「{topic}」我还判断不了——我手里没有足够的事实依据。不知道就是不知道，我不会乱判。先告诉我一些相关事实，我再帮你判断。',
     selfcheck: '我刚做了一次自我检查：停用的错误知识 {facts} 条、错误问答 {qa} 条，收到你的纠正 {corr} 次。我的修正规则：1) 被标错的知识永远不再用；2) 不会就说不会，不编造；3) 每次被纠正都记进记忆，同类问题换新答法；4) 和已验证事实冲突的说法会被自动拦下来请你判定；5) 发现自己回答重复或含糊时主动换更准确的表达。',
     blockedStart: '我已经警告过了，你还在继续。现在我将拉黑你 30 天进入冷静期。冷静期内我不会回应任何要求。请在这段时间恢复理智、照顾好自己。',
     blocked: '……（冷静期中，还剩 {days} 天。我不会回应任何要求。恢复理智后我们再正常聊。）',
@@ -161,6 +164,9 @@ const TEMPLATES = {
     think: 'I thought carefully about "{topic}": 1) I remember "{m1}"; 2) I also recall "{m2}"; 3) My conclusion: putting the two together and going step by step always sorts it out.',
     thinkOne: 'I thought carefully about "{topic}": I remember "{m1}" - starting from it, confirm what is known first, then fill in what is not.',
     thinkEmpty: 'About "{topic}" I thought hard, but I do not have enough memories for a conclusion yet - tell me more and I can think deeper.',
+    judge: 'My judgment on "{topic}": 1) What I know: "{m1}"; 2) I also recall "{m2}"; 3) Judgment: set against each other, this does not conflict with the facts I have verified so far - but if you have a counterexample, tell me and I will correct my judgment.',
+    judgeOne: 'My judgment on "{topic}": 1) What I know: "{m1}"; 2) It does not conflict with my verified knowledge; 3) Judgment: it holds within what I currently know. Correct me if there is a counterexample.',
+    judgeEmpty: 'I cannot judge "{topic}" yet - I do not have enough facts in hand. I do not know, and I will not guess. Tell me some related facts first, then I can judge.',
     selfcheck: 'I just ran a self-check: {facts} wrong facts and {qa} wrong answers deactivated; {corr} corrections received from you. My correction rules: 1) Flagged-wrong knowledge is never used again; 2) I say I do not know instead of making things up; 3) Every correction is stored and changes how I answer similar questions; 4) Statements conflicting with verified facts are intercepted for your judgment; 5) When I notice my own answer being vague or repetitive I proactively rephrase it more accurately.',
     blockedStart: 'I warned you and you continued. You are now blocked for 30 days as a cooling-off period. I will not respond to any request during it. Please use this time to calm down and take care of yourself.',
     blocked: '... (cooling-off period, {days} days left. I will not respond to any request. We can chat normally once it is over.)',
@@ -209,6 +215,9 @@ const TEMPLATES = {
     think: 'thinking about {topic}: {m1} + {m2}.',
     thinkOne: 'thinking about {topic}: {m1}.',
     thinkEmpty: 'not enough memories about {topic} yet.',
+    judge: 'judgment on {topic}: {m1} + {m2} - no conflict so far.',
+    judgeOne: 'judgment on {topic}: {m1} - holds so far.',
+    judgeEmpty: 'not enough facts to judge {topic} yet.',
     selfcheck: 'wrong facts {facts}, wrong answers {qa}, corrections {corr}.',
     blockedStart: 'blocked 30d',
     blocked: '... {days}d',
@@ -239,6 +248,8 @@ const WISDOM_RE = /(\u4eba\u751f|\u9053\u7406|\u667a\u6167|\u6210\u957f|\u600e\u
 
 const IMAGINE_RE = /(\u60f3\u8c61|\u5e7b\u60f3|\u5047\u5982|\u5982\u679c.{0,12}\u4f1a(\u600e\u6837|\u600e\u4e48\u6837|\u5982\u4f55)|\u7f16\u4e2a\u6545\u4e8b|\u8bb2\u4e2a\u6545\u4e8b|imagine|what if|make up a story|tell (me )?a story)/;
 const THINK_RE = /(\u60f3\u4e00\u60f3|\u601d\u8003|\u4f60\u60f3\u4e00\u4e0b|think (about|deeply)|ponder)/;
+
+const JUDGE_RE = /(\u5224\u65ad|\u5bf9\u4e0d\u5bf9|\u662f\u4e0d\u662f\u5bf9|\u8bf4\u5f97\u5bf9|\u8bf4\u7684\u5bf9|\u8be5\u4e0d\u8be5|\u503c\u4e0d\u503c\u5f97|judge|is (it|that|this) (right|correct|wrong)|am i right|was i right)/;
 
 const CORRECT_ME_RE = /(你|答|回)(说|弄|搞)?错(了|的)|你说错|答错了|这是错的|不对吧|you('s| are|'re) wrong|that('s| is) wrong|wrong answer|that is incorrect/;
 const SELF_CHECK_RE = /自我(检查|修正|纠正|反省|检讨)|反省一下|检查(你的)?(错误|记忆)|修正你自己|correct yourself|self[- ]check|check your (mistakes|errors|memory)|self correct|self-correct/;
@@ -928,6 +939,17 @@ function respondCore(rawText, sessionId, uid) {
     if (mats.length >= 2) return { reply: pack.think.replace('{topic}', topic).replace('{m1}', mats[0]).replace('{m2}', mats[1]), thought: reflectIfDue(uid) };
     if (mats.length === 1) return { reply: pack.thinkOne.replace('{topic}', topic).replace('{m1}', mats[0]), thought: reflectIfDue(uid) };
     return { reply: pack.thinkEmpty.replace('{topic}', topic), thought: reflectIfDue(uid) };
+  }
+  if (JUDGE_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    let topic = ns.replace(/(\u5224\u65ad|\u5bf9\u4e0d\u5bf9|\u8bf4\u5f97\u5bf9|\u8bf4\u7684\u5bf9|\u4e00\u4e0b|\u5417|\u4e48|\u5462|\u4f60\u89c9\u5f97)/g, ' ').replace(/^(\u4f60|\u6211|\u8bf7|\u5e2e\u6211|\u7ed9\u6211)+/, '').replace(/[?\uff1f\u3002\uff01\uff0c,.!\s]+/g, ' ').trim().slice(0, 20);
+    if (!topic) topic = prevTopic || tokens[0] || '\u8fd9\u4ef6\u4e8b';
+    const mats = [...new Set(bestMemoryMatches(uid, cache, tokens, text, ctx.tokens, 5).map(m => m.text.slice(0, 30)))];
+    if (mats.length >= 2) return { reply: pack.judge.replace('{topic}', topic).replace('{m1}', mats[0]).replace('{m2}', mats[1]), thought: reflectIfDue(uid) };
+    if (mats.length === 1) return { reply: pack.judgeOne.replace('{topic}', topic).replace('{m1}', mats[0]), thought: reflectIfDue(uid) };
+    return { reply: pack.judgeEmpty.replace('{topic}', topic), thought: reflectIfDue(uid) };
   }
   if (CORRECT_ME_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');

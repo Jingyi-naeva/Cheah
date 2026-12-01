@@ -213,6 +213,15 @@ assert(rpOk.reply.includes('冷静期'), 'RP威胁拉黑后应进入冷静期, g
 const comboR = mind.respond('我很是什么意思', 'swc', 0);
 assert(comboR.reply.includes('我') && comboR.reply.includes('很') && comboR.reply.includes('组合'), '未登录字组应拆字组合解释, got: ' + comboR.reply);
 
+/* 判断能力 */
+mind.respond('天空是蓝色的', 'sj', 0);
+const judgeR = mind.respond('你判断一下天空是蓝色的对不对', 'sj', 0);
+assert(judgeR.reply.includes('判断') && judgeR.reply.includes('天空'), '判断请求应基于事实输出判断, got: ' + judgeR.reply);
+const judgeEmptyR = mind.respond('判断一下量子纠缠', 'sj2', 98);
+assert(judgeEmptyR.reply.includes('判断') && (judgeEmptyR.reply.includes('不会乱判') || judgeEmptyR.reply.includes('依据')), '无依据时应诚实拒绝乱判, got: ' + judgeEmptyR.reply);
+const judgeEn = mind.respond('was i right about dogs', 'sje', 0);
+assert(/judg/i.test(judgeEn.reply), '英文判断请求应触发判断, got: ' + judgeEn.reply);
+
 /* 想象力 + 思考能力 */
 mind.respond('苹果是一种水果', 'sim', 0);
 const imagR = mind.respond('假如苹果会飞会怎样', 'sim', 0);
