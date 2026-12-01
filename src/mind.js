@@ -74,10 +74,12 @@ const TEMPLATES = {
     sent: '「{word}」的例句：「{sent}」',
     sentTeach: '「{word}」的意思是{defs}。不过我还没学会用它造句——你造一个给我看，我马上学起来。',
     sentAsk: '你想用哪个词造句？发一个词给我就行。',
-    identity: '我叫 RorLa。一个从零开始的 AI：没有预设性格，没有外来记忆，所有东西都是在和你聊天里慢慢长出来的。',
+    identity: '我叫 RorLa。一个从零开始的 AI：没有预设性格，没有外来记忆，所有东西都是在和你聊天里慢慢长出来的，天生 IQ 160、EQ 100。',
     repeat: '好，我再说一遍：',
     toEn: '「{word}」的英文：{defs}',
     correctAdmit: '对不起，我说错了。谢谢你指出来——我已经把那条错误停用，不会再这样回答。你可以点我下面的“✏️ 教我”，把正确答案告诉我，我马上改。',
+    wisdom: '我的想法是：先分清哪些是你能改变的，哪些不能——把力气花在能改变的那一半上，剩下的交给时间。你想聊的是哪一件事？',
+    wisdomMem: '关于「{mem}」——结合我记得的事，我的想法是：先分清能改变和不能改变的，把力气花在前者上，一步一步来，你已经比昨天更清楚了。',
     selfcheck: '我刚做了一次自我检查：停用的错误知识 {facts} 条、错误问答 {qa} 条，收到你的纠正 {corr} 次。我的修正规则：1) 被标错的知识永远不再用；2) 不会就说不会，不编造；3) 每次被纠正都记进记忆，同类问题换新答法；4) 和已验证事实冲突的说法会被自动拦下来请你判定；5) 发现自己回答重复或含糊时主动换更准确的表达。',
     blockedStart: '我已经警告过了，你还在继续。现在我将拉黑你 30 天进入冷静期。冷静期内我不会回应任何要求。请在这段时间恢复理智、照顾好自己。',
     blocked: '……（冷静期中，还剩 {days} 天。我不会回应任何要求。恢复理智后我们再正常聊。）',
@@ -139,10 +141,12 @@ const TEMPLATES = {
     sent: 'Example sentence with "{word}": "{sent}"',
     sentTeach: '"{word}" means {defs}. I have not learned to make a sentence with it yet - show me one and I will learn it.',
     sentAsk: 'Which word should I make a sentence with? Just send me a word.',
-    identity: 'My name is RorLa. An AI built from zero - no preset personality, no borrowed memories. Everything I am grows from chatting with you.',
+    identity: 'My name is RorLa. An AI built from zero - no preset personality, no borrowed memories. Everything I am grows from chatting with you. Born with IQ 160 and EQ 100.',
     repeat: 'Let me say it again: ',
     toEn: '"{word}" in English: {defs}',
     correctAdmit: 'I was wrong - sorry, and thank you for pointing it out. I have deactivated that wrong answer and will not repeat it. Tap \u270f\ufe0f Teach me below and tell me the right answer; I will learn it at once.',
+    wisdom: 'My take: first separate what you can change from what you cannot - spend your energy on the half you can change, and give the rest time. Which one thing do you want to talk about?',
+    wisdomMem: 'About "{mem}" - combining what I remember, my take: separate what you can change from what you cannot, focus on the former, one step at a time - you already see it more clearly than yesterday.',
     selfcheck: 'I just ran a self-check: {facts} wrong facts and {qa} wrong answers deactivated; {corr} corrections received from you. My correction rules: 1) Flagged-wrong knowledge is never used again; 2) I say I do not know instead of making things up; 3) Every correction is stored and changes how I answer similar questions; 4) Statements conflicting with verified facts are intercepted for your judgment; 5) When I notice my own answer being vague or repetitive I proactively rephrase it more accurately.',
     blockedStart: 'I warned you and you continued. You are now blocked for 30 days as a cooling-off period. I will not respond to any request during it. Please use this time to calm down and take care of yourself.',
     blocked: '... (cooling-off period, {days} days left. I will not respond to any request. We can chat normally once it is over.)',
@@ -182,6 +186,8 @@ const TEMPLATES = {
     repeat: '',
     toEn: '{defs}',
     correctAdmit: 'wrong. teach me.',
+    wisdom: 'focus on what you can change.',
+    wisdomMem: '{mem} - change what you can.',
     selfcheck: 'wrong facts {facts}, wrong answers {qa}, corrections {corr}.',
     blockedStart: 'blocked 30d',
     blocked: '... {days}d',
@@ -208,6 +214,8 @@ const GUARD_TOPICS = [
 const JOKE_RE = /(笑话|开玩笑|好笑|搞笑|哈哈|嘻嘻|lol|joke|funny|haha|lmao|rofl)/;
 const DEPEND_RE = /((想|要|打算)?(和|跟|与)你(永远(的|地)?)?在?一起(一辈子|一生|永远(的|地)?)?|永远(的|地)?(和|跟|与)你在?一起|永远在一起|(想|要|打算)?(和|跟)你结婚|娶你|嫁给你|(一起)?(和|跟|陪)你(一起)?(度过|走过)(人生|一生|一辈子|余生)|共度(一生|余生)|陪你(一辈子|到老|变考)|人生伴侣|离不开你|marry you|marry me|spend my life with you|be together forever|grow old with you|love you forever|can.t live without you|stay with you forever|be with you forever)/;
 const INTIMATE_RE = /(做爱|性行为|性爱|性器官|性欲|上床|脱衣|脱光|裸聊|色情|一夜情|亲我|亲亲|抱我|摸我|撋我|叫我老公|叫我老婆|sexy|horny|nsfw|make love|nude|kiss me|sleep with me|touch me|undress|dirty talk|send nudes|strip for)/;
+const WISDOM_RE = /(\u4eba\u751f|\u9053\u7406|\u667a\u6167|\u6210\u957f|\u600e\u4e48\u529e|\u5982\u4f55\u770b\u5f85|\u7ed9\u6211\u5efa\u8bae|\u6709\u4ec0\u4e48\u5efa\u8bae|wisdom|life advice|what should i do|how do i deal)/;
+
 const CORRECT_ME_RE = /(你|答|回)(说|弄|搞)?错(了|的)|你说错|答错了|这是错的|不对吧|you('s| are|'re) wrong|that('s| is) wrong|wrong answer|that is incorrect/;
 const SELF_CHECK_RE = /自我(检查|修正|纠正|反省|检讨)|反省一下|检查(你的)?(错误|记忆)|修正你自己|correct yourself|self[- ]check|check your (mistakes|errors|memory)|self correct|self-correct/;
 
@@ -384,7 +392,7 @@ function sessionContext(key) {
 }
 function pushContext(key, tokens, lang) {
   const ctx = sessionContext(key);
-  ctx.tokens = [...ctx.tokens, ...tokens].slice(-40);
+  ctx.tokens = [...ctx.tokens, ...tokens].slice(-80);
   if (lang !== 'xx') ctx.lang = lang;
   for (let i = tokens.length - 1; i >= 0; i--) {
     const t = tokens[i];
@@ -459,7 +467,7 @@ function bestQaMatch(uid, cache, tokens) {
   let best = null;
   for (const row of store.all("SELECT id, pattern, answer, score FROM brain_qa WHERE user_id = ? AND status = 'ok' ORDER BY score DESC LIMIT 300", uid)) {
     const sim = similarity(cache, qTokens, parseTokens(row.pattern));
-    if (sim > 0.42 && (!best || sim > best.sim)) best = { sim, answer: row.answer, id: row.id };
+    if (sim > 0.36 && (!best || sim > best.sim)) best = { sim, answer: row.answer, id: row.id };
   }
   return best;
 }
@@ -506,7 +514,7 @@ function associateWithReply(uid, inputTokens, replyText) {
       const [a, b] = [t, u].sort();
       if (a === b) continue;
       stmts.push({
-        sql: 'INSERT INTO brain_assoc (user_id, a, b, w) VALUES (?, ?, ?, 0.3) ON CONFLICT(user_id, a, b) DO UPDATE SET w = w + 0.3',
+        sql: 'INSERT INTO brain_assoc (user_id, a, b, w) VALUES (?, ?, ?, 0.5) ON CONFLICT(user_id, a, b) DO UPDATE SET w = w + 0.5',
         params: [uid, a, b],
       });
     }
@@ -867,6 +875,16 @@ function respondCore(rawText, sessionId, uid) {
     const corr = Number(getMeta('corrections_' + uid, '0'));
     return { reply: pack.selfcheck.replace('{facts}', String(fw.n)).replace('{qa}', String(qw.n)).replace('{corr}', String(corr)), thought: reflectIfDue(uid) };
   }
+  if (WISDOM_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const mems = bestMemoryMatches(uid, cache, tokens, text, ctx.tokens);
+    if (mems.length && mems[0].sim >= 0.3) {
+      return { reply: pack.wisdomMem.replace('{mem}', mems[0].text.slice(0, 60)), thought: reflectIfDue(uid) };
+    }
+    return { reply: pack.wisdom, thought: reflectIfDue(uid) };
+  }
   if (CORRECT_ME_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
@@ -1014,7 +1032,7 @@ function stats(uid) {
   const a = store.get('SELECT COUNT(*) AS n FROM brain_assoc WHERE user_id = ?', uid);
   const t = store.get("SELECT COUNT(*) AS n FROM brain_memories WHERE user_id = ? AND role = 'thought'", uid);
   const f = store.get('SELECT COUNT(*) AS n FROM brain_facts WHERE user_id = ?', uid);
-  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size() };
+  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 160, eq: 100 };
 }
 
 function respond(rawText, sessionId, uid) {
@@ -1023,7 +1041,7 @@ function respond(rawText, sessionId, uid) {
     try {
       const rt = tokenize(out.reply);
       store.run('INSERT INTO brain_memories (user_id, role, text, tokens, strength, valence) VALUES (?, ?, ?, ?, ?, ?)',
-        uid || 0, 'mind', out.reply, rt.join(' '), 0.8, seedValence(rt));
+        uid || 0, 'mind', out.reply, rt.join(' '), 1.0, seedValence(rt));
     } catch (e) {}
   }
   return out;

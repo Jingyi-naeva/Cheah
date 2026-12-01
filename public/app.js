@@ -193,7 +193,8 @@
       .then(s => {
         statsEl.textContent = '词典 ' + s.dict + ' · 记忆 ' + s.memories + ' · 词汇 ' + s.vocab +
           ' · 问答 ' + s.qa + ' · 知识 ' + s.facts + ' · 联想 ' + s.associations +
-          (lastTook !== null ? ' · 反应 ' + lastTook + 'ms' : '');
+          (lastTook !== null ? ' · 反应 ' + lastTook + 'ms' : '') +
+          ' · IQ ' + (s.iq != null ? s.iq : 160) + ' · EQ ' + (s.eq != null ? s.eq : 100);
         const pw = document.getElementById('persistWarn');
         if (pw) pw.hidden = s.persist !== 'local';
       })

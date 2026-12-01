@@ -45,6 +45,12 @@ async function waitFor(fn, ms) {
   r = await req('POST', '/api/login', { username: 'tester', password: 'secret66' });
   assert(r.status === 200 && JSON.parse(r.text).token, '登录应成功');
 
+  r = await req('POST', '/api/register', { username: 'CaseUser', password: 'secret66' });
+  assert(r.status === 200 && JSON.parse(r.text).token, '大小写用户名注册应成功: ' + r.text);
+
+  r = await req('POST', '/api/login', { username: 'caseuser', password: 'secret66' });
+  assert(r.status === 200 && JSON.parse(r.text).token, '登录应不区分大小写: ' + r.text);
+
   r = await req('POST', '/api/login', { username: 'tester', password: 'nope' });
   assert(r.status === 400, '错密码应被拒');
 

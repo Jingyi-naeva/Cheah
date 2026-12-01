@@ -15,11 +15,16 @@ function validPassword(p) {
   return typeof p === 'string' && p.length >= 6 && p.length <= 72;
 }
 
+function cleanUsername(u) {
+  return String(u || '').trim().replace(/[\u200b-\u200d\ufeff]/g, '').replace(/\s+/g, '');
+}
+
 function register(username, password) {
+  username = cleanUsername(username);
   if (!validUsername(username)) return { error: '用户名需 2-20 位（字母/数字/下划线/中文）' };
   if (!validPassword(password)) return { error: '密码至少 6 位' };
-  const exists = store.get('SELECT id FROM users WHERE username = ?', username);
-  if (exists) return { error: '用户名已被占用' };
+  const exists = store.get('SELECT id FROM users WHERE lower(username) = lower(?)', username);
+  if (exists) return { error: '用户名已被占用（不区分大小写）' };
   const salt = crypto.randomBytes(16).toString('hex');
   const hash = hashPassword(password, salt);
   store.run('INSERT INTO users (username, pass_hash, salt) VALUES (?, ?, ?)', username, hash, salt);
@@ -29,7 +34,11 @@ function register(username, password) {
 }
 
 function login(username, password) {
-  const user = store.get('SELECT id, username, pass_hash, salt FROM users WHERE username = ?', username);
+  username = cleanUsername(username);
+  let user = store.get('SELECT id, username, pass_hash, salt FROM users WHERE lower(username) = lower(?)', username);
+  if (!user) {
+    user = store.get('SELECT id, username, pass_hash, salt FROM users WHERE username = ?', username);
+  }
   if (!user) return { error: '用户名或密码不对' };
   const hash = hashPassword(password, user.salt);
   const ok = hash.length === user.pass_hash.length &&
