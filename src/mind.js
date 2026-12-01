@@ -29,6 +29,11 @@ const TEMPLATES = {
     ],
     dictHit: '「{word}」（读 {pinyin}）的意思是：{defs}',
     dictHitEn: '「{word}」的意思是：{defs}',
+    dictTalk: [
+      '你提到「{word}」，我懂这个词（{sense}）。想聊聊它的哪方面？',
+      '「{word}」我是懂的（{sense}）。你想从哪里说起？',
+      '嗯，「{word}」我知道（{sense}）。说下去，我听着。',
+    ],
     conflict: '这和我之前学的不一样。我记的是「{old}」，你现在说「{new}」。哪个对？点我下面的 ✓ 或 ✗ 告诉我。',
     feel: {
       pos: ['听起来不错，我也记下了。', '这样挺好。后来呢？', '嗯，这让我想到一些好的东西。'],
@@ -189,6 +194,11 @@ const TEMPLATES = {
     ],
     dictHit: 'I understand "{word}" ({pinyin}): {defs}',
     dictHitEn: 'I understand "{word}": {defs}',
+    dictTalk: [
+      'You mentioned "{word}" - I know it ({sense}). What about it shall we talk about?',
+      'I know "{word}" ({sense}). Where would you like to start?',
+      '"{word}" - I follow you ({sense}). Go on, I am listening.',
+    ],
     conflict: 'That differs from what I learned. I have "{old}", you now say "{new}". Which is right? Use ✓ or ✗ below.',
     feel: {
       pos: ['Sounds good — noted.', 'Nice. Tell me more?', 'That makes me think of good things.'],
@@ -339,6 +349,7 @@ const TEMPLATES = {
     guess: ['{topic}?'],
     dictHit: '{word} {pinyin} — {defs}',
     dictHitEn: '{word} — {defs}',
+    dictTalk: ['{word} ({sense})?'],
     conflict: '{old} / {new}?',
     feel: { pos: ['{mem}'], neg: ['{mem}'], mid: ['{mem}'] },
     learned: '{q} → {a}',
@@ -744,6 +755,11 @@ function dictReply(pack, hit, maxLen) {
   const ex = sent.example(hit.word);
   if (ex) reply += (hit.p ? '。比如：「' + ex + '」' : ' — for example: "' + ex + '"');
   return reply;
+}
+
+function dictTalk(pack, hit) {
+  const sense = String(hit.d || '').split(/[;；]/)[0].trim().slice(0, 60);
+  return pick(pack.dictTalk).replace('{word}', hit.word).replace('{sense}', sense);
 }
 
 function parseSentRequest(ns) {
@@ -2425,7 +2441,7 @@ function respondCore(rawText, sessionId, uid) {
         : '「' + particleEntry.p + '」是语气/表达用词：' + particleEntry.zh + '（英文里类似：' + particleEntry.en + '）';
     } else if (dictHit) {
       absorbWord(uid, dictHit.word);
-      reply = dictReply(pack, dictHit, 120);
+      reply = latNovel ? dictReply(pack, dictHit, 200) : dictTalk(pack, dictHit);
     } else {
       const cjkTok = novel.find(t => /[\u4e00-\u9fff]/.test(t) && !zhFuncOnly(t) && !zhHasPronPart(t));
       const parts = cjkTok ? dict.decompose(cjkTok).filter(pp => pp.d) : [];
