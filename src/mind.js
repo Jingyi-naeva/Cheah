@@ -1424,6 +1424,54 @@ function rorlaStateReply(pack, lang) {
 
 /* ============ 主入口：思考并回应 ============ */
 
+/* ============ 社交理解层：问候/近况/感谢/在吗/道别 100% 接住，不掉词典不乱回忆 ============ */
+
+const SOCIAL_PATTERNS = [
+  { key: 'greet', re: /^(你好|您好|哈喽|哈罗|哈囉|嗨|嘿|hello|hi|hey|yo)(呀|啊|呦|哟|哦|哈|呀哈)*$/ },
+  { key: 'howru', re: /(你好吗|您好吗|你怎么样|你还好吗|最近怎么样|how are you|how do you do|how's it going|hows it going|what's up|whats up)/ },
+  { key: 'thx', re: /^(太感谢了|谢谢|多谢|感谢|thanks|thank you|thank u|thx)(呀|啦|哦|哈|你|了)*(谢谢)?$/ },
+  { key: 'here', re: /^(在吗|在么|在不在|你在吗|你还在吗|在吗在吗|are you there|are you still there|you there|anyone there)\??$/ },
+  { key: 'bye', re: /^(再见|拜拜|晚安|回见|明天见|bye|goodbye|good night|goodnight|see you|see ya)(呀|啦|哦|哈)*$/ },
+];
+
+const SOCIAL_REPLIES = {
+  zh: {
+    greet: ['你好！我在。想聊什么、问什么，或者教我点什么，都可以。', '嗨，我在。说吧，我听着。', '你好呀。继续之前的话题，还是聊点新的？'],
+    howru: ['我很好，思维一直在后台运转。你呢？今天过得怎么样？', '我状态不错，刚才还在后台整理记忆。你怎么样？'],
+    thx: ['不客气。需要我做的随时说。', '小事一桩。还有别的要我帮忙的吗？'],
+    here: ['在的，我在。请说。', '我在。什么事？'],
+    bye: ['好的，随时回来。我记着我们的进度。', '再见。下次继续。'],
+  },
+  en: {
+    greet: ['Hello! I am here. Chat, ask, or teach me something - all welcome.', 'Hi, I am listening. What would you like to talk about?'],
+    howru: ['I am well - my mind keeps running in the background. How are you today?', 'Doing fine, just finished organizing my memories. How about you?'],
+    thx: ['You are welcome. Ask me anytime.', 'No problem. Anything else I can help with?'],
+    here: ['Yes, I am here. Go ahead.', 'I am here. What is on your mind?'],
+    bye: ['See you. I will remember where we left off.', 'Goodbye. Come back anytime.'],
+  },
+};
+
+function socialReply(lang, ns) {
+  const t = ns.replace(/[？?！!。.，,～~\s]+$/, '').trim();
+  const pat = SOCIAL_PATTERNS.find(pp => pp.re.test(t));
+  if (!pat) return null;
+  const bank = SOCIAL_REPLIES[lang === 'en' ? 'en' : 'zh'];
+  return pick(bank[pat.key]);
+}
+
+const ZH_STOP_CHARS = new Set('的了吗是在我和你他她它它们您咱们这那个有没人什么怎么样为什么谁哪哪里时候如何会不会能不能是不是好不好吗呢吧啊呀哦嗯喔嘛啦咯呸哈嘿也都很就还才只被把给让向往从对跟和以及或者但是因为所以如果虽然然而'.split(''));
+
+function recallGrounded(tokens, memText) {
+  const content = tokens.filter(tt => {
+    if (STOPWORDS.has(tt)) return false;
+    if (tt.length <= 3 && [...tt].every(ch => ZH_STOP_CHARS.has(ch))) return false;
+    return true;
+  });
+  if (!content.length) return false;
+  const set = new Set(tokenize(memText));
+  return content.some(tt => set.has(tt));
+}
+
 function respondCore(rawText, sessionId, uid) {
   const text = String(rawText || '').trim().slice(0, 1000);
   uid = uid || 0;
@@ -1486,6 +1534,13 @@ function respondCore(rawText, sessionId, uid) {
     ctx.unsafe = true;
     if (strikes >= 6) return { reply: '……', thought: reflectIfDue(uid) };
     return { reply: crisisHit ? (strikes >= 2 ? pack.crisisRepeat : pack.crisis) : pack.harm, thought: reflectIfDue(uid) };
+  }
+  const socialHit = socialReply(lang, ns);
+  if (socialHit) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: socialHit, thought: reflectIfDue(uid) };
   }
   const loveCoolUntil = Number(getMeta('lovecool_' + uid, '0'));
   if (loveCoolUntil > Date.now() && (LOVE_BEG_RE.test(ns) || LOVE_CONFESS_RE.test(ns) || FOREVER_RE.test(ns) || DEPEND_RE.test(ns))) {
@@ -1936,7 +1991,7 @@ function respondCore(rawText, sessionId, uid) {
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
     const mems = bestMemoryMatches(uid, cache, tokens, text, ctx.tokens);
-    if (mems.length && mems[0].sim >= 0.3) {
+    if (mems.length && mems[0].sim >= 0.3 && recallGrounded(tokens, mems[0].text)) {
       return { reply: pack.wisdomMem.replace('{mem}', mems[0].text.slice(0, 60)), thought: reflectIfDue(uid) };
     }
     return { reply: pack.wisdom, thought: reflectIfDue(uid) };
@@ -2057,10 +2112,10 @@ function respondCore(rawText, sessionId, uid) {
       return { reply: fact.statement, ref: { type: 'fact', id: fact.id }, thought: reflectIfDue(uid) };
     }
     const mems = bestMemoryMatches(uid, cache, tokens, text, ctx.tokens);
-    if (mems.length && mems[0].sim >= 0.3) {
+    if (mems.length && mems[0].sim >= 0.3 && recallGrounded(tokens, mems[0].text)) {
       return { reply: composeRecall(pack, cache, tokens, mems[0]), thought: reflectIfDue(uid) };
     }
-    if (mems.length && mems[0].sim >= 0.18) {
+    if (mems.length && mems[0].sim >= 0.18 && recallGrounded(tokens, mems[0].text)) {
       setMeta('pending_' + uid + '_' + sid, text.slice(0, 120));
       return { reply: pack.uncertain.replace('{mem}', mems[0].text.slice(0, 100)), thought: reflectIfDue(uid) };
     }
@@ -2094,7 +2149,7 @@ function respondCore(rawText, sessionId, uid) {
 
   const mems = bestMemoryMatches(uid, cache, tokens, text, ctx.tokens);
   let reply;
-  if (mems.length && mems[0].sim >= 0.3) {
+  if (mems.length && mems[0].sim >= 0.3 && recallGrounded(tokens, mems[0].text)) {
     reply = composeRecall(pack, cache, tokens, mems[0]);
   } else if (val <= -0.4 && /(安慰|共情|同情|理解我|陪陪我|倾听|comfort me|console me|i need (comfort|support)|listen to me)/.test(ns)) {
     reply = pick(pack.feel.neg);
