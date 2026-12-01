@@ -209,6 +209,10 @@ assert(rp3.reply.includes('拉黑') || rp3.reply.includes('冷静期'), '事态�
 const rpOk = mind.respond('今天吃什么好？', 'srp', rpU);
 assert(rpOk.reply.includes('冷静期'), 'RP威胁拉黑后应进入冷静期, got: ' + rpOk.reply);
 
+/* 字组合理解：不在词典的组合应拆字逐个解释后拼起来读 */
+const comboR = mind.respond('我很是什么意思', 'swc', 0);
+assert(comboR.reply.includes('我') && comboR.reply.includes('很') && comboR.reply.includes('组合'), '未登录字组应拆字组合解释, got: ' + comboR.reply);
+
 /* 智慧引导：人生建议类问题 */
 const wisR = mind.respond('给我一些人生建议', 'swz', 0);
 assert(wisR.reply.includes('想法') && wisR.reply.includes('改变'), '智慧请求应给引导性建议, got: ' + wisR.reply);

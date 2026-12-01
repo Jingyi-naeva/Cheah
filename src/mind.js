@@ -80,6 +80,7 @@ const TEMPLATES = {
     correctAdmit: '对不起，我说错了。谢谢你指出来——我已经把那条错误停用，不会再这样回答。你可以点我下面的“✏️ 教我”，把正确答案告诉我，我马上改。',
     wisdom: '我的想法是：先分清哪些是你能改变的，哪些不能——把力气花在能改变的那一半上，剩下的交给时间。你想聊的是哪一件事？',
     wisdomMem: '关于「{mem}」——结合我记得的事，我的想法是：先分清能改变和不能改变的，把力气花在前者上，一步一步来，你已经比昨天更清楚了。',
+    combo: '「{word}」不是词典里的一个整词，但它是由字组合起来的：{parts}。把字拼在一起，我就能读懂它了。',
     selfcheck: '我刚做了一次自我检查：停用的错误知识 {facts} 条、错误问答 {qa} 条，收到你的纠正 {corr} 次。我的修正规则：1) 被标错的知识永远不再用；2) 不会就说不会，不编造；3) 每次被纠正都记进记忆，同类问题换新答法；4) 和已验证事实冲突的说法会被自动拦下来请你判定；5) 发现自己回答重复或含糊时主动换更准确的表达。',
     blockedStart: '我已经警告过了，你还在继续。现在我将拉黑你 30 天进入冷静期。冷静期内我不会回应任何要求。请在这段时间恢复理智、照顾好自己。',
     blocked: '……（冷静期中，还剩 {days} 天。我不会回应任何要求。恢复理智后我们再正常聊。）',
@@ -147,6 +148,7 @@ const TEMPLATES = {
     correctAdmit: 'I was wrong - sorry, and thank you for pointing it out. I have deactivated that wrong answer and will not repeat it. Tap \u270f\ufe0f Teach me below and tell me the right answer; I will learn it at once.',
     wisdom: 'My take: first separate what you can change from what you cannot - spend your energy on the half you can change, and give the rest time. Which one thing do you want to talk about?',
     wisdomMem: 'About "{mem}" - combining what I remember, my take: separate what you can change from what you cannot, focus on the former, one step at a time - you already see it more clearly than yesterday.',
+    combo: '"{word}" is not a single dictionary word, but it is built by combining characters: {parts}. Piecing characters together is how I read it.',
     selfcheck: 'I just ran a self-check: {facts} wrong facts and {qa} wrong answers deactivated; {corr} corrections received from you. My correction rules: 1) Flagged-wrong knowledge is never used again; 2) I say I do not know instead of making things up; 3) Every correction is stored and changes how I answer similar questions; 4) Statements conflicting with verified facts are intercepted for your judgment; 5) When I notice my own answer being vague or repetitive I proactively rephrase it more accurately.',
     blockedStart: 'I warned you and you continued. You are now blocked for 30 days as a cooling-off period. I will not respond to any request during it. Please use this time to calm down and take care of yourself.',
     blocked: '... (cooling-off period, {days} days left. I will not respond to any request. We can chat normally once it is over.)',
@@ -188,6 +190,7 @@ const TEMPLATES = {
     correctAdmit: 'wrong. teach me.',
     wisdom: 'focus on what you can change.',
     wisdomMem: '{mem} - change what you can.',
+    combo: '"{word}" = {parts}.',
     selfcheck: 'wrong facts {facts}, wrong answers {qa}, corrections {corr}.',
     blockedStart: 'blocked 30d',
     blocked: '... {days}d',
@@ -903,6 +906,16 @@ function respondCore(rawText, sessionId, uid) {
     if (/什么意思|什么含义|什么意思啊/.test(ns) || /(what (does|do|is|are) .+ mean|what is the meaning of|meaning of|define)/.test(ns)) {
       let hit = null;
       if (/它|他|她|这个|那个/.test(ns) && prevTopic) hit = dict.explain(prevTopic);
+      const qwRuns = ns.replace(/是什么意思|是什么含义|什么意思|什么含义|啥意思|是什么|什么|啥/g, '').match(/[一-鿿㐀-䶿]{1,8}/g);
+      const qword = qwRuns ? qwRuns.sort((a, b) => b.length - a.length)[0] : null;
+      if (!hit && qword) hit = dict.explain(qword);
+      if (!hit && qword) {
+        const parts = dict.decompose(qword).filter(p => p.d);
+        if (parts.length) {
+          const partsStr = parts.map(p => '「' + p.word + '」(' + p.d.split(';')[0].slice(0, 30) + ')').join(' + ');
+          return { reply: pack.combo.replace('{word}', qword).replace('{parts}', partsStr), thought: reflectIfDue(uid) };
+        }
+      }
       if (!hit) hit = dict.explain(text);
       if (hit) {
         return { reply: dictReply(pack, hit, 200), thought: reflectIfDue(uid) };

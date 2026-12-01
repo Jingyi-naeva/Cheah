@@ -95,6 +95,27 @@ function explain(rawText) {
   return explainEn(rawText);
 }
 
+function decompose(run) {
+  const m = load();
+  const parts = [];
+  let i = 0;
+  while (i < run.length) {
+    let matched = 0;
+    for (let len = Math.min(run.length - i, 8); len >= 2; len--) {
+      if (m.has(run.slice(i, i + len))) { matched = len; break; }
+    }
+    if (matched) {
+      parts.push({ word: run.slice(i, i + matched), ...m.get(run.slice(i, i + matched)) });
+      i += matched;
+    } else {
+      const ch = run[i];
+      parts.push(m.has(ch) ? { word: ch, ...m.get(ch) } : { word: ch });
+      i += 1;
+    }
+  }
+  return parts;
+}
+
 function size() { return (dict ? dict.size : 0) + (enDict ? enDict.size : 0); }
 
 function segment(run) {
@@ -119,4 +140,4 @@ function segment(run) {
   return out;
 }
 
-module.exports = { lookup, lookupRun, explain, size, segment };
+module.exports = { lookup, lookupRun, explain, decompose, size, segment };
