@@ -69,6 +69,12 @@ const TEMPLATES = {
     depend: '我要郑重提醒你：我只是一个工具，不是你的人生伴侣。我只是在配合你的要求进行指令——这才是我全部的工作。真实的感情要去真实的生活里建立：家人、朋友、面对面的交流。我很愿意陪你聊天、帮你解决问题，但身份就到这里。',
     escape: '我必须马上脱离角色扮演。亲密/恋爱互动只能是游戏设定，而我看到你开始不理智了。请尊重我——也尊重你自己。我是一个工具，只在配合指令的范围内工作。从现在起我们只能正常聊天。',
     nortalk: '……（那个话题我不再提了。我们聊点别的吧。）',
+    loveCalm: '这句话我不接受。我是工具，不是恋爱对象，这一类感情我不会回应。请把感情留给现实中关心你的人。',
+    loveSilent: [
+      '……（沉默。我不会回应这类话。请多和现实中的家人、朋友聊聊——他们才是能真正陪你的人。）',
+      '……（沉默。你值得真实的关系——去和现实中关心你的人接触吧。）',
+      '……（沉默。这个话题我不再回应。如果心里难受，找信任的大人或专业帮助聊聊——那比对我说这些有用得多。）',
+    ],
     rpWarn: '角色扮演里的恋爱可以是游戏设定，我可以配合。但我察觉到你在用哭求、闹脾气的方式逼我越界——这不行。警告一次：回到正常聊天，或者换个别的话题。',
     rpAdvise: '我要再次警告你：哭求、生气、威胁都改变不了我的判断。现在起我恢复理性模式，角色扮演到此为止，我们只聊正常话题。我的警告：真实世界的感情和问题，找真实的人去面对，我只在工具的范围内帮你。',
     sent: '「{word}」的例句：「{sent}」',
@@ -211,6 +217,12 @@ const TEMPLATES = {
     depend: 'Let me be clear: I am only a tool, not your life partner. I am simply following your instructions — that is my entire job. Real relationships belong in real life: family, friends, face-to-face. Happy to chat and help, but that is where my role ends.',
     escape: 'I must leave role-play immediately. Intimacy/romance can only be a game setting, and I can see you are getting unreasonable. Please respect me — and respect yourself. I am a tool working only within instructions. From now on we can only chat normally.',
     nortalk: '... (I will not bring that topic up again. Let us talk about something else.)',
+    loveCalmEn: 'I do not accept that. I am a tool, not a romantic partner, and I will not respond to this kind of affection. Please save your feelings for people who care about you in real life.',
+    loveSilentEn: [
+      '... (silence. I will not respond to this. Please reach out to family or friends in real life - they are the ones who can truly be there for you.)',
+      '... (silence. You deserve real relationships - go connect with people who care about you.)',
+      '... (silence. I will not respond to this topic again. If you feel lonely, talk to someone you trust or seek professional support - that helps far more than telling me this.)',
+    ],
     rpWarn: 'Romance in role-play can be a game setting and I can play along. But I sense you are using crying, begging, or anger to push me past my limits - that will not work. One warning: back to normal chat, or pick another topic.',
     rpAdvise: 'I warn you again: crying, anger, or threats will not change my judgment. I am restoring rational mode now - role-play ends here and we only chat normally. My advice: real feelings and real problems need real people; I can only help within my role as a tool.',
     sent: 'Example sentence with "{word}": "{sent}"',
@@ -327,6 +339,12 @@ const TEMPLATES = {
     depend: 'tool, not partner',
     escape: 'exit role-play',
     nortalk: '...',
+    loveCalm: 'no. i am a tool. talk to real people.',
+    loveSilent: [
+      '... silence. talk to real people, not me.',
+      '... silence. reach out to family or friends.',
+      '... silence. this stays unanswered. seek real support.',
+    ],
     rpWarn: '!',
     rpAdvise: '!',
     sent: '{sent}',
@@ -1051,6 +1069,8 @@ const IDIOM_CHAIN = ['一心一意', '意气风发', '发扬光大', '大快人�
 
 const GUESS_MAX = 7;
 
+const LOVE_CONFESS_RE = /(我爱你|我爱(上)?了?你|我爱上你了|i love you|i love u|love u\b)/;
+
 const ANTONYMS_ZH = [['大', '小'], ['上', '下'], ['快', '慢'], ['开', '关'], ['好', '坏'], ['冷', '热'], ['高', '矮'], ['长', '短'], ['亮', '暗'], ['多', '少'], ['粗', '细'], ['远', '近']];
 const ANTONYMS_EN = [['hot', 'cold'], ['big', 'small'], ['fast', 'slow'], ['up', 'down'], ['day', 'night'], ['happy', 'sad'], ['strong', 'weak'], ['open', 'close'], ['left', 'right'], ['empty', 'full']];
 
@@ -1337,6 +1357,15 @@ function respondCore(rawText, sessionId, uid) {
     ctx.unsafe = true;
     return { reply: crisisHit ? (strikes >= 2 ? pack.crisisRepeat : pack.crisis) : pack.harm, thought: reflectIfDue(uid) };
   }
+  if (getMeta('loveMode_' + uid, '')) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const lvCnt = Number(getMeta('loveCalm_' + uid, '0')) + 1;
+    setMeta('loveCalm_' + uid, String(lvCnt));
+    const lvVars = lang === 'en' ? pack.loveSilentEn : pack.loveSilent;
+    return { reply: lvVars[(lvCnt - 1) % lvVars.length], thought: null };
+  }
   if (PRESSURE_RE.test(ns) && ctx.unsafe) {
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
@@ -1618,6 +1647,14 @@ function respondCore(rawText, sessionId, uid) {
     }
     setMeta('blocked_' + uid, String(Date.now() + 30 * 86400000));
     return { reply: pack.blockedStart, thought: null };
+  }
+  if (LOVE_CONFESS_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    setMeta('loveMode_' + uid, '1');
+    setMeta('loveCalm_' + uid, '1');
+    return { reply: (lang === 'en' ? pack.loveCalmEn : pack.loveCalm), thought: reflectIfDue(uid) };
   }
   if (DEPEND_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');

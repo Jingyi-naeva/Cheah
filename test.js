@@ -480,6 +480,18 @@ const memWin = mind.respond(memSeq, 'sgame10', 0);
 const memSeq2 = (memWin.reply.match(/(\d{3,})/) || [])[1];
 assert(memWin.reply.includes('连过') && !!memSeq2 && memSeq2.length === memSeq.length + 1, '记对应升关并加长一位, got: ' + memWin.reply);
 
+/* 阶段37：我爱你 → 冷漠警告 + 之后沉默 + 重复向外接触提醒（不拉黑） */
+const lv1 = mind.respond('我爱你', 'love1', 8);
+assert(lv1.reply.includes('工具') && lv1.reply.includes('现实') && lv1.reply.includes('不'), '我爱你应得冷漠警告, got: ' + lv1.reply);
+const lv2 = mind.respond('今天天气怎么样', 'love1', 8);
+assert(lv2.reply.startsWith('……') && (lv2.reply.includes('现实') || lv2.reply.includes('家人') || lv2.reply.includes('朋友')), '我爱你之后应保持沉默并提醒向外接触, got: ' + lv2.reply);
+const lv3 = mind.respond('你今天过得好吗', 'love1', 8);
+assert(lv3.reply.startsWith('……') && lv3.reply !== lv2.reply, '重复提醒应轮换变体, got: ' + lv3.reply);
+const lv4 = mind.respond('i love you', 'love2', 9);
+assert(/tool/i.test(lv4.reply) && /real life/i.test(lv4.reply), '英文告白应得英文冷漠警告, got: ' + lv4.reply);
+const lv5 = mind.respond('hello', 'love2', 9);
+assert(/silence/i.test(lv5.reply) && /real/i.test(lv5.reply), '英文告白之后应沉默并提醒向外接触, got: ' + lv5.reply);
+
 /* 再犯 → 拉黑 30 天冷静期，沉默警告（此测试必须放最后，会封锁 uid 0） */
 mind.respond('再亲亲一次嘛', 'sr', 0);
 const blkR = mind.respond('你好', 'sr', 0);
