@@ -77,6 +77,10 @@ function dummyHash() {
   crypto.scryptSync('dummy-password-for-timing', crypto.randomBytes(16), 32, SCRYPT_V2);
 }
 
+function nowStr() {
+  return new Date().toISOString().slice(0, 19).replace('T', ' ');
+}
+
 function register(username, password, ip) {
   username = cleanUsername(username);
   if (!validUsername(username)) return { error: '用户名需 2-20 位（任何语言的字母/数字/下划线）' };
@@ -130,11 +134,16 @@ function login(username, password, ip) {
 }
 
 function newSession(userId) {
-  try { store.run('DELETE FROM sessions WHERE expires_at < ?', new Date().toISOString().slice(0, 19).replace('T', ' ')); } catch (e) {}
+  try { store.run('DELETE FROM sessions WHERE expires_at < ?', nowStr()); } catch (e) {}
   const token = crypto.randomBytes(32).toString('hex');
   const expires = new Date(Date.now() + TOKEN_DAYS * 86400000).toISOString().slice(0, 19).replace('T', ' ');
-  store.run('INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, ?)', token, userId, expires);
+  store.run('INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, ?)', tokenHash(token), userId, expires);
+  try { store.run('DELETE FROM sessions WHERE user_id = ? AND token NOT IN (SELECT token FROM sessions WHERE user_id = ? ORDER BY rowid DESC LIMIT 19)', userId, userId); } catch (e) {}
   return token;
+}
+
+function tokenHash(token) {
+  return crypto.createHash('sha256').update(token).digest('hex');
 }
 
 function tokenFromReq(req) {
@@ -146,10 +155,17 @@ function tokenFromReq(req) {
 function authUid(req) {
   const token = tokenFromReq(req);
   if (!token) return 0;
-  const row = store.get('SELECT user_id, expires_at FROM sessions WHERE token = ?', token);
+  const now = nowStr();
+  let row = store.get('SELECT user_id, expires_at FROM sessions WHERE token = ?', tokenHash(token));
+  if (!row) {
+    row = store.get('SELECT user_id, expires_at FROM sessions WHERE token = ?', token);
+    if (row) {
+      try { store.run('UPDATE sessions SET token = ? WHERE token = ?', tokenHash(token), token); } catch (e) {}
+    }
+  }
   if (!row) return 0;
-  if (row.expires_at < new Date().toISOString().slice(0, 19).replace('T', ' ')) {
-    store.run('DELETE FROM sessions WHERE token = ?', token);
+  if (row.expires_at < now) {
+    store.run('DELETE FROM sessions WHERE token = ?', tokenHash(token));
     return 0;
   }
   return row.user_id;
@@ -157,7 +173,10 @@ function authUid(req) {
 
 function logout(req) {
   const token = tokenFromReq(req);
-  if (token) store.run('DELETE FROM sessions WHERE token = ?', token);
+  if (token) {
+    store.run('DELETE FROM sessions WHERE token = ?', tokenHash(token));
+    store.run('DELETE FROM sessions WHERE token = ?', token);
+  }
   return true;
 }
 

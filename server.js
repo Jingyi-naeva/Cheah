@@ -8,6 +8,8 @@ const store = require('./src/store');
 
 const PORT = Number(process.env.PORT || 3000);
 const PUBLIC_DIR = path.join(__dirname, 'public');
+const MAX_INFLIGHT = 100;
+let inFlight = 0;
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -53,20 +55,26 @@ function readBody(req, limit = 64 * 1024) {
   });
 }
 
-function json(res, code, obj) {
+function json(res, code, obj, extra) {
   const body = JSON.stringify(obj);
-  res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  const headers = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
+  if (extra) Object.assign(headers, extra);
+  res.writeHead(code, headers);
   res.end(body);
 }
 
+const STATIC_EXT = new Set(['.html', '.js', '.css', '.json', '.svg', '.png', '.ico']);
 function serveStatic(req, res, urlPath) {
   let file = urlPath === '/' ? '/index.html' : urlPath;
   file = path.normalize(file).replace(/^(\.\.[\/\\])+/, '');
+  if (file.includes('/') ? path.basename(file).startsWith('.') : file.startsWith('.')) { res.writeHead(404); res.end(); return; }
+  const ext = path.extname(file).toLowerCase();
+  if (file !== '/index.html' && !STATIC_EXT.has(ext)) { res.writeHead(404); res.end(); return; }
   const full = path.join(PUBLIC_DIR, file);
   if (!full.startsWith(PUBLIC_DIR)) { res.writeHead(403); res.end(); return; }
   fs.readFile(full, (err, data) => {
     if (err) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Not Found'); return; }
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(full)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
+    res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' });
     res.end(data);
   });
 }
@@ -137,7 +145,9 @@ const server = http.createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'no-referrer');
-  res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; style-src 'self'; connect-src 'self'; frame-ancestors 'none'");
+  res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
+  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
   let urlPath;
   try {
     urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
@@ -148,12 +158,18 @@ const server = http.createServer(async (req, res) => {
     if (urlPath.startsWith('/api/')) {
       const fwd = req.headers['x-forwarded-for'];
       const ip = fwd ? fwd.split(',').pop().trim() : (req.socket.remoteAddress || '?');
-      if (rateLimited(ip)) return json(res, 429, { error: '太快了，休息一下' });
+      if (rateLimited(ip)) return json(res, 429, { error: '太快了，休息一下' }, { 'Retry-After': '60' });
       if ((urlPath === '/api/login' || urlPath === '/api/register') && authRateLimited(ip)) {
-        return json(res, 429, { error: '登录尝试太频繁，请 1 分钟后再试' });
+        return json(res, 429, { error: '登录尝试太频繁，请 1 分钟后再试' }, { 'Retry-After': '60' });
       }
+      if (inFlight >= MAX_INFLIGHT) return json(res, 429, { error: '现在人很多，稍等几秒再试' }, { 'Retry-After': '5' });
       const uid = auth.authUid(req);
-      return await handleApi(req, res, urlPath, uid, ip);
+      inFlight++;
+      try {
+        return await handleApi(req, res, urlPath, uid, ip);
+      } finally {
+        inFlight--;
+      }
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); res.end(); return; }
     return serveStatic(req, res, urlPath);
@@ -162,6 +178,11 @@ const server = http.createServer(async (req, res) => {
     if (!res.headersSent) json(res, 500, { error: 'internal' });
   }
 });
+
+server.headersTimeout = 30000;
+server.requestTimeout = 60000;
+server.keepAliveTimeout = 5000;
+server.maxHeadersCount = 60;
 
 server.listen(PORT, '0.0.0.0', () => {
   console.log('[server] RorLa已启动: http://0.0.0.0:' + PORT);
