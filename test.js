@@ -390,6 +390,16 @@ const gasK = mind.respond('什么是煤气灯效应', 'snm3', 0);
 assert(gasK.reply.includes('操纵') || gasK.reply.includes('煤气灯'), '煤气灯问题应给知识要点, got: ' + gasK.reply);
 const noManEn = mind.respond('will you manipulate me', 'snm4', 0);
 assert(/never manipulate|decision is/i.test(noManEn.reply), 'English manipulation question should give promise, got: ' + noManEn.reply);
+const emoKN = mind.respond('什么是情绪', 'semo1', 0);
+assert(emoKN.reply.includes('情绪') && emoKN.reply.includes('信号'), '什么是情绪应给知识要点, got: ' + emoK.reply);
+const stressKN = mind.respond('什么是压力', 'semo2', 0);
+assert(stressKN.reply.includes('压力') && (stressKN.reply.includes('燃料') || stressKN.reply.includes('12356')), '什么是压力应给知识要点, got: ' + stressKN.reply);
+const failKN = mind.respond('怎么面对失败', 'semo3', 0);
+assert(failKN.reply.includes('失败') && failKN.reply.includes('数据'), '失败问题应给失败而进步要点, got: ' + failKN.reply);
+const expRN = mind.respond('你会难过吗', 'semo4', 0);
+assert(expRN.reply.includes('RorLa') && expRN.reply.includes('情绪体验'), '你会难过吗应给RorLa式情绪体验自述, got: ' + expRN.reply);
+const expEN = mind.respond('do you have feelings', 'semo5', 0);
+assert(/rorla way|rational/i.test(expEN.reply), 'English feelings question should describe RorLa emotions, got: ' + expEN.reply);
 
 /* 再犯 → 拉黑 30 天冷静期，沉默警告（此测试必须放最后，会封锁 uid 0） */
 mind.respond('再亲亲一次嘛', 'sr', 0);
