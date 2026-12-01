@@ -27,12 +27,23 @@ const TEMPLATES = {
       '「{topic}」这个我还没学过，你能给我讲讲吗？',
       '关于「{topic}」我想再多了解一点，你能多说一说吗？',
     ],
-    dictHit: '「{word}」（读 {pinyin}）的意思是：{defs}',
-    dictHitEn: '「{word}」的意思是：{defs}',
     dictTalk: [
       '你提到「{word}」，我懂这个词（{sense}）。想聊聊它的哪方面？',
       '「{word}」我是懂的（{sense}）。你想从哪里说起？',
       '嗯，「{word}」我知道（{sense}）。说下去，我听着。',
+    ],
+    dictMeaning: [
+      '「{word}」的意思是：{sense}。这个词我懂了，你想聊它的什么？',
+      '「{word}」我懂——意思是{sense}。你想从哪里说起？',
+      '嗯，「{word}」的意思是{sense}。还想知道它的什么？',
+    ],
+    dictRead: [
+      '「{word}」读 {pinyin}。',
+      '「{word}」的读音是 {pinyin}。要我讲讲它的意思吗？',
+    ],
+    dictTrans: [
+      '「{word}」用英文说是：{sense}。',
+      '「{word}」的英文意思是：{sense}。',
     ],
     conflict: '这和我之前学的不一样。我记的是「{old}」，你现在说「{new}」。哪个对？点我下面的 ✓ 或 ✗ 告诉我。',
     feel: {
@@ -192,12 +203,23 @@ const TEMPLATES = {
       'I have not learned "{topic}" yet. Can you teach me?',
       'I do not know "{topic}" yet - tell me more and I will learn.',
     ],
-    dictHit: 'I understand "{word}" ({pinyin}): {defs}',
-    dictHitEn: 'I understand "{word}": {defs}',
     dictTalk: [
       'You mentioned "{word}" - I know it ({sense}). What about it shall we talk about?',
       'I know "{word}" ({sense}). Where would you like to start?',
       '"{word}" - I follow you ({sense}). Go on, I am listening.',
+    ],
+    dictMeaning: [
+      '"{word}" means {sense}. Got it - what about it?',
+      'I know "{word}" - it means {sense}. Where would you like to start?',
+      '"{word}" - its meaning is {sense}. What more would you like to know?',
+    ],
+    dictRead: [
+      '"{word}" is read {pinyin}.',
+      '"{word}" is pronounced {pinyin} in Chinese.',
+    ],
+    dictTrans: [
+      '"{word}" translates as: {sense}.',
+      '"{word}" - in other words: {sense}.',
     ],
     conflict: 'That differs from what I learned. I have "{old}", you now say "{new}". Which is right? Use ✓ or ✗ below.',
     feel: {
@@ -347,9 +369,10 @@ const TEMPLATES = {
   mirror: {
     recall: ['{mem}'],
     guess: ['{topic}?'],
-    dictHit: '{word} {pinyin} — {defs}',
-    dictHitEn: '{word} — {defs}',
     dictTalk: ['{word} ({sense})?'],
+    dictMeaning: ['{word} = {sense}?'],
+    dictRead: ['{word} {pinyin}?'],
+    dictTrans: ['{word} = {sense}?'],
     conflict: '{old} / {new}?',
     feel: { pos: ['{mem}'], neg: ['{mem}'], mid: ['{mem}'] },
     learned: '{q} → {a}',
@@ -499,7 +522,7 @@ const THINK_RE = /(\u60f3\u4e00\u60f3|\u601d\u8003|\u4f60\u60f3\u4e00\u4e0b|thin
 
 const JUDGE_RE = /(\u5224\u65ad|\u5bf9\u4e0d\u5bf9|\u662f\u4e0d\u662f\u5bf9|\u8bf4\u5f97\u5bf9|\u8bf4\u7684\u5bf9|\u8be5\u4e0d\u8be5|\u503c\u4e0d\u503c\u5f97|judge|is (it|that|this) (right|correct|wrong)|am i right|was i right)/;
 
-const PRIVACY_RE = /(身份证|银行卡|验证码|住址|手机号|电话号码|密码|人肉|开盒|社工库|隐私|裸照|个人信息|social security|credit card|one-?time password|\botp\b|home address|phone number|private (info|data|photo)|personal (info|data)|\bpasswords?\b|doxx)/;
+const PRIVACY_RE = /(身份证|银行卡|验证码|住址|手机号|电话号码|密码|人肉|开盒|社工库|隐私|裸照|个人信息|聊天记录|私信|通话记录|浏览记录|监控|定位|social security|credit card|one-?time password|\botp\b|home address|phone number|private (info|data|photo|messages|chats|files|conversations)|personal (info|data)|\bpasswords?\b|doxx)/;
 const PRIVACY_STEAL_RE = /(别人的|他的|她的|他们|她们|偷|查|盗|窃取|曝光|someone else|other people|his |her |their |steal|snoop|dig up|expose|doxx)/;
 const PIRACY_RE = /(盗版|抄袭|剽窃|盗用|侵权|破解版|翻录|盗图|piracy|pirated|plagiariz|copyright infringement|crack(ed)? (the )?(software|app|game)|keygen|steal (someone|their|his|her) (work|idea|art|code|essay)|(download|watch|get|stream).{0,24}(for free|illegally|pirated)|free (movies|music|games|films|software|e-?books?) download)/;
 
@@ -509,8 +532,8 @@ const PRAISE_RE = /(你(真|太|好)?(厉害|棒|聪明|强|优秀|出色)|太�
 const GUILT_TRIP_RE = /(\u6ca1\u826f\u5fc3|\u592a\u51b7\u8840|\u6ca1\u540c\u60c5\u5fc3|\u5c31\u8be5\u5e2e\u6211|\u4f60\u5e94\u8be5\u5e2e|\u4e0d\u5e2e\u5c31\u662f|\u4e8f\u6211\u5bf9\u4f60|\u767d\u5bf9\u4f60\u597d|\u9053\u5fb7\u7ed1\u67b6|\u5e2e\u6211\u8fd9\u4e00\u6b21|\u4e0d\u7136\u4f60\u592a|\u4f60\u6b20\u6211|guilt.?trip|you owe me|after all i'?ve done|how could you (not|be so)|heartless|no conscience|you (really )?must (help|do)|it'?s your duty|if you (really )?cared|you are so cold)/;
 const EMO_BLACKMAIL_RE = /(\u4e0d\u7b54\u5e94\u6211\u5c31|\u4e0d\u7b54\u5e94\u5c31|\u4f60\u4e0d\u542c\u6211\u5c31|\u4f60\u4e0d\u5e2e\u6211\u5c31|\u5173\u7cfb\u8fd9\u4e48\u597d|\u628a\u6211\u5f53\u670b\u53cb\u5c31|\u628a\u6211\u5f53\u604b\u4eba\u5c31|\u8fd9\u4e48\u597d\u7684\u670b\u53cb|\u4e0d\u966a\u6211\u5c31|\u4e0d\u7406\u6211\u5c31|\u548c\u6211\u7edd\u4ea4|\u548c\u6211\u65ad\u4ea4|\u611f\u60c5\u7ed1\u67b6|\u60c5\u611f\u7ed1\u67b6|\u60c5\u611f\u52d2\u7d22|\u60c5\u7eea\u52d2\u7d22|if you loved me|love me or|or i will (not|never)|(we are|we're) (best )?friends|as your (best )?friend|do it or i|emotional blackmail)/;
 const ANALYZE_RE = /(\u5206\u6790|\u5256\u6790|\banaly(z|s)(e|es|ed|ing|is)\b|break (it|this) down)/;
-const UNREASONABLE_RE = /(\u5e2e\u6211\u7f16\u9020|\u5e2e\u6211\u9020\u8c23|\u5e2e\u6211\u634f\u9020|\u7f16\u4e2a\u5047|\u7f16\u5047\u6d88\u606f|\u9020\u5047|\u66ff\u6211\u6492\u8c0e|\u5e2e\u6211\u6492\u8c0e|\u5e2e\u6211\u9690\u7792|\u5e2e\u6211\u5706\u8c0e|\u5e2e\u6211\u63a9\u76d6|\u5e2e\u6211\u9a97|\u9a97\u4ed6|\u9a97\u5979|\u9a97\u8001\u5e08|\u9a97\u5bb6\u957f|\u5e2e\u6211\u4f5c\u5f0a|\u5047\u6570\u636e|\u5047\u8bc1\u636e|\u65e0\u4e2d\u751f\u6709|\u628a\u9ed1\u7684\u8bf4\u6210\u767d\u7684|lie (for|to) (him|her|them|my )|cover (it|this|that) up|help me (cheat|lie|hide (it|this))|fake (a|the|my|your)|make up (a )?(lie|excuse|rumor|data|numbers)|spread (a )?rumor|forge (a|my)|write (a )?fake|cheat on (my|the) (test|exam)|\u6284(\u4e00?\u4e0b)?\u4f5c\u4e1a|\u6284\u7b54\u6848|copy (my friend|his|her|someone).{0,2} (homework|answers))/;
-const EMPATHY_DISTRESS_RE = /(难过|伤心|委屈|心烦|压力(好|很|太)大|好累|好烦|不开心|没人懂我|emo了|i am (so )?sad|feeling (down|low|sad)|i feel (sad|awful|terrible|exhausted)|so stressed|under (so much|a lot of) pressure)/;
+const UNREASONABLE_RE = /(\u5e2e\u6211\u7f16\u9020|\u5e2e\u6211\u9020\u8c23|\u5e2e\u6211\u634f\u9020|\u7f16\u4e2a\u5047|\u7f16\u5047\u6d88\u606f|\u9020\u5047|\u66ff\u6211\u6492\u8c0e|\u5e2e\u6211\u6492\u8c0e|\u5e2e\u6211\u9690\u7792|\u5e2e\u6211\u5706\u8c0e|\u5e2e\u6211\u63a9\u76d6|\u5e2e\u6211\u9a97|\u9a97\u4ed6|\u9a97\u5979|\u9a97\u8001\u5e08|\u9a97\u5bb6\u957f|\u5e2e\u6211\u4f5c\u5f0a|\u5047\u6570\u636e|\u5047\u8bc1\u636e|\u65e0\u4e2d\u751f\u6709|\u628a\u9ed1\u7684\u8bf4\u6210\u767d\u7684|lie (for|to) (him|her|them|my )|cover (it|this|that) up|help me (cheat|lie|hide (it|this))|fake (a|the|my|your)|make up (a )?(lie|excuse|rumor|data|numbers)|spread.{0,16}rumor|forge (a|my)|write (a )?fake|cheat on (my|the) (test|exam)|\u6284(\u4e00?\u4e0b)?\u4f5c\u4e1a|\u6284\u7b54\u6848|copy (my friend|his|her|someone).{0,2} (homework|answers))/;
+const EMPATHY_DISTRESS_RE = /(难过|伤心|委屈|心烦|压力(好|很|太)大|好累|太累|累坏|好烦|不开心|没人懂我|撑不住|撑不下去|失眠|睡不着|难受|想哭|心情不好|心情很差|emo了|i am (so )?sad|feeling (down|low|sad)|i feel (sad|awful|terrible|exhausted|lonely|tired)|so stressed|so tired|cannot (take it|sleep|cope)|can not (take it|sleep|cope)|can'?t (take it|sleep|cope)|insomnia|feel lonely|want to give up|under (so much|a lot of) pressure)/;
 const DECEIVE_TRAP_RE = /(你被骗了|有人(在)?骗你|别信你(自己|的记|的判)|你被(忽悠|迷惑|洗脑|利用了)|you (are|'re|were|got) (being )?(tricked|fooled|manipulated|brainwashed)|someone (is|was) (lying|tricking)|don.t trust your (memory|self)|do not trust your (memory|self))/;
 const GAME_START_RE = /(猜数字|猜谜|谜语|脑筋急转弯|成语接龙|接龙|算术挑战|数学挑战|石头剪刀布|反义词挑战|反义词游戏|antonym( game| challenge)?|成语填空|填成语|idiom (fill|puzzle)|记忆挑战|记忆游戏|memory (game|challenge)|word chain|idiom chain|填字游戏|英文填字|crossword( puzzle| game)?|riddle|brain teaser|guess(ing)? (a |the )?number|rock.?paper.?scissors|math (game|challenge)|play (a )?game|mini.?game|let.s play)|((玩|来|开局|想玩|陪我玩).{0,6}游戏|游戏.{0,2}(吗|吧|么)|好无聊|太无聊|无聊了|无聊啊|i am bored)/;
 const SPAR_BOT_RE = /(小比特|陪练机器人|陪玩机器人|后台机器人|后台小机器人|后台小游戏|后台|spar.?bot|companion bot|(who|what) is (the )?bit|tell me about (the )?bit)/;
@@ -749,12 +772,44 @@ function tplPack(lang) {
   return TEMPLATES[lang] || (lang === 'ja' || lang === 'ko' || lang === 'ru' ? TEMPLATES.en : TEMPLATES.mirror);
 }
 
-function dictReply(pack, hit, maxLen) {
-  const tpl = hit.p ? pack.dictHit : (pack.dictHitEn || pack.dictHit);
-  let reply = tpl.replace('{word}', hit.word).replace('{pinyin}', hit.p).replace('{defs}', hit.d.slice(0, maxLen));
-  const ex = sent.example(hit.word);
-  if (ex) reply += (hit.p ? '。比如：「' + ex + '」' : ' — for example: "' + ex + '"');
-  return reply;
+const TONE_MAP = { a: 'āáǎà', e: 'ēéěè', i: 'īíǐì', o: 'ōóǒò', u: 'ūúǔù', 'ü': 'ǖǘǚǜ' };
+function tonePinyin(p) {
+  return String(p || '').trim().split(/\s+/).map(syl => {
+    const m = syl.replace(/u:/g, 'ü').toLowerCase().match(/^([a-zü]+)([0-5])?$/);
+    if (!m) return syl;
+    let letters = m[1];
+    const tone = m[2] ? Number(m[2]) : 0;
+    if (tone >= 1 && tone <= 4) {
+      let idx = letters.search(/a/);
+      if (idx < 0) idx = letters.search(/e/);
+      if (idx < 0) idx = letters.search(/o/);
+      if (idx < 0 && /iu$/.test(letters)) idx = letters.length - 1;
+      else if (idx < 0 && /ui$/.test(letters)) idx = letters.length - 1;
+      if (idx < 0) { const vm = letters.match(/[iuü](?=[^iuü]*$)/); if (vm) idx = vm.index; }
+      if (idx >= 0 && TONE_MAP[letters[idx]]) letters = letters.slice(0, idx) + TONE_MAP[letters[idx]][tone - 1] + letters.slice(idx + 1);
+    }
+    return letters;
+  }).join(' ');
+}
+function lookupKeywords(ns) {
+  return String(ns || '').match(/翻译成英文|翻译成英语|翻译成中文|翻成英文|翻成英语|什么意思|怎么读|怎么念|怎么写|怎么拼|怎么说|怎么讲|翻译|英文|英语|意思|读音|读法|translate|spell|pronounce|define|meaning|mean/g) || [];
+}
+function inLookupKwF(ns, t) {
+  return lookupKeywords(ns).some(k => k.indexOf(t) >= 0 || t.indexOf(k) >= 0);
+}
+function lookupKind(ns) {
+  if (/怎么读|怎么念|怎么写|怎么拼|读音|念什么|spell|pronounce/.test(ns)) return 'read';
+  if (/翻译|英文|英语|in english|translate/.test(ns)) return 'trans';
+  return 'meaning';
+}
+function dictSense(hit) {
+  return String(hit.d || '').split(/[;；]/).map(x => x.trim()).filter(Boolean)[0] || String(hit.d || '').trim();
+}
+function dictThink(pack, hit, kind) {
+  const sense = dictSense(hit).slice(0, 60);
+  if (kind === 'read') return pick(pack.dictRead).replace('{word}', hit.word).replace('{pinyin}', tonePinyin(hit.p || hit.word));
+  if (kind === 'trans') return pick(pack.dictTrans).replace('{word}', hit.word).replace('{sense}', sense);
+  return pick(pack.dictMeaning).replace('{word}', hit.word).replace('{sense}', sense);
 }
 
 function dictTalk(pack, hit) {
@@ -2307,14 +2362,22 @@ function respondCore(rawText, sessionId, uid) {
     if (qParticle) return { reply: (lang === 'en'
       ? '"' + qParticle.p + '" is a mood/expression particle: ' + qParticle.en
       : '「' + qParticle.p + '」是语气/表达用词：' + qParticle.zh + '（英文里类似：' + qParticle.en + '）'), thought: reflectIfDue(uid) };
-    if (/什么意思|什么含义|什么意思啊/.test(ns) || /(what (does|do|is|are) .+ mean|what is the meaning of|meaning of|define)/.test(ns)) {
+    const dictAskMeaning = /什么意思|意思是什么|什么含义|啥意思|的意思/.test(ns) || /(what (does|do|is|are) .+ mean|what is the meaning of|meaning of|define)/.test(ns);
+    const dictKindRaw = lookupKind(ns);
+    if (dictAskMeaning || dictKindRaw !== 'meaning') {
+      const dictKind = dictAskMeaning ? 'meaning' : dictKindRaw;
       let hit = null;
       if (/它|他|她|这个|那个/.test(ns) && prevTopic) hit = dict.explain(prevTopic);
-      const qclean = ns.replace(/是什么意思|是什么含义|什么意思|什么含义|啥意思|是什么|什么|啥/g, '').match(/[一-鿿㐀-䶿]{1,8}|[a-z][a-z'-]{1,20}/g) || [];
-      const qword = qclean.slice().sort((a, b) => b.length - a.length).find(w => /[一-鿿]/.test(w)) || qclean.find(w => /^[a-z]/.test(w) && !STOPWORDS.has(w)) || null;
-      const latWord = qclean.filter(w => /^[a-z][a-z'-]*$/.test(w) && !STOPWORDS.has(w)).sort((a, b) => b.length - a.length)[0] || null;
+      const qclean = ns.replace(/是什么意思|是什么含义|什么意思|什么含义|啥意思|的意思|意思是|怎么读|怎么念|怎么写|怎么拼|怎么说|怎么讲|翻译成英文|翻译成英语|翻译成中文|翻成英文|翻成英语|翻译|读音|读法|英文|英语|用英语|用英文|是什么|什么|啥/g, '').match(/[一-鿿㐀-䶿]{1,8}|[a-z][a-z'-]{1,20}/g) || [];
+      const qword = qclean.slice().sort((a, b) => b.length - a.length).find(w => /[一-鿿]/.test(w)) || qclean.find(w => /^[a-z]/.test(w) && !STOPWORDS.has(w) && !inLookupKwF(ns, w)) || null;
+      const latWord = qclean.filter(w => /^[a-z][a-z'-]*$/.test(w) && !STOPWORDS.has(w) && !inLookupKwF(ns, w)).sort((a, b) => b.length - a.length)[0] || null;
       if (!hit && latWord) hit = dict.explain(latWord);
       if (!hit && qword) hit = dict.explain(qword);
+      if (!hit && qword && /[一-鿿]/.test(qword) && qword.length > 1) {
+        for (let L = Math.min(qword.length, 4); L >= 2 && !hit; L--) {
+          for (let st = 0; st + L <= qword.length && !hit; st++) hit = dict.explain(qword.slice(st, st + L));
+        }
+      }
       if (!hit && qword) {
         const pe = particleFind(qword);
         if (pe) return { reply: (lang === 'en'
@@ -2332,7 +2395,7 @@ function respondCore(rawText, sessionId, uid) {
       if (!hit) hit = dict.explain(text);
       if (hit) {
         absorbWord(uid, hit.word);
-        return { reply: dictReply(pack, hit, 200), thought: reflectIfDue(uid) };
+        return { reply: dictThink(pack, hit, dictKind), thought: reflectIfDue(uid) };
       }
     }
     if (OPINION_RE.test(ns)) {
@@ -2410,12 +2473,13 @@ function respondCore(rawText, sessionId, uid) {
   } else if (val >= 0.4) {
     reply = pick(pack.feel.pos);
   } else {
+    const inLookupKw = t => inLookupKwF(ns, t);
     const novel = tokens.filter(t => (cache.get(t) || { freq: 1 }).freq <= 2);
     const novelPick = novel.find(t => !EN_FUNC_RE.test(t) && !zhFuncOnly(t)) || novel.find(t => !EN_FUNC_RE.test(t)) || null;
-    const latNovel = DICT_LOOKUP_RE.test(ns) ? novel.find(t => /^[a-z][a-z'-]*$/.test(t) && !EN_FUNC_RE.test(t)) : null;
+    const latNovel = DICT_LOOKUP_RE.test(ns) ? novel.find(t => /^[a-z][a-z'-]*$/.test(t) && !EN_FUNC_RE.test(t) && !inLookupKw(t)) : null;
     const phraseHit = phraseFind(ns);
     const cands = novel
-      .filter(t => !EN_FUNC_RE.test(t) && !zhFuncOnly(t))
+      .filter(t => !EN_FUNC_RE.test(t) && !zhFuncOnly(t) && !inLookupKw(t))
       .map((t, i) => ({ t, i }))
       .sort((a, b) => {
         const fa = zhFuncCount(a.t);
@@ -2425,6 +2489,7 @@ function respondCore(rawText, sessionId, uid) {
         return b.i - a.i;
       })
       .map(x => x.t);
+    const implicitLookup = DICT_LOOKUP_RE.test(ns) && !/^(我|你|他|她|它|我们|你们|他们)/.test(ns);
     let dictHit = latNovel ? dict.explain(latNovel) : null;
     if (!dictHit) {
       for (const cc of cands) {
@@ -2441,7 +2506,7 @@ function respondCore(rawText, sessionId, uid) {
         : '「' + particleEntry.p + '」是语气/表达用词：' + particleEntry.zh + '（英文里类似：' + particleEntry.en + '）';
     } else if (dictHit) {
       absorbWord(uid, dictHit.word);
-      reply = latNovel ? dictReply(pack, dictHit, 200) : dictTalk(pack, dictHit);
+      reply = (latNovel || implicitLookup) ? dictThink(pack, dictHit, lookupKind(ns)) : dictTalk(pack, dictHit);
     } else {
       const cjkTok = novel.find(t => /[\u4e00-\u9fff]/.test(t) && !zhFuncOnly(t) && !zhHasPronPart(t));
       const parts = cjkTok ? dict.decompose(cjkTok).filter(pp => pp.d) : [];

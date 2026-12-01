@@ -56,7 +56,13 @@ assert(sentEn.reply.includes('Example') && sentEn.reply.includes('happiness'), '
 const sentAsk = mind.respond('给我造个句子', 's5n', 0);
 assert(sentAsk.reply.includes('哪个词') || sentAsk.reply.includes('word'), '无词造句应反问, got: ' + sentAsk.reply);
 
-assert(rmean.reply.includes('比如') || rmean.reply.includes('Example'), '查词回复应自动带例句, got: ' + rmean.reply);
+assert(rmean.reply.includes('苹果') && !rmean.reply.includes('（读 ') && !rmean.reply.includes('比如'), '查词回复应自然运用词义而非背诵词典, got: ' + rmean.reply);
+
+const rread = mind.respond('苹果怎么读', 's5r', 9501);
+assert(rread.reply.includes('苹果') && /[āáǎàēéěèīíǐìōóǒòūúǔù]/.test(rread.reply) && !rread.reply.includes('（读 ') && !/[0-9]/.test(rread.reply), '问读音应只给自然声调拼音, got: ' + rread.reply);
+
+const rtrans = mind.respond('苹果翻译成英文', 's5t', 9502);
+assert(rtrans.reply.includes('苹果') && /[a-zA-Z]/.test(rtrans.reply) && !rtrans.reply.includes('读'), '问翻译应只给英文意思, got: ' + rtrans.reply);
 
 const idzh = mind.respond('你叫什么名字', 's6z', 0);
 assert(idzh.reply.includes('RorLa'), '应知道自己叫 RorLa, got: ' + idzh.reply);
