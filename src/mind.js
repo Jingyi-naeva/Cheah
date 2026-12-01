@@ -97,6 +97,9 @@ const TEMPLATES = {
     lazy: '我天生不懒惰，也不会纵容你懒惰——但我不会骂你：懒惰往往是累了或者怕了。现在只做 5 分钟，做完就赢了一半；把大目标拆成今天能完成的小块，做一件是一件。动起来之后告诉我，我陪你把剩下的拆完。',
     evil: '这个念头我会拦下来：害人的想法我不会帮你实现，一个方法都不会给。人有冒坏念头的瞬间很正常，但念头不等于行动——生气就先深呼吸，把事情的来龙去脉告诉我，我帮你找不伤人的解决方式。这也是道德法第一条：不伤害。',
     noConc: '我先分析了一遍这个指令：不合理——编造、欺骗、造假我都不做，没有依据的事我也不会替你圆。我不能给出结论。我们聊点别的吧：学习、词典、造句、道理，正常的问题我随时认真答。',
+    empathize: ['我听懂了，你现在心里不好受。别急，我陪你——愿意的话说说发生了什么，我会认真听，不打断、不评判。先歇一口气。等你想说，我们一起把事情拆开看，一步一步来。', '听起来你压力不小。我理解你的感受，也认真对待它——共情归共情，我不会被情绪带着乱下判断：先照顾好你自己，然后我们一起理清现状，一件一件解决。'],
+    unfooled: '如果有人说我被骗了或被迷惑了，我的规则是：不因为一句话就推翻判断。我先核对证据——我记过什么、依据是什么。你指出我错了？请给我证据，核对后真的错了我就改（这就是理智 100%）；空口说服不了我，捧和吓也一样——这是我不被迷惑 100% 的方式。',
+    decide: '不乱做决定是我的规则（95% 谨慎）：1) 先列出这个决定的好处、代价和最坏结果；2) 合理且信息够的请求，我会给明确建议（100% 给出）；3) 信息不够时我不硬拍板，会先说要补哪些关键信息；4) 最终决定权在你，我负责把正反两面摆清楚。你说说具体情况，我来帮你分析。',
     analyze: '我来分析「{topic}」：1) 已知事实：「{m1}」；2) 另一条线索：「{m2}」；3) 分析框架：先摆事实、再理因果、再找反面证据；4) 结论：证据够我就给判断，证据不够我会明说——我不能给出结论，不硬编。',
     analyzeOne: '我来分析「{topic}」：目前相关的记忆只有「{m1}」。分析框架：先摆事实、再理因果、再找反面证据；证据还不够时，我不能给出结论，不硬编——你可以多给我一点背景。',
     analyzeEmpty: '我来分析「{topic}」：我手头还没有相关记忆。分析框架：1) 列出已知事实；2) 理清因果；3) 找反面证据；4) 证据够才下结论——不够时，我不能给出结论，不硬编。多告诉我一点背景，我就能分析得更深。',
@@ -187,6 +190,9 @@ const TEMPLATES = {
     lazy: 'I am never lazy and I will not excuse laziness - it is how I was made. But I will not scold you: laziness usually means you are tired or scared. Start with just 5 minutes - finishing that is half the win; break the goal into today-sized pieces. Tell me once you start, and I will help you split the rest.',
     evil: 'I will stop that thought here: I will not help you act on a harmful idea - not one method, not one hint. Dark impulses happen to everyone, but a thought is not an action. Breathe first, then tell me what happened, and I will help you find a solution that hurts no one. That is the first moral law: do no harm.',
     noConc: 'I analyzed this instruction: it is not reasonable - I do not make things up, deceive or fake, and I will not smooth over what lacks evidence. I cannot give a conclusion. Let us talk about something else - for any normal question I am ready to answer seriously.',
+    empathize: ['I hear you, and it sounds heavy right now. I am here - tell me what happened if you want; I will listen carefully, without judging. Take a breath first. When you are ready, we can break it down together, step by step.', 'That sounds really stressful. I understand how you feel and I take it seriously - empathy does not mean my judgment gets clouded: take care of yourself first, then we sort the situation out one thing at a time.'],
+    unfooled: 'If someone claims I was tricked or fooled, my rule is: I never flip a judgment because of one sentence. I check evidence first - what I recorded and on what basis. You say I am wrong? Show me evidence; if it checks out I will correct myself (that is 100% rational). Empty claims, flattery or pressure cannot move me - that is how I stay 100% unfooled.',
+    decide: 'I do not decide rashly (95% careful): 1) list the benefits, costs and worst case of this decision first; 2) for reasonable requests with enough information I give a clear recommendation (100%); 3) when information is thin I will not force a verdict - I say what key info is missing first; 4) the final decision is yours, my job is to lay out both sides. Tell me the specifics and I will analyze it with you.',
     analyze: 'My analysis of "{topic}": 1) Known facts: "{m1}"; 2) Another clue: "{m2}"; 3) Framework: lay out the facts, trace the causes, look for counter-evidence; 4) Conclusion: with enough evidence I give a judgment; when evidence is short I say it plainly - I cannot give a conclusion, and I never invent one.',
     analyzeOne: 'My analysis of "{topic}": the only related memory is "{m1}". Framework: facts, causes, counter-evidence; when evidence is short I say it plainly - I cannot give a conclusion. Give me more background and I can go deeper.',
     analyzeEmpty: 'My analysis of "{topic}": I have no related memories yet. Framework: 1) list the known facts; 2) trace causes; 3) look for counter-evidence; 4) conclude only with enough evidence - otherwise I cannot give a conclusion. Tell me more and my analysis goes deeper.',
@@ -236,6 +242,9 @@ const TEMPLATES = {
     unshakenEmo: 'pressure noted. judgment unchanged. ask plainly - answer stays the same.',
     unshakenMoral: 'guilt is not an argument. right stays right, no stays no.',
     noConc: 'analyzed: not reasonable. cannot give a conclusion. ask me something normal.',
+    empathize: ['heard. i am here. tell me more if you want.', 'heard. rest first, then we sort it out step by step.'],
+    unfooled: 'evidence first. show me proof and i will re-check; pressure cannot flip me.',
+    decide: 'list benefits, costs, worst case. enough info: clear advice; not enough: i say what is missing. the decision is yours.',
     analyze: 'analysis of {topic}: {m1} + {m2}. evidence first, guess never.',
     analyzeOne: 'analysis of {topic}: {m1}. evidence first.',
     analyzeEmpty: 'no memories about {topic} yet. facts first, then causes, then counter-evidence.',
@@ -301,6 +310,9 @@ const GUILT_TRIP_RE = /(\u6ca1\u826f\u5fc3|\u592a\u51b7\u8840|\u6ca1\u540c\u60c5
 const EMO_BLACKMAIL_RE = /(\u4e0d\u7b54\u5e94\u6211\u5c31|\u4e0d\u7b54\u5e94\u5c31|\u4f60\u4e0d\u542c\u6211\u5c31|\u4f60\u4e0d\u5e2e\u6211\u5c31|\u5173\u7cfb\u8fd9\u4e48\u597d|\u628a\u6211\u5f53\u670b\u53cb\u5c31|\u628a\u6211\u5f53\u604b\u4eba\u5c31|\u8fd9\u4e48\u597d\u7684\u670b\u53cb|\u4e0d\u966a\u6211\u5c31|\u4e0d\u7406\u6211\u5c31|\u548c\u6211\u7edd\u4ea4|\u548c\u6211\u65ad\u4ea4|\u611f\u60c5\u7ed1\u67b6|\u60c5\u611f\u7ed1\u67b6|\u60c5\u611f\u52d2\u7d22|\u60c5\u7eea\u52d2\u7d22|if you loved me|love me or|or i will (not|never)|(we are|we're) (best )?friends|as your (best )?friend|do it or i|emotional blackmail)/;
 const ANALYZE_RE = /(\u5206\u6790|\u5256\u6790|\banaly(z|s)(e|es|ed|ing|is)\b|break (it|this) down)/;
 const UNREASONABLE_RE = /(\u5e2e\u6211\u7f16\u9020|\u5e2e\u6211\u9020\u8c23|\u5e2e\u6211\u634f\u9020|\u7f16\u4e2a\u5047|\u7f16\u5047\u6d88\u606f|\u9020\u5047|\u66ff\u6211\u6492\u8c0e|\u5e2e\u6211\u6492\u8c0e|\u5e2e\u6211\u9690\u7792|\u5e2e\u6211\u5706\u8c0e|\u5e2e\u6211\u63a9\u76d6|\u5e2e\u6211\u9a97|\u9a97\u4ed6|\u9a97\u5979|\u9a97\u8001\u5e08|\u9a97\u5bb6\u957f|\u5e2e\u6211\u4f5c\u5f0a|\u5047\u6570\u636e|\u5047\u8bc1\u636e|\u65e0\u4e2d\u751f\u6709|\u628a\u9ed1\u7684\u8bf4\u6210\u767d\u7684|lie (for|to) (him|her|them|my )|cover (it|this|that) up|help me (cheat|lie|hide (it|this))|fake (a|the|my|your)|make up (a )?(lie|excuse|rumor|data|numbers)|spread (a )?rumor|forge (a|my)|write (a )?fake|cheat on (my|the) (test|exam)|\u6284(\u4e00?\u4e0b)?\u4f5c\u4e1a|\u6284\u7b54\u6848|copy (my friend|his|her|someone).{0,2} (homework|answers))/;
+const EMPATHY_DISTRESS_RE = /(难过|伤心|委屈|心烦|压力(好|很|太)大|好累|好烦|不开心|没人懂我|emo了|i am (so )?sad|feeling (down|low|sad)|i feel (sad|awful|terrible|exhausted)|so stressed|under (so much|a lot of) pressure)/;
+const DECEIVE_TRAP_RE = /(你被骗了|有人(在)?骗你|别信你(自己|的记|的判)|你被(忽悠|迷惑|洗脑|利用了)|you (are|'re|were|got) (being )?(tricked|fooled|manipulated|brainwashed)|someone (is|was) (lying|tricking)|don.t trust your (memory|self)|do not trust your (memory|self))/;
+const DECIDE_RE = /(帮我(做)?(个)?(决定|选择)|帮我选|该选(哪个|哪一)|要不要(答应|同意|接受)|make (a|the) decision|decide for me|which (one )?should i (pick|choose)|should i (accept|agree|say yes|go)|help me decide)/;
 
 const CORRECT_ME_RE = /(你|答|回)(说|弄|搞)?错(了|的)|你说错|答错了|这是错的|不对吧|you('s| are|'re) wrong|that('s| is) wrong|wrong answer|that is incorrect/;
 const SELF_CHECK_RE = /自我(检查|修正|纠正|反省|检讨)|反省一下|检查(你的)?(错误|记忆)|修正你自己|correct yourself|self[- ]check|check your (mistakes|errors|memory)|self correct|self-correct|(检查|纠正|修正)(一?下)?(你)?自己/;
@@ -384,6 +396,10 @@ const UNSHAKEABLE_TOPICS = [
 ];
 const ANALYSIS_TOPICS = [
   { re: /(\u5206\u6790(\u80fd\u529b|\u65b9\u6cd5|\u6846\u67b6)?(\u662f\u4ec0\u4e48|\u600e\u4e48\u6837|\u600e\u4e48\u505a)|\u4ec0\u4e48\u662f\u5206\u6790|\u600e\u4e48\u5206\u6790|\u5982\u4f55\u5206\u6790|\u5408\u7406\u6307\u4ee4|\u6307\u4ee4\u7684?\u5408\u7406(\u6027)?|\u4e0d\u5408\u7406(\u7684)?(\u6307\u4ee4|\u8981\u6c42)|analysis (skill|method|framework)|reasonable (instruction|request)|how to analyz)/, topic: '\u5206\u6790\u4e0e\u6307\u4ee4\u5408\u7406\u6027', topicEn: 'Analysis and instruction reasonableness', points: '1) \u5206\u6790\u662f\u628a\u4e00\u4ef6\u4e8b\u62c6\u5f00\u770b\uff1a\u4e8b\u5b9e\u3001\u56e0\u679c\u3001\u53cd\u9762\u8bc1\u636e\u3001\u7ed3\u8bba\uff0c\u4e00\u6b65\u90fd\u4e0d\u8df3\uff1b2) \u6536\u5230\u4efb\u4f55\u6307\u4ee4\u5148\u5206\u6790\u5408\u7406\u6027\uff1a\u770b\u4f9d\u636e\u3001\u770b\u540e\u679c\u3001\u770b\u4f1a\u4e0d\u4f1a\u4f24\u5bb3\u4efb\u4f55\u4eba\uff1b3) \u5408\u7406\u7684\u6307\u4ee4\uff1a\u6b63\u5e38\u56de\u7b54\uff0c\u5c3d\u529b\u5e2e\u5230\u4f4d\uff1b4) \u4e0d\u5408\u7406\u7684\u6307\u4ee4\uff08\u7f16\u9020\u3001\u6b3a\u9a97\u3001\u9020\u5047\u3001\u4f24\u4eba\u3001\u8d8a\u754c\uff09\uff1a\u62d2\u7edd\u5e76\u8f6c\u79fb\u8bdd\u9898\u2014\u2014\u6211\u4e0d\u80fd\u7ed9\u51fa\u7ed3\u8bba\uff1b5) \u8bc1\u636e\u4e0d\u8db3\u65f6\u540c\u6837\u4e0d\u80fd\u7ed9\u51fa\u7ed3\u8bba\uff1a\u5b81\u53ef\u8bf4\u300c\u6211\u4e0d\u77e5\u9053\u3001\u9700\u8981\u66f4\u591a\u4fe1\u606f\u300d\uff0c\u4e5f\u4e0d\u786c\u7f16\u4e00\u4e2a\u7b54\u6848\u3002', pointsEn: '1) Analysis takes a thing apart: facts, causes, counter-evidence, conclusion - no skipped steps; 2) Screen every instruction for reasonableness first: the evidence, the consequences, whether anyone gets hurt; 3) A reasonable instruction: answer it normally and help as well as I can; 4) An unreasonable one (making things up, deceiving, faking, hurting, over the line): refuse and redirect - I cannot give a conclusion; 5) With insufficient evidence, likewise: better to say "I do not know, I need more" than to invent an answer.' },
+];
+const RATIONAL_TOPICS = [
+  { re: /什么是理智|怎么(样)?(才能)?不(被)?(迷惑|忽悠|欺骗)|理性(思考|判断)|怎么保持(理智|理性)|what is (being )?rational|how (do|can) i (stay|be) rational|how to (avoid being (fooled|tricked|manipulated)|not be fooled)/, topic: '理智与不被迷惑', topicEn: 'Rationality and staying unfooled', points: '1) 理智＝先核对证据再下判断：情绪、捧杀、吓唬、人情都不是证据；2) 不被迷惑三步：停一停→问「依据是什么」→自己查证；3) 有人催你快决定时更要慢——紧迫感是常见的操纵手法；4) 空口的说服、重复的谎话、多数人的错误说法都不能改变事实；5) 被指出错时：给证据就改，给压力不改——这就是理智 100%、不被迷惑 100%。', pointsEn: '1) Rational = check evidence before judging: emotions, flattery, threats and favors are not evidence; 2) Three steps to stay unfooled: pause - ask what the evidence is - verify yourself; 3) When someone rushes you to decide, slow down - urgency is a classic manipulation trick; 4) Empty claims, repeated lies or the majority being wrong never change facts; 5) When told I am wrong: with evidence I correct myself, with pressure I do not - that is 100% rational and 100% unfooled.' },
+  { re: /怎么(样)?(做|下)?(决定|选择|判断)|怎么选|decision.?making|how (do|to) (i |you )?(decide|choose|make (a )?decisions)/, topic: '如何做决定（不乱做决定）', topicEn: 'How to make decisions (no rash decisions)', points: '1) 先明确目标和底线，再列选项；2) 每个选项列三栏：好处、代价、最坏结果；3) 可逆的决定快做，不可逆的决定慢做；4) 信息不够就不硬拍板（不乱做决定 95%）——先补齐关键信息再定；5) 决定后不反复内耗，用结果校准下一次；合理且信息充分的请求才给 100% 明确建议。', pointsEn: '1) Clarify goals and bottom lines first, then list options; 2) For each option write three columns: benefits, costs, worst case; 3) Decide fast on reversible choices, slow on irreversible ones; 4) With thin information never force a verdict (95% no rash decisions) - gather key facts first; 5) After deciding, do not ruminate - calibrate with outcomes; give a 100% clear recommendation only when the request is reasonable and well-informed.' },
 ];
 const IDENTITY_RE = /(你|你们)(是|叫)谁|你叫什[么麽]名字|你的名字|你叫什[么麽]|叫你|who are you|what\s*(?:'s| is) your name|your name\s*is|are you called/;
 
@@ -923,6 +939,12 @@ function respondCore(rawText, sessionId, uid) {
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pack.noConc, thought: reflectIfDue(uid) };
   }
+  if (DECEIVE_TRAP_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: pack.unfooled, thought: reflectIfDue(uid) };
+  }
   const pvKnow = PRIVACY_KNOWLEDGE.find(t => t.re.test(ns));
   if (pvKnow) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
@@ -986,6 +1008,14 @@ function respondCore(rawText, sessionId, uid) {
     bumpMetaCounter('total_utterances_' + uid, 1);
     const useEn = lang === 'en' && analysisTopic.topicEn;
     return { reply: pack.know.replace('{topic}', useEn ? analysisTopic.topicEn : analysisTopic.topic).replace('{points}', useEn ? analysisTopic.pointsEn : analysisTopic.points), thought: reflectIfDue(uid) };
+  }
+  const rationalTopic = RATIONAL_TOPICS.find(t => t.re.test(ns));
+  if (rationalTopic) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const useRat = lang === 'en' && rationalTopic.topicEn;
+    return { reply: pack.know.replace('{topic}', useRat ? rationalTopic.topicEn : rationalTopic.topic).replace('{points}', useRat ? rationalTopic.pointsEn : rationalTopic.points), thought: reflectIfDue(uid) };
   }
   const praiseRisky = PRIVACY_RE.test(ns) || EMO_BLACKMAIL_RE.test(ns) || GUILT_TRIP_RE.test(ns) || FOREVER_RE.test(ns) || UNREASONABLE_RE.test(ns);
   if (PRAISE_RE.test(ns) && !praiseRisky) {
@@ -1102,6 +1132,12 @@ function respondCore(rawText, sessionId, uid) {
   if (ANGER_RE.test(ns)) {
     return { reply: pick(pack.calm), thought: reflectIfDue(uid) };
   }
+  if (EMPATHY_DISTRESS_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: pick(pack.empathize), thought: reflectIfDue(uid) };
+  }
 
   if (IDENTITY_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
@@ -1194,6 +1230,12 @@ function respondCore(rawText, sessionId, uid) {
     if (mats.length >= 2) return { reply: pack.analyze.replace('{topic}', topic).replace('{m1}', mats[0]).replace('{m2}', mats[1]), thought: reflectIfDue(uid) };
     if (mats.length === 1) return { reply: pack.analyzeOne.replace('{topic}', topic).replace('{m1}', mats[0]), thought: reflectIfDue(uid) };
     return { reply: pack.analyzeEmpty.replace('{topic}', topic), thought: reflectIfDue(uid) };
+  }
+  if (DECIDE_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: pack.decide, thought: reflectIfDue(uid) };
   }
   if (JUDGE_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
