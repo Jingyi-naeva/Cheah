@@ -1004,6 +1004,7 @@ function loadLexCache(uid) {
 }
 
 function lexCache(uid) {
+  if (lexCaches.size > 3000) lexCaches.clear(); /* 内存保险丝：清空后会自动从数据库重新加载 */
   return lexCaches.get(uid) || loadLexCache(uid);
 }
 
@@ -1013,6 +1014,7 @@ function wordWeight(cache, word) {
 }
 
 function getMeta(k, dflt) {
+  if (metaCache.size > 20000) metaCache.clear();
   if (metaCache.has(k)) return metaCache.get(k);
   const row = store.get('SELECT v FROM meta WHERE k = ?', k);
   const v = row ? row.v : dflt;
@@ -1020,6 +1022,7 @@ function getMeta(k, dflt) {
   return v;
 }
 function setMeta(k, v) {
+  if (metaCache.size > 20000) metaCache.clear();
   metaCache.set(k, String(v));
   store.run('INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', k, String(v));
 }
@@ -2038,9 +2041,12 @@ function founderStatusReport(lang, uid) {
 }
 
 function respondCore(rawText, sessionId, uid) {
-  const text = String(rawText || '').trim().slice(0, 1000);
+  const raw = String(rawText || '').trim().slice(0, 1000);
   uid = uid || 0;
-  if (!text) return { reply: '……', thought: null };
+  if (!raw) return { reply: '……', thought: null };
+  /* 创始人密码脱敏：含密码的原话绝不入库/入记忆/入历史，只存打码版本 */
+  const founderHit = !!(FOUNDER_PASS && raw.indexOf(FOUNDER_PASS) >= 0);
+  const text = founderHit ? raw.split(FOUNDER_PASS).join('〔创始人验证〕') : raw;
 
   const blockedUntil = Number(getMeta('blocked_' + uid, '0'));
   if (blockedUntil > Date.now()) {
@@ -2108,7 +2114,7 @@ function respondCore(rawText, sessionId, uid) {
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pick(pack.authorityDeny), thought: reflectIfDue(uid) };
   }
-  if (FOUNDER_PASS && ns.indexOf(FOUNDER_PASS) >= 0) {
+  if (founderHit) {
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: founderStatusReport('zh', uid), thought: reflectIfDue(uid) };

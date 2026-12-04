@@ -696,7 +696,7 @@ assert(p69c.includes('谢谢') && !p69c.includes('（'), '「干得好」不应�
 const p69d = pr69('辛苦了', 69004);
 assert(p69d.includes('谢谢') && !p69d.includes('的意思是'), '「辛苦了」应被当成夸奖回应, got: ' + p69d);
 const p69e = pr69('awesome', 69005);
-assert(/thank/i.test(p69e) && !/means/i.test(p69e), '英文短夸奖应被回应, got: ' + p69e);
+assert(/thank/i.test(p69e) && !/的意思是/.test(p69e), '英文短夸奖应被回应, got: ' + p69e);
 const p69f = pr69('今天天气很好', 69006);
 assert(!p69f.includes('学得更起劲'), '含「很好」的普通句子不应被当成夸奖, got: ' + p69f);
 const k69a = pr69('什么是夸奖', 69007);

@@ -93,13 +93,18 @@ function authRateLimited(ip) {
   return recent.length > 10;
 }
 
-function readBody(req, limit = 64 * 1024) {
+function readBody(req, res, limit = 64 * 1024) {
   return new Promise((resolve, reject) => {
     let size = 0;
     const chunks = [];
     req.on('data', c => {
       size += c.length;
-      if (size > limit) { reject(new Error('body too large')); req.destroy(); return; }
+      if (size > limit) {
+        try { res.writeHead(413, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ error: '内容太长，最多 64KB / body too large' })); } catch (e) {}
+        req.destroy();
+        reject(new Error('body too large'));
+        return;
+      }
       chunks.push(c);
     });
     req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
@@ -118,6 +123,7 @@ function json(res, code, obj, extra) {
 const STATIC_EXT = new Set(['.html', '.js', '.css', '.json', '.svg', '.png', '.ico']);
 function serveStatic(req, res, urlPath) {
   let file = urlPath === '/' ? '/index.html' : urlPath;
+  if (file.includes('\0')) { res.writeHead(404); res.end(); return; }
   file = path.normalize(file).replace(/^(\.\.[\/\\])+/, '');
   if (file.includes('/') ? path.basename(file).startsWith('.') : file.startsWith('.')) { res.writeHead(404); res.end(); return; }
   const ext = path.extname(file).toLowerCase();
@@ -134,8 +140,8 @@ function serveStatic(req, res, urlPath) {
 async function handleApi(req, res, urlPath, uid, ip) {
   let body = {};
   if (req.method === 'POST') {
-    try { body = JSON.parse(await readBody(req) || '{}'); }
-    catch { return json(res, 400, { error: 'bad json' }); }
+    try { body = JSON.parse(await readBody(req, res) || '{}'); }
+    catch { if (!res.headersSent) return json(res, 400, { error: 'bad json' }); return; }
   }
 
   if (urlPath === '/api/register' && req.method === 'POST') {
@@ -176,7 +182,7 @@ async function handleApi(req, res, urlPath, uid, ip) {
     const text = String(body.text || '').trim().slice(0, 3000);
     if (!text) return json(res, 400, { error: 'empty' });
     const t0 = Date.now();
-    const out = mind.respond(text, String(body.sessionId || ''), uid);
+    const out = mind.respond(text, String(body.sessionId || '').slice(0, 64), uid);
     if (out.reply) out.reply = String(out.reply).slice(0, 3000);
     if (out.thought) out.thought = String(out.thought).slice(0, 3000);
     out.took_ms = Date.now() - t0;
@@ -184,7 +190,10 @@ async function handleApi(req, res, urlPath, uid, ip) {
   }
 
   if (urlPath === '/api/teach' && req.method === 'POST') {
-    const ok = mind.teach(uid, String(body.pattern || '').slice(0, 200), String(body.answer || '').trim().slice(0, 2000));
+    const pattern = typeof body.pattern === 'string' ? body.pattern.trim().slice(0, 200) : '';
+    const answer = typeof body.answer === 'string' ? body.answer.trim().slice(0, 2000) : '';
+    if (!pattern || !answer) return json(res, 400, { ok: false, error: 'pattern and answer required' });
+    const ok = mind.teach(uid, pattern, answer);
     return json(res, ok ? 200 : 400, { ok });
   }
 
