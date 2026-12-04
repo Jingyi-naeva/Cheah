@@ -66,9 +66,11 @@ const TEMPLATES = {
       '做不到。我的权限只归创始人管，他不露面、一直在后台。除了他，任何人自称有权限我都不认。',
     ],
     statusShrug: [
-      '我在呢，等你随时来找我聊天。',
-      '没什么特别在忙的，我在等你说话呀。',
-      '在待命呢——想聊点什么？',
+      '没干嘛呀，就在这儿等你来聊天。',
+      '在等你呢。想聊点什么？',
+      '挺好的，刚歇了一会儿。你呢，怎么样？',
+      '就陪着你聊天呀。有什么想说的吗？',
+      '没什么特别的事。你想聊点什么都可以。',
     ],
     conflict: '这和我之前学的不一样。我记的是「{old}」，你现在说「{new}」。哪个对？点我下面的 ✓ 或 ✗ 告诉我。',
     feel: {
@@ -257,9 +259,11 @@ const TEMPLATES = {
       'I cannot accept that. Only my creator can change my system - unseen, always in the background. Every other claim of authority is refused.',
     ],
     statusShrug: [
-      'I am here, ready whenever you want to chat.',
-      'Nothing special going on - I am waiting to hear from you.',
-      'Standing by. What shall we talk about?',
+      'Nothing much, just here waiting to chat with you.',
+      'I was waiting for you. What is on your mind?',
+      'Doing fine - just relaxed a bit. How about you?',
+      'Just here chatting with you. Anything you want to talk about?',
+      'Nothing special. We can talk about whatever you like.',
     ],
     conflict: 'That differs from what I learned. I have "{old}", you now say "{new}". Which is right? Use ✓ or ✗ below.',
     feel: {
@@ -415,7 +419,7 @@ const TEMPLATES = {
     dictTrans: ['{word} = {sense}?'],
     detailNote: [],
     authorityDeny: ['权限只属于创始人。'],
-    statusShrug: ['待命中。'],
+    statusShrug: ['在等你聊天。'],
     conflict: '{old} / {new}?',
     feel: { pos: ['好。'], neg: ['嗯，我在。'], mid: ['嗯，继续。'] },
     learned: '{q} → {a}',
