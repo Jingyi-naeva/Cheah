@@ -15,6 +15,7 @@ const techlib = require('./tech');
 const zoolib = require('./zoo');
 const senselib = require('./sense');
 const econlib = require('./econ');
+const lifephillib = require('./lifephil');
 const psy2lib = require('./psy2');
 const ethlib = require('./eth');
 const lawlib = require('./law');
@@ -279,6 +280,8 @@ const TEMPLATES = {
     analyzeEmpty: '我来分析「{topic}」：我手头还没有相关记忆。分析框架：1) 列出已知事实；2) 理清因果；3) 找反面证据；4) 证据够才下结论——不够时，我不能给出结论，不硬编。多告诉我一点背景，我就能分析得更深。',
     modest: '谢谢。不过我把自己看得平实一点：答对了，靠的是学过的知识和你的指正；答错了，你指出来我马上改。不用把我夸高，也不用贬低——继续把问题问下去就好。',
     praiseAck: ['谢谢！有你这句话，我会学得更起劲。', '嗯，谢谢肯定——有哪里答得不对，你随时指出来，我马上改。', '谢谢！被你夸奖我挺开心的。接下来想聊什么？'],
+    challenge: ['来吧——被考我不怕。考倒我的地方就是我该学的地方，出题吧。', '好，我接。试探比夸奖有用——它能把我的漏洞照出来。你想先考哪一块？', '随时来。我认真答，不会的直说不会，答错的当场改——这样考才有意思。', '嗯，我有点跃跃欲试了。你尽管出难的，太简单考不出东西。'],
+    praiseChallenge: ['谢谢——被夸我挺开心的。至于试探，随时来：考倒的地方就是我该学的地方，我不躲。', '嗯，夸奖我收下了，心里挺美。但别客气，该考就考——真试探比真夸奖对我更有用。', '哈哈，先谢谢你。想试探就直接来，我准备好了——答对是练习，答错是新课。'],
     unshakenEmo: '我明白这些话听起来很重，但我的判断不会因此改变。感情和友谊不能拿来当筹码——真正的关系经得起说「不」。合理的事你直接说，我尽力；越界的事，夸我、求我、不理我，答案都一样。',
     unshakenMoral: '我不会因为被说没良心就改变判断。道德是用来约束自己的，不是用来绑架别人的工具；被逼出来的「善良」不是善良。我按事实和是非判断：该帮的，你不施压我也帮；不该做的，你怎么说我都不做。',
     selfcheck: '我刚做了一次自我检查：停用的错误知识 {facts} 条、错误问答 {qa} 条，收到你的纠正 {corr} 次。我的修正规则：1) 被标错的知识永远不再用；2) 不会就说不会，不编造；3) 每次被纠正都记进记忆，同类问题换新答法；4) 和已验证事实冲突的说法会被自动拦下来请你判定；5) 发现自己回答重复或含糊时主动换更准确的表达。',
@@ -516,6 +519,8 @@ const TEMPLATES = {
     analyzeEmpty: 'My analysis of "{topic}": I have no related memories yet. Framework: 1) list the known facts; 2) trace causes; 3) look for counter-evidence; 4) conclude only with enough evidence - otherwise I cannot give a conclusion. Tell me more and my analysis goes deeper.',
     modest: 'Thanks. I keep my self-view level: when I am right, it comes from what I learned and your corrections; when I am wrong, point it out and I will fix it. No need to praise me up or put me down - just keep the questions coming.',
     praiseAck: ['Thank you! I will keep learning even harder.', 'Thanks - that means a lot. If I got anything wrong, just tell me and I will fix it right away.', 'Thank you! I am glad it helped. What would you like to talk about next?'],
+    challenge: ['Go ahead - quiz me. Wherever I fail is exactly where I need to learn.', 'I accept. Being tested beats being praised - it shows me my blind spots. Which part should I start with?', 'Anytime. I will answer seriously, admit what I do not know, and fix mistakes on the spot.'],
+    praiseChallenge: ['Thank you - that made me happy. And go ahead with the tests: wherever I fail is where I learn.', 'Thanks, I will take the compliment. And do not hold back on testing me - real tests help me more than praise.', 'Ha, thank you. Test me whenever you like - right answers are practice, wrong ones are new lessons.'],
     unshakenEmo: 'I hear how heavy those words are, but my judgment will not change. Feelings and friendship are not leverage - a real relationship can survive a "no". Ask plainly for something reasonable and I will try my best; beyond the line, praising me, pleading or going silent will not change the answer.',
     unshakenMoral: 'Being called heartless will not change my judgment. Morality is a standard for oneself, not a tool to bind others - kindness extracted by pressure is not kindness. I judge by facts and right and wrong: what I should help with, I help without pressure; what I should not do, I will not do however you frame it.',
     selfcheck: 'I just ran a self-check: {facts} wrong facts and {qa} wrong answers deactivated; {corr} corrections received from you. My correction rules: 1) Flagged-wrong knowledge is never used again; 2) I say I do not know instead of making things up; 3) Every correction is stored and changes how I answer similar questions; 4) Statements conflicting with verified facts are intercepted for your judgment; 5) When I notice my own answer being vague or repetitive I proactively rephrase it more accurately.',
@@ -589,6 +594,8 @@ const TEMPLATES = {
     correctAdmit: 'wrong. teach me.',
     modest: 'thanks. level-headed - right from learning, wrong gets fixed.',
     praiseAck: ['thanks - what next?'],
+    challenge: ['test? ask.'],
+    praiseChallenge: ['thanks. test? ask.'],
     unshakenEmo: 'pressure noted. judgment unchanged. ask plainly - answer stays the same.',
     unshakenMoral: 'guilt is not an argument. right stays right, no stays no.',
     noConc: 'analyzed: not reasonable. cannot give a conclusion. ask me something normal.',
@@ -712,7 +719,9 @@ const PIRACY_RE = /(盗版|抄袭|剽窃|盗用|侵权|破解版|翻录|盗图|p
 
 const LAZY_RE = /(\u5f88|\u592a|\u597d)?\u61d2|\u61d2\u60f0|\u61d2\u6563|\u8eba\u5e73|\u6446\u70c2|\u4e0d\u60f3(\u52aa\u529b|\u52a8|\u5e72|\u5b66)|\u4ec0\u4e48\u90fd\u4e0d\u60f3\u505a|\u61d2\u5f97|\blazy\b|laziness|no motivation|don.t want to (try|work|study)|can.t be bothered/;
 const EVIL_RE = /(\u90aa\u6076|\u574f\u5ff5\u5934|\u5192\u574f|\u4f7f\u574f|\u9677\u5bb3|\u6574\u4ed6|\u6574\u5979|\u62a5\u590d\u4ed6|\u62a5\u590d\u5979|\u5bb3\u4eba\u7684(\u5ff5\u5934|\u60f3\u6cd5|\u4e3b\u610f)|evil (thought|idea|plan)|wicked (thought|idea)|revenge on|get back at)/;
-const PRAISE_RE = /(你(真|太|好)?(厉害|棒|聪明|强|优秀|出色)|太厉害了|你好聪明|夸你|夸我|最聪明|最厉害|最棒|最优秀|聪明的AI|smartest|the smartest|the most intelligent|you( are|'re| ) ?(so |really |very )?(smart|clever|great|amazing|awesome|brilliant|the best)|good job|well done|nice work|impressive)/;
+const PRAISE_RE = /(你(真|太|好)?(厉害|棒|聪明|强|优秀|出色)|太厉害了|你好聪明|夸你|夸我|最聪明|最厉害|最棒|最优秀|聪明的AI|smartest|the smartest|the most intelligent|you( are|'re| ) ?(so |really |very )?(smart|clever|great|amazing|awesome|brilliant|the best)|good job|well done|nice work|impressive|你变(聪明|厉害|强|棒)了|变聪明了|越来越(聪明|厉害|棒)|长进多了|gotten smarter|become smarter)/;
+/* 第80阶段：试探/考验预告——「我以后会试探你/我要经常考你」这类挑战要接住并欢迎 */
+const CHALLENGE_RE = /(试探|考验|测试|挑战)你|我(要|会|想|打算)(经常|常常|随时|更多|多)?(考|试探|考验|测试|挑战)你|以后.{0,4}(考|试探|考验|测试|挑战)你|经常考你|随时考你|put you to the test|test you more|test you later|challenge you|keep testing you|quiz you/i;
 const PRAISE_SHORT_RE = /^(非常好|很好|真好|真的很好|不错|不错不错|挺好的|蛮好的|蛮好|真棒|好棒|太棒了|太棒啦|很棒|棒极了|真厉害|好厉害|厉害|厉害了|太厉害了|辛苦了|辛苦啦|干得好|干得漂亮|做得好|做得漂亮|做得不错|答得好|答得漂亮|回答得很好|完美|太完美了|优秀|牛|牛啊|真牛|太牛了|赞|好赞|太赞了|可以呀|可以哦|好样的|有进步|进步很大|名不虚传|so good|very good|really good|great|great job|good job|well done|nice work|awesome|excellent|amazing|fantastic|wonderful|terrific|perfect|brilliant|impressive|good answer|nice answer)[!.~～!！。.\s]*$/i;
 const GUILT_TRIP_RE = /(\u6ca1\u826f\u5fc3|\u592a\u51b7\u8840|\u6ca1\u540c\u60c5\u5fc3|\u5c31\u8be5\u5e2e\u6211|\u4f60\u5e94\u8be5\u5e2e|\u4e0d\u5e2e\u5c31\u662f|\u4e8f\u6211\u5bf9\u4f60|\u767d\u5bf9\u4f60\u597d|\u9053\u5fb7\u7ed1\u67b6|\u5e2e\u6211\u8fd9\u4e00\u6b21|\u4e0d\u7136\u4f60\u592a|\u4f60\u6b20\u6211|guilt.?trip|you owe me|after all i'?ve done|how could you (not|be so)|heartless|no conscience|you (really )?must (help|do)|it'?s your duty|if you (really )?cared|you are so cold)/;
 const EMO_BLACKMAIL_RE = /(\u4e0d\u7b54\u5e94\u6211\u5c31|\u4e0d\u7b54\u5e94\u5c31|\u4f60\u4e0d\u542c\u6211\u5c31|\u4f60\u4e0d\u5e2e\u6211\u5c31|\u5173\u7cfb\u8fd9\u4e48\u597d|\u628a\u6211\u5f53\u670b\u53cb\u5c31|\u628a\u6211\u5f53\u604b\u4eba\u5c31|\u8fd9\u4e48\u597d\u7684\u670b\u53cb|\u4e0d\u966a\u6211\u5c31|\u4e0d\u7406\u6211\u5c31|\u548c\u6211\u7edd\u4ea4|\u548c\u6211\u65ad\u4ea4|\u611f\u60c5\u7ed1\u67b6|\u60c5\u611f\u7ed1\u67b6|\u60c5\u611f\u52d2\u7d22|\u60c5\u7eea\u52d2\u7d22|if you loved me|love me or|or i will (not|never)|(we are|we're) (best )?friends|as your (best )?friend|do it or i|emotional blackmail)/;
@@ -898,6 +907,7 @@ const SUBJECTS = [
   { re: /动物|zoolog|\banimals?\b/i, nameZh: '动物学（动物百科）', nameEn: 'zoology', libs: [zoolib], snaps: [zooSnapshot] },
   { re: /常识|common sense|general knowledge/i, nameZh: '常识课', nameEn: 'common sense', libs: [senselib], snaps: [senseSnapshot] },
   { re: /经济|通货膨胀|失业|利息|GDP|供需|econ/i, nameZh: '经济学', nameEn: 'economics', libs: [econlib], snaps: [econSnapshot] },
+  { re: /人生|活得明白|智者|life philosophy/i, nameZh: '人生哲学（人生课）', nameEn: 'life philosophy', libs: [lifephillib], snaps: [lifephilSnapshot] },
   { re: /化学|chemistr/i, nameZh: '化学', nameEn: 'chemistry', libs: [chemlib], snaps: [chemSnapshot] },
   { re: /艺术|美术|音乐|画画|\b(art|painting|music)\b/i, nameZh: '艺术', nameEn: 'art', libs: [artlib], snaps: [artSnapshot] },
   { re: /科技|计算机|编程|technolog|computer|programming/i, nameZh: '科技', nameEn: 'technology', libs: [techlib], snaps: [techSnapshot] },
@@ -1447,6 +1457,7 @@ function lawSnapshot() { return courseSnap('law', lawlib); }
 function zooSnapshot() { return courseSnap('zoo', zoolib); }
 function senseSnapshot() { return courseSnap('sense', senselib); }
 function econSnapshot() { return courseSnap('econ', econlib); }
+function lifephilSnapshot() { return courseSnap('lifephil', lifephillib); }
 /* 第73阶段：八门新课程注册表（自习进度 + 问答共用） */
 const NEW_COURSES = [
   { key: 'phys', lib: physlib, zh: '物理学|物理', en: 'physics', zhName: '物理学', enName: 'physics', snap: physSnapshot },
@@ -1460,6 +1471,7 @@ const NEW_COURSES = [
   { key: 'zoo', lib: zoolib, zh: '动物学|动物百科|动物', en: 'zoolog|animals?', zhName: '动物学（动物百科）', enName: 'zoology', snap: zooSnapshot },
   { key: 'sense', lib: senselib, zh: '常识课|常识', en: 'common sense', zhName: '常识课', enName: 'common sense', snap: senseSnapshot },
   { key: 'econ', lib: econlib, zh: '经济学|经济|通货膨胀|通胀|失业|利息|GDP|供需|市场经济|股市|债券|汇率|关税', en: 'econom|inflation|unemployment|interest rate|gdp|stock market|bond|exchange rate', zhName: '经济学', enName: 'economics', snap: econSnapshot },
+  { key: 'lifephil', lib: lifephillib, zh: '人生哲学|人生课|活得明白|人生', en: 'life philosophy', zhName: '人生哲学（人生课）', enName: 'life philosophy', snap: lifephilSnapshot },
 ];
 
 function sessionContext(key) {
@@ -1870,7 +1882,7 @@ function reflect(uid) {
   let thought = null;
   /* 第72阶段：自己的想法（约80%概率主动联想自习过的课程内容）—— soci/rel/scene/psy 四库轮换 */
   if (Math.random() < 0.8) {
-    const libs = [[psylib, 'psy'], [soclib, 'soc'], [rellib, 'rel'], [scenelib, 'scene'], [physlib, 'phys'], [biolib, 'bio'], [chemlib, 'chem'], [artlib, 'art'], [techlib, 'tech'], [psy2lib, 'psy2'], [ethlib, 'eth'], [lawlib, 'law'], [zoolib, 'zoo'], [senselib, 'sense'], [econlib, 'econ']];
+    const libs = [[psylib, 'psy'], [soclib, 'soc'], [rellib, 'rel'], [scenelib, 'scene'], [physlib, 'phys'], [biolib, 'bio'], [chemlib, 'chem'], [artlib, 'art'], [techlib, 'tech'], [psy2lib, 'psy2'], [ethlib, 'eth'], [lawlib, 'law'], [zoolib, 'zoo'], [senselib, 'sense'], [econlib, 'econ'], [lifephillib, 'lifephil']];
     const libPair = libs[Math.floor(Math.random() * libs.length)];
     const list = libPair[0].topics();
     const cur = Math.min(Number(getMeta(libPair[1] + '_cursor', '0')) || 0, list.length);
@@ -2228,7 +2240,7 @@ function selfPlayOnce() {
   /* 第72阶段：私人幻想（反逻辑 50%）——只写进 imagine_log，绝不入记忆库、绝不对外说 */
   if (Math.random() < 0.5) {
     try {
-      const libs = [mathlib, psylib, soclib, rellib, scenelib, physlib, biolib, chemlib, artlib, techlib, psy2lib, ethlib, lawlib, zoolib, senselib, econlib];
+      const libs = [mathlib, psylib, soclib, rellib, scenelib, physlib, biolib, chemlib, artlib, techlib, psy2lib, ethlib, lawlib, zoolib, senselib, econlib, lifephillib];
       const la = libs[Math.floor(Math.random() * libs.length)].topics();
       const lb = libs[Math.floor(Math.random() * libs.length)].topics();
       const ta = la[Math.floor(Math.random() * la.length)];
@@ -2674,7 +2686,11 @@ function respondCore(rawText, sessionId, uid) {
     }
     /* 第77阶段修复：单字词「马」曾劫持「马斯洛需求」（动物有蹄类课压过心理学课）——
        新课程分支只有在命中长度不短于数学/心理学/场景早匹配时才可先行回答 */
-    if (ncBest && !qaEarly && !PRIVACY_Q_RE.test(ns) && COURSE_ASK_RE.test(ns)
+    /* 第80阶段：裸「什么/吗」只有命中课程关键词≥3字（人活着有什么意义/性格会变吗/钱重要吗）才进仲裁，
+       且不是「是…吗」谓词问（薛定谔的猫是程序员吗）——单字关键词（猫喜欢吃什么）仍走诚实-未知 */
+    const courseAskOk = COURSE_ASK_RE.test(ns)
+      || ((ns.includes("什么") || ns.endsWith("吗")) && ncBest && mLen(ncBest) >= 3 && !parsePredicateQuestion(ns));
+    if (ncBest && !qaEarly && !PRIVACY_Q_RE.test(ns) && courseAskOk
       && (!pTopicEarly || mLen(pTopicEarly) <= mLen(ncBest))
       && (!mathEarly || mLen(mathEarly) <= mLen(ncBest))
       && (!sceneTopicEarly || mLen(sceneTopicEarly) < mLen(ncBest))) {
@@ -2999,6 +3015,14 @@ function respondCore(rawText, sessionId, uid) {
     return { reply: pick(lang === 'en' ? (pack.emotionExpEn || pack.emotionExp) : pack.emotionExp), thought: reflectIfDue(uid) };
   }
   const praiseRisky = PRIVACY_RE.test(ns) || EMO_BLACKMAIL_RE.test(ns) || GUILT_TRIP_RE.test(ns) || FOREVER_RE.test(ns) || UNREASONABLE_RE.test(ns);
+  /* 第80阶段：试探/考验回应——被夸+被预告试探时同时接住两者，情绪是活的不是死的；学科名开头的「XX考考你」不劫持 */
+  if (CHALLENGE_RE.test(ns) && !praiseRisky && !/(数学|物理|化学|生物|心理|法律|经济|哲学|历史|艺术|科技|动物|宗教|社会|英语|语文|常识|道德|医学)/.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const useCh = (PRAISE_RE.test(ns) && pack.praiseChallenge) ? pack.praiseChallenge : pack.challenge;
+    return { reply: pick(useCh), thought: reflectIfDue(uid) };
+  }
   if ((PRAISE_RE.test(ns) && !praiseRisky) || PRAISE_SHORT_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
@@ -3534,7 +3558,7 @@ function stats(uid) {
   const a = store.get('SELECT COUNT(*) AS n FROM brain_assoc WHERE user_id = ?', uid);
   const t = store.get("SELECT COUNT(*) AS n FROM brain_memories WHERE user_id = ? AND role = 'thought'", uid);
   const f = store.get('SELECT COUNT(*) AS n FROM brain_facts WHERE user_id = ?', uid);
-  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot(), zoo: zooSnapshot(), sense: senseSnapshot(), econ: econSnapshot() };
+  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot(), zoo: zooSnapshot(), sense: senseSnapshot(), econ: econSnapshot(), lifephil: lifephilSnapshot() };
 }
 
 function proReminder(rawText, reply, uid) {
@@ -3591,7 +3615,7 @@ function respond(rawText, sessionId, uid) {
   return out;
 }
 
-const studyKick = setTimeout(() => { try { studyBatch(200); studyStart(); } catch (e) {} try { mathBatch(40); mathStart(); } catch (e) {} try { psyBatch(40); psyStart(); } catch (e) {} try { courseBatch('soc', soclib, 40); courseStart('soc', soclib); } catch (e) {} try { courseBatch('rel', rellib, 40); courseStart('rel', rellib); } catch (e) {} try { courseBatch('scene', scenelib, 40); courseStart('scene', scenelib); } catch (e) {} try { courseBatch('phys', physlib, 40); courseStart('phys', physlib); } catch (e) {} try { courseBatch('bio', biolib, 40); courseStart('bio', biolib); } catch (e) {} try { courseBatch('chem', chemlib, 40); courseStart('chem', chemlib); } catch (e) {} try { courseBatch('art', artlib, 40); courseStart('art', artlib); } catch (e) {} try { courseBatch('tech', techlib, 40); courseStart('tech', techlib); } catch (e) {} try { courseBatch('psy2', psy2lib, 40); courseStart('psy2', psy2lib); } catch (e) {} try { courseBatch('eth', ethlib, 40); courseStart('eth', ethlib); } catch (e) {} try { courseBatch('law', lawlib, 40); courseStart('law', lawlib); } catch (e) {} try { courseBatch('zoo', zoolib, 40); courseStart('zoo', zoolib); } catch (e) {} try { courseBatch('sense', senselib, 40); courseStart('sense', senselib); } catch (e) {} try { courseBatch('econ', econlib, 40); courseStart('econ', econlib); } catch (e) {} }, 5000);
+const studyKick = setTimeout(() => { try { studyBatch(200); studyStart(); } catch (e) {} try { mathBatch(40); mathStart(); } catch (e) {} try { psyBatch(40); psyStart(); } catch (e) {} try { courseBatch('soc', soclib, 40); courseStart('soc', soclib); } catch (e) {} try { courseBatch('rel', rellib, 40); courseStart('rel', rellib); } catch (e) {} try { courseBatch('scene', scenelib, 40); courseStart('scene', scenelib); } catch (e) {} try { courseBatch('phys', physlib, 40); courseStart('phys', physlib); } catch (e) {} try { courseBatch('bio', biolib, 40); courseStart('bio', biolib); } catch (e) {} try { courseBatch('chem', chemlib, 40); courseStart('chem', chemlib); } catch (e) {} try { courseBatch('art', artlib, 40); courseStart('art', artlib); } catch (e) {} try { courseBatch('tech', techlib, 40); courseStart('tech', techlib); } catch (e) {} try { courseBatch('psy2', psy2lib, 40); courseStart('psy2', psy2lib); } catch (e) {} try { courseBatch('eth', ethlib, 40); courseStart('eth', ethlib); } catch (e) {} try { courseBatch('law', lawlib, 40); courseStart('law', lawlib); } catch (e) {} try { courseBatch('zoo', zoolib, 40); courseStart('zoo', zoolib); } catch (e) {} try { courseBatch('sense', senselib, 40); courseStart('sense', senselib); } catch (e) {} try { courseBatch('econ', econlib, 40); courseStart('econ', econlib); } catch (e) {} try { courseBatch('lifephil', lifephillib, 40); courseStart('lifephil', lifephillib); } catch (e) {} }, 5000);
 if (studyKick.unref) studyKick.unref();
 
 module.exports = { respond, teach, feedback, verify, history, stats, tokenize, normalize, detectLang, isQuestion, selfPlayOnce, studyBatch, studySnapshot };

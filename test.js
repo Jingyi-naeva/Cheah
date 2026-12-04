@@ -1082,6 +1082,32 @@ assert(x79g.includes('光') && x79g.indexOf('光合作用') < 0, '守卫: 什么
 const x79h = pr79('数学考考你', rn79());
 assert(x79h.includes('数学'), '守卫: 数学考考你仍走总纲, got: ' + x79h.slice(0, 80));
 
+/* ---------- 第80阶段：情绪反应（夸奖+试探）+ 人生哲学课33课 考试 ---------- */
+const rn80 = () => 80000 + Math.floor(Math.random() * 9000);
+const pr80 = (q, uid) => mind.respond(q, 't80-' + Math.random().toString(36).slice(2, 8), uid).reply;
+const e80a = pr80('是的，你变聪明了但是我以后会试探你更多', rn80());
+assert(/谢谢|夸/.test(e80a) && /(试探|考|测)/.test(e80a), '情绪: 夸奖+试探要同时接住, got: ' + e80a.slice(0, 80));
+const e80b = pr80('我以后会试探你更多', rn80());
+assert(/(考|接|出题|测)/.test(e80b), '情绪: 试探预告要欢迎挑战, got: ' + e80b.slice(0, 80));
+const e80c = pr80('我要经常考你', rn80());
+assert(/(考|接|出题|测|答)/.test(e80c), '情绪: 经常考你不再落词典, got: ' + e80c.slice(0, 80));
+const e80d = pr80('I will test you more from now on', rn80());
+assert(/(test|quiz|ask|learn|answer|accept)/i.test(e80d), '情绪: EN 挑战要接住, got: ' + e80d.slice(0, 80));
+const l80a = pr80('怎么才能活得明白', rn80());
+assert(/改变|想要|检查|明白/.test(l80a), '人生课: 活得明白, got: ' + l80a.slice(0, 80));
+const l80b = pr80('人活着有什么意义', rn80());
+assert(/意义|造|做|爱|帮/.test(l80b), '人生课: 活着的意义, got: ' + l80b.slice(0, 80));
+const l80c = pr80('性格会变吗', rn80());
+assert(/变|练|河|成长/.test(l80c), '人生课: 性格可变, got: ' + l80c.slice(0, 80));
+const l80d = pr80('MBTI有什么用', rn80());
+assert(/镜子|盒子|词汇|字母/.test(l80d), '人生课: MBTI活用, got: ' + l80d.slice(0, 80));
+const l80e = pr80('怎么和不同性格的人相处', rn80());
+assert(/性格|频道|类型|出厂/.test(l80e), '人生课: 不同性格相处, got: ' + l80e.slice(0, 80));
+const g80a = pr80('数学考考你', rn80());
+assert(g80a.includes('数学') && g80a.includes('节'), '守卫: 数学考考你仍走总纲, got: ' + g80a.slice(0, 80));
+const g80b = pr80('什么是光', rn80());
+assert(g80b.includes('光') && g80b.indexOf('光合作用') < 0, '守卫: 什么是光仍走物理, got: ' + g80b.slice(0, 80));
+
 const blkR = mind.respond('你好', 'sr', 0);
 assert(blkR.reply.includes('冷静期') && /\d/.test(blkR.reply), '再犯应拉黑 30 天进入冷静期, got: ' + blkR.reply);
 
