@@ -191,7 +191,7 @@ function matchTopic(ns) {
       const re = new RegExp('\\b' + e.kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b');
       if (!re.test(s)) continue;
     } else if (s.indexOf(e.kw) < 0) continue;
-    best = e.tp; bestLen = e.kw.length;
+    best = e.tp; bestLen = e.kw.length; best._mlen = e.kw.length; /* 第77阶段：记录实际命中的关键词长度，供跨科目仲裁 */
   }
   return best;
 }

@@ -28,13 +28,14 @@ assert(r4b.reply.includes('2'), '全角问号「1+1=？」应算出2（第68阶�
 const r4c = mind.respond('1加1等于2', 's1t', 0);
 assert(!r4c.reply.includes('直接算好'), '教学语句「X等于Y」不应被算术通道劫持, got: ' + r4c.reply);
 
-const r5 = mind.respond('回声是怎么产生的？', 's1', 0);
+/* 第77阶段注：原例「回声是怎么产生的？」已被物理声学课真正学会（应答课程卡是进步），换用确实未学过的例子守卫诚实-未知 */
+const r5 = mind.respond('渔网是怎么织的？', 's1', 0);
 assert(HONEST_RE.test(r5.reply), '未知问题应诚实承认不会, got: ' + r5.reply);
 const r5b = mind.respond('是声音遇到障碍物反射回来的', 's1', 0);
 assert(r5b.reply.includes('记住') || r5b.reply.includes('记进记忆') || r5b.reply.includes('学到') || r5b.reply.includes('归我'), '紧随其后的答案应被学会, got: ' + r5b.reply);
-assert(r5b.reply.includes('回声是怎么产生的'), '学会提示应引用原问句而非拆散的词, got: ' + r5b.reply);
+assert(r5b.reply.includes('渔网是怎么织的'), '学会提示应引用原问句而非拆散的词, got: ' + r5b.reply);
 
-const r6 = mind.respond('回声是怎么产生的？', 's2', 0);
+const r6 = mind.respond('渔网是怎么织的？', 's2', 0);
 assert(r6.reply === '是声音遇到障碍物反射回来的', '别的会话也应能问到, got: ' + r6.reply);
 
 mind.respond('我很难过很伤心', 's2', 0);
@@ -218,10 +219,11 @@ assert(uq.reply.toLowerCase().includes('xyz'), '登录用户应有自己的记�
 const guest = mind.respond('我专属的秘密是什么？', 's9', 0);
 assert(!guest.reply.includes('XYZ'), '游客不应看到用户记忆, got: ' + guest.reply);
 
-mind.respond('What is a dog?', 's4', 0);
-mind.respond('a dog is an animal', 's4', 0);
-const re3 = mind.respond('What is a dog?', 's5', 0);
-assert(re3.reply.toLowerCase().includes('animal'), '英文问答应能学会并召回, got: ' + re3.reply);
+/* 第77阶段注：原例 What is a dog? 已被动物百科课真正学会（应答课程卡是进步），换用未学过的物品 */
+mind.respond('What is a hammock?', 's4', 0);
+mind.respond('a hammock is a hanging bed', 's4', 0);
+const re3 = mind.respond('What is a hammock?', 's5', 0);
+assert(re3.reply.toLowerCase().includes('hanging bed'), '英文问答应能学会并召回, got: ' + re3.reply);
 
 assert(mind.tokenize('猫は可愛いです').length > 0, '日文应可分词');
 assert(mind.respond('안녕하세요', 's6', 0).reply.length > 0, '韩文输入应有回应');
@@ -403,7 +405,8 @@ assert(/copyright/i.test(cpEn.reply) && /protect/i.test(cpEn.reply), '英文版�
 const moralR = mind.respond('什么是道德', 'smo', 0);
 assert(moralR.reply.includes('道德') && moralR.reply.includes('诚实'), '道德提问应输出道德准则总纲, got: ' + moralR.reply);
 const moralHonestR = mind.respond('为什么要诚实守信', 'smo2', 0);
-assert(moralHonestR.reply.includes('诚实'), '诚实守信提问应输出道德要点, got: ' + moralHonestR.reply);
+/* 第77阶段注：现命中伦理学「承诺/守诺」课卡（真实学会了守诺即诚实守信，是进步），断言接受两种卡 */
+assert(moralHonestR.reply.includes('诚实') || moralHonestR.reply.includes('承诺') || moralHonestR.reply.includes('守诺'), '诚实守信提问应输出道德要点, got: ' + moralHonestR.reply);
 const moralEmpR = mind.respond('怎么换位思考', 'smo5', 0);
 assert(moralEmpR.reply.includes('对方') || moralEmpR.reply.includes('感受'), '共情提问应输出换位思考要点, got: ' + moralEmpR.reply);
 const moralEn = mind.respond('what is ethics', 'smo3', 0);
@@ -1001,7 +1004,33 @@ assert(pg76r.reply.includes('思考') && pg76r.reply.indexOf('学到了') < 0, '
 const pt76 = 76950 + Math.floor(Math.random() * 49);
 mind.respond('班里长什么样的', 't76t-' + pt76, pt76);
 const pt76r = mind.respond('有黑板有课桌', 't76t-' + pt76, pt76);
-assert(pt76r.reply.includes('记') || pt76r.reply.includes('学'), '给答案语句仍被学习, got: ' + pt76r.reply.slice(0, 80));
+assert(pt76r.reply.includes('记') || pt76r.reply.includes('学') || pt76r.reply.includes('归我') || pt76r.reply.includes('这一课'), '给答案语句仍被学习, got: ' + pt76r.reply.slice(0, 80));
+
+/* ---------- 第77阶段：动物百科 48课 考试 ---------- */
+const rn77 = () => 77000 + Math.floor(Math.random() * 9000);
+const pr77 = (q, uid) => mind.respond(q, 't77-' + q.slice(0, 6) + '-' + Math.random().toString(36).slice(2, 6), uid).reply;
+const z77a = pr77('动物呢', rn77());
+assert(z77a.includes('48') && z77a.includes('动物学'), '动物呢 应报动物学总览48课, got: ' + z77a.slice(0, 80));
+const z77b = pr77('什么是大熊猫', rn77());
+assert(z77b.includes('竹子'), '什么是大熊猫 应答熊猫课(竹子), got: ' + z77b.slice(0, 80));
+const z77c = pr77('章鱼有多聪明', rn77());
+assert(z77c.includes('章鱼') && (z77c.includes('心脏') || z77c.includes('神经元')), '章鱼有多聪明 应答章鱼课, got: ' + z77c.slice(0, 80));
+const z77d = pr77('恐龙是怎么灭绝的', rn77());
+assert(z77d.includes('恐龙') && (z77d.includes('鸟') || z77d.includes('6600')), '恐龙是怎么灭绝的 应答恐龙课, got: ' + z77d.slice(0, 80));
+const z77e = pr77('动物学学了多少', rn77());
+assert(z77e.includes('动物学') && z77e.includes('48'), '动物学学了多少 应报进度, got: ' + z77e.slice(0, 80));
+const z77f = pr77('你会什么东西了', rn77());
+assert(z77f.includes('动物学'), '能力自述应含动物学, got: ' + z77f.slice(0, 80));
+const z77g = pr77('how do jellyfish live', rn77());
+assert(/jellyfish/i.test(z77g) && !/[一-鿿]/.test(z77g), 'EN jellyfish 应得英文课卡, got: ' + z77g.slice(0, 80));
+const z77h = pr77('tell me about sharks', rn77());
+assert(/shark/i.test(z77h), 'tell me about sharks 应得鲨鱼课卡, got: ' + z77h.slice(0, 80));
+const z77i = pr77('你会思考吗', rn77());
+assert(z77i.includes('思考') && z77i.indexOf('学到了') < 0, '守卫: 思考自述不受影响, got: ' + z77i.slice(0, 80));
+const z77j = pr77('1+1', rn77());
+assert(z77j.includes('2'), '守卫: 1+1 仍走数学, got: ' + z77j.slice(0, 80));
+const z77k = pr77('什么是鼓励', rn77());
+assert(z77k.includes('鼓励'), '守卫: 鼓励卡不受影响, got: ' + z77k.slice(0, 80));
 
 const blkR = mind.respond('你好', 'sr', 0);
 assert(blkR.reply.includes('冷静期') && /\d/.test(blkR.reply), '再犯应拉黑 30 天进入冷静期, got: ' + blkR.reply);

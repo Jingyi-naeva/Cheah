@@ -12,6 +12,7 @@ const biolib = require('./bio');
 const chemlib = require('./chem');
 const artlib = require('./art');
 const techlib = require('./tech');
+const zoolib = require('./zoo');
 const psy2lib = require('./psy2');
 const ethlib = require('./eth');
 const lawlib = require('./law');
@@ -872,6 +873,7 @@ const SUBJECTS = [
   { re: /数学|\bmath\b|mathematic/i, nameZh: '数学', nameEn: 'math', libs: [mathlib], snaps: [mathSnapshot] },
   { re: /物理|physics/i, nameZh: '物理', nameEn: 'physics', libs: [physlib], snaps: [physSnapshot] },
   { re: /生物|biolog/i, nameZh: '生物', nameEn: 'biology', libs: [biolib], snaps: [bioSnapshot] },
+  { re: /动物|zoolog|\banimals?\b/i, nameZh: '动物学（动物百科）', nameEn: 'zoology', libs: [zoolib], snaps: [zooSnapshot] },
   { re: /化学|chemistr/i, nameZh: '化学', nameEn: 'chemistry', libs: [chemlib], snaps: [chemSnapshot] },
   { re: /艺术|美术|音乐|画画|\b(art|painting|music)\b/i, nameZh: '艺术', nameEn: 'art', libs: [artlib], snaps: [artSnapshot] },
   { re: /科技|计算机|编程|technolog|computer|programming/i, nameZh: '科技', nameEn: 'technology', libs: [techlib], snaps: [techSnapshot] },
@@ -1367,6 +1369,7 @@ function techSnapshot() { return courseSnap('tech', techlib); }
 function psy2Snapshot() { return courseSnap('psy2', psy2lib); }
 function ethSnapshot() { return courseSnap('eth', ethlib); }
 function lawSnapshot() { return courseSnap('law', lawlib); }
+function zooSnapshot() { return courseSnap('zoo', zoolib); }
 /* 第73阶段：八门新课程注册表（自习进度 + 问答共用） */
 const NEW_COURSES = [
   { key: 'phys', lib: physlib, zh: '物理学|物理', en: 'physics', zhName: '物理学', enName: 'physics', snap: physSnapshot },
@@ -1377,6 +1380,7 @@ const NEW_COURSES = [
   { key: 'psy2', lib: psy2lib, zh: '心理学进阶|应用心理学', en: 'applied psychology', zhName: '应用心理学（心理学进阶）', enName: 'applied psychology', snap: psy2Snapshot },
   { key: 'eth', lib: ethlib, zh: '道德学|伦理学', en: 'ethics', zhName: '道德学（伦理学）', enName: 'ethics', snap: ethSnapshot },
   { key: 'law', lib: lawlib, zh: '法律学|法学|法律', en: 'law', zhName: '法律学', enName: 'law', snap: lawSnapshot },
+  { key: 'zoo', lib: zoolib, zh: '动物学|动物百科|动物', en: 'zoolog|animals?', zhName: '动物学（动物百科）', enName: 'zoology', snap: zooSnapshot },
 ];
 
 function sessionContext(key) {
@@ -1787,7 +1791,7 @@ function reflect(uid) {
   let thought = null;
   /* 第72阶段：自己的想法（约80%概率主动联想自习过的课程内容）—— soci/rel/scene/psy 四库轮换 */
   if (Math.random() < 0.8) {
-    const libs = [[psylib, 'psy'], [soclib, 'soc'], [rellib, 'rel'], [scenelib, 'scene'], [physlib, 'phys'], [biolib, 'bio'], [chemlib, 'chem'], [artlib, 'art'], [techlib, 'tech'], [psy2lib, 'psy2'], [ethlib, 'eth'], [lawlib, 'law']];
+    const libs = [[psylib, 'psy'], [soclib, 'soc'], [rellib, 'rel'], [scenelib, 'scene'], [physlib, 'phys'], [biolib, 'bio'], [chemlib, 'chem'], [artlib, 'art'], [techlib, 'tech'], [psy2lib, 'psy2'], [ethlib, 'eth'], [lawlib, 'law'], [zoolib, 'zoo']];
     const libPair = libs[Math.floor(Math.random() * libs.length)];
     const list = libPair[0].topics();
     const cur = Math.min(Number(getMeta(libPair[1] + '_cursor', '0')) || 0, list.length);
@@ -2145,7 +2149,7 @@ function selfPlayOnce() {
   /* 第72阶段：私人幻想（反逻辑 50%）——只写进 imagine_log，绝不入记忆库、绝不对外说 */
   if (Math.random() < 0.5) {
     try {
-      const libs = [mathlib, psylib, soclib, rellib, scenelib, physlib, biolib, chemlib, artlib, techlib, psy2lib, ethlib, lawlib];
+      const libs = [mathlib, psylib, soclib, rellib, scenelib, physlib, biolib, chemlib, artlib, techlib, psy2lib, ethlib, lawlib, zoolib];
       const la = libs[Math.floor(Math.random() * libs.length)].topics();
       const lb = libs[Math.floor(Math.random() * libs.length)].topics();
       const ta = la[Math.floor(Math.random() * la.length)];
@@ -2303,7 +2307,7 @@ function founderStatusReport(lang, uid) {
       '- Sociology self-study: lessons learned ' + st.soc.learned + '/' + st.soc.total + ', self-quiz ' + st.soc.quizOK + '/' + st.soc.quizN + ' correct' + (st.soc.done ? ' (all done)' : ' (still studying)'),
       '- Religion self-study: lessons learned ' + st.rel.learned + '/' + st.rel.total + ' (Daoism first), self-quiz ' + st.rel.quizOK + '/' + st.rel.quizN + ' correct' + (st.rel.done ? ' (all done)' : ' (still studying)'),
       '- Scene-writing self-study: lessons learned ' + st.scene.learned + '/' + st.scene.total + ', self-quiz ' + st.scene.quizOK + '/' + st.scene.quizN + ' correct' + (st.scene.done ? ' (all done)' : ' (still studying)'),
-      '- Science self-study: physics ' + st.phys.learned + '/' + st.phys.total + ', biology ' + st.bio.learned + '/' + st.bio.total + ', chemistry ' + st.chem.learned + '/' + st.chem.total + ', technology ' + st.tech.learned + '/' + st.tech.total + (st.phys.done && st.bio.done && st.chem.done && st.tech.done ? ' (all done)' : ' (still studying)'),
+      '- Science self-study: physics ' + st.phys.learned + '/' + st.phys.total + ', biology ' + st.bio.learned + '/' + st.bio.total + ', chemistry ' + st.chem.learned + '/' + st.chem.total + ', technology ' + st.tech.learned + '/' + st.tech.total + ', zoology ' + st.zoo.learned + '/' + st.zoo.total + (st.phys.done && st.bio.done && st.chem.done && st.tech.done && st.zoo.done ? ' (all done)' : ' (still studying)'),
       '- Humanities self-study: art ' + st.art.learned + '/' + st.art.total + ', applied psychology ' + st.psy2.learned + '/' + st.psy2.total + ', ethics ' + st.eth.learned + '/' + st.eth.total + (st.art.done && st.psy2.done && st.eth.done ? ' (all done)' : ' (still studying)'),
       '- Law self-study: legal systems, international criminal law, laws of major countries ' + st.law.learned + '/' + st.law.total + (st.law.done ? ' (all done)' : ' (still studying)'),
       '- Memory storage: ' + (store.persist ? 'Turso cloud (persistent)' : 'local SQLite'),
@@ -2322,7 +2326,7 @@ function founderStatusReport(lang, uid) {
     '- 社会学自习：已学完 ' + st.soc.learned + '/' + st.soc.total + ' 课，自测 ' + st.soc.quizOK + '/' + st.soc.quizN + ' 次答对' + (st.soc.done ? '（已全部学完）' : '（还在继续学）'),
     '- 宗教自习：已学完 ' + st.rel.learned + '/' + st.rel.total + ' 课（道教第一），自测 ' + st.rel.quizOK + '/' + st.rel.quizN + ' 次答对' + (st.rel.done ? '（已全部学完）' : '（还在继续学）'),
     '- 场景描写自习：已学完 ' + st.scene.learned + '/' + st.scene.total + ' 课，自测 ' + st.scene.quizOK + '/' + st.scene.quizN + ' 次答对' + (st.scene.done ? '（已全部学完）' : '（还在继续学）'),
-    '- 自然科学自习：物理 ' + st.phys.learned + '/' + st.phys.total + ' 课、生物 ' + st.bio.learned + '/' + st.bio.total + ' 课、化学 ' + st.chem.learned + '/' + st.chem.total + ' 课、科技 ' + st.tech.learned + '/' + st.tech.total + ' 课' + (st.phys.done && st.bio.done && st.chem.done && st.tech.done ? '（已全部学完）' : '（还在继续学）'),
+    '- 自然科学自习：物理 ' + st.phys.learned + '/' + st.phys.total + ' 课、生物 ' + st.bio.learned + '/' + st.bio.total + ' 课、化学 ' + st.chem.learned + '/' + st.chem.total + ' 课、科技 ' + st.tech.learned + '/' + st.tech.total + ' 课、动物 ' + st.zoo.learned + '/' + st.zoo.total + ' 课' + (st.phys.done && st.bio.done && st.chem.done && st.tech.done && st.zoo.done ? '（已全部学完）' : '（还在继续学）'),
     '- 人文自习：艺术 ' + st.art.learned + '/' + st.art.total + ' 课、应用心理学 ' + st.psy2.learned + '/' + st.psy2.total + ' 课、道德学 ' + st.eth.learned + '/' + st.eth.total + ' 课' + (st.art.done && st.psy2.done && st.eth.done ? '（已全部学完）' : '（还在继续学）'),
     '- 法律自习：法理体系·国际刑法·各国法律 ' + st.law.learned + '/' + st.law.total + ' 课' + (st.law.done ? '（已全部学完）' : '（还在继续学）'),
     '- 记忆存储：' + (store.persist ? 'Turso 云端（重启不丢）' : '本地 SQLite'),
@@ -2469,7 +2473,7 @@ function respondCore(rawText, sessionId, uid) {
       ? 'I keep studying scene, setting, object and dynamic-object description on my own - environments of every kind, shapes, textures, how things look and feel: ' + cn.learned + '/' + cn.total + ' lessons learned, self-quiz ' + cn.quizOK + '/' + cn.quizN + ' correct.' + (cn.done ? ' All lessons done - quiz me with any scene.' : ' Still studying until every lesson sticks.')
       : '我一直在自习场景、环境、物体和动态物的描写——各种环境、形状、质感、样子和感觉：已经学完 ' + cn.learned + '/' + cn.total + ' 课，自测 ' + cn.quizOK + '/' + cn.quizN + ' 次答对。' + (cn.done ? '全部学完了——你随便指一个场景考我。' : '还在继续学，直到全部学完为止。'), thought: reflectIfDue(uid) };
   }
-  if ((/认识多少个?词|记得多少|学了多少|词库|词汇量|词汇有多少|记住多少|how many words|your vocabulary|vocabulary size|how many (dictionary )?entries/i.test(ns)) && !/数学|math|心理学|人格学|性格学|人性学|mbti|psychology|社会学|宗教学|宗教|场景|sociology|religion|scene|physics|biology|chemistry|ethics|applied psychology|\b(art|tech|law)\b/i.test(ns)) {
+  if ((/认识多少个?词|记得多少|学了多少|词库|词汇量|词汇有多少|记住多少|how many words|your vocabulary|vocabulary size|how many (dictionary )?entries/i.test(ns)) && !/数学|math|心理学|人格学|性格学|人性学|mbti|psychology|社会学|宗教学|宗教|场景|sociology|religion|scene|physics|biology|chemistry|ethics|applied psychology|动物|zoolog|\b(art|tech|law)\b/i.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
@@ -2542,7 +2546,7 @@ function respondCore(rawText, sessionId, uid) {
   const socTopicEarly = soclib.matchTopic(ns);
   const relTopicEarly = rellib.matchTopic(ns);
   const sceneTopicEarly = scenelib.matchTopic(ns);
-  const COURSE_ASK_RE = /什么是|是什么|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|explain|what is|what's|tell me about|define/i;
+  const COURSE_ASK_RE = /什么是|是什么|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|为什么|怎么|怎样|如何|有多|会吗|explain|what is|what's|tell me about|define|how (do|does|can|did)|why (do|does|are|is)|how (long|big|deep|fast|smart|many)/i;
   const qaEarly = bestQaMatch(uid, cache, tokens);
   const socTopic = socTopicEarly || soclib.matchTopic(ns);
   if (socTopic && !qaEarly && COURSE_ASK_RE.test(ns)) {
@@ -2569,15 +2573,23 @@ function respondCore(rawText, sessionId, uid) {
     const scnTxt = String(lang === 'en' ? sceneTopic.en : sceneTopic.zh).replace(/[。.]\s*$/, '');
     return { reply: pick(pack.mathTopic).replace(/\{name\}/g, lang === 'en' ? sceneTopic.nameEn : sceneTopic.nameZh).replace(/\{level\}/g, lang === 'en' ? sceneTopic.lvEn : sceneTopic.lvZh).replace(/\{text\}/g, scnTxt), thought: reflectIfDue(uid) };
   }
+  /* 第77阶段：跨科目仲裁用「实际命中的关键词长度」（_mlen），课名长度（kw[0]）不再参与比较 */
+  const mLen = t => (t && t._mlen) || (t ? t.kw[0].length : 0);
+  const mathEarly = mathlib.matchTopic(ns);
   /* 第73阶段：八门新课程问答（与既有一问一答课程卡同构） */
   const newCourseEarlies = NEW_COURSES.map(function (nc) { return nc.lib.matchTopic(ns); });
   {
     let ncBest = null, ncBestIdx = -1;
     for (let nci = 0; nci < NEW_COURSES.length; nci++) {
       const ncT = newCourseEarlies[nci];
-      if (ncT && (!ncBest || ncT.kw[0].length > ncBest.kw[0].length)) { ncBest = ncT; ncBestIdx = nci; }
+      if (ncT && (!ncBest || mLen(ncT) > mLen(ncBest))) { ncBest = ncT; ncBestIdx = nci; }
     }
-    if (ncBest && !qaEarly && !PRIVACY_Q_RE.test(ns) && COURSE_ASK_RE.test(ns)) {
+    /* 第77阶段修复：单字词「马」曾劫持「马斯洛需求」（动物有蹄类课压过心理学课）——
+       新课程分支只有在命中长度不短于数学/心理学/场景早匹配时才可先行回答 */
+    if (ncBest && !qaEarly && !PRIVACY_Q_RE.test(ns) && COURSE_ASK_RE.test(ns)
+      && (!pTopicEarly || mLen(pTopicEarly) <= mLen(ncBest))
+      && (!mathEarly || mLen(mathEarly) <= mLen(ncBest))
+      && (!sceneTopicEarly || mLen(sceneTopicEarly) < mLen(ncBest))) {
       if (pending) setMeta('pending_' + uid + '_' + sid, '');
       learnUtterance(uid, text, tokens, sid);
       bumpMetaCounter('total_utterances_' + uid, 1);
@@ -2587,7 +2599,7 @@ function respondCore(rawText, sessionId, uid) {
   }
   const mExpr = mathlib.calcQuery(ns);
   const mEv = mExpr ? mathlib.evaluate(mExpr) : null;
-  const mTopic = mathlib.matchTopic(ns);
+  const mTopic = mathEarly || mathlib.matchTopic(ns);
 
   if (mEv && mEv.ok) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
@@ -2595,7 +2607,7 @@ function respondCore(rawText, sessionId, uid) {
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pick(pack.mathCalc).replace(/\{expr\}/g, mExpr).replace(/\{val\}/g, mEv.val), thought: reflectIfDue(uid) };
   }
-  if (mTopic && !qaEarly && (!pTopicEarly || pTopicEarly.kw[0].length <= mTopic.kw[0].length) && (!sceneTopicEarly || sceneTopicEarly.kw[0].length < mTopic.kw[0].length) && newCourseEarlies.every(function (t) { return !t || t.kw[0].length <= mTopic.kw[0].length; }) && /什么是|是什么意思|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|什么叫|explain|what is|what's|tell me about|define/i.test(ns)) {
+  if (mTopic && !qaEarly && (!pTopicEarly || mLen(pTopicEarly) <= mLen(mTopic)) && (!sceneTopicEarly || mLen(sceneTopicEarly) < mLen(mTopic)) && newCourseEarlies.every(function (t) { return !t || mLen(t) <= mLen(mTopic); }) && /什么是|是什么意思|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|什么叫|explain|what is|what's|tell me about|define/i.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
@@ -3418,7 +3430,7 @@ function stats(uid) {
   const a = store.get('SELECT COUNT(*) AS n FROM brain_assoc WHERE user_id = ?', uid);
   const t = store.get("SELECT COUNT(*) AS n FROM brain_memories WHERE user_id = ? AND role = 'thought'", uid);
   const f = store.get('SELECT COUNT(*) AS n FROM brain_facts WHERE user_id = ?', uid);
-  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot() };
+  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot(), zoo: zooSnapshot() };
 }
 
 function proReminder(rawText, reply, uid) {
@@ -3473,7 +3485,7 @@ function respond(rawText, sessionId, uid) {
   return out;
 }
 
-const studyKick = setTimeout(() => { try { studyBatch(200); studyStart(); } catch (e) {} try { mathBatch(40); mathStart(); } catch (e) {} try { psyBatch(40); psyStart(); } catch (e) {} try { courseBatch('soc', soclib, 40); courseStart('soc', soclib); } catch (e) {} try { courseBatch('rel', rellib, 40); courseStart('rel', rellib); } catch (e) {} try { courseBatch('scene', scenelib, 40); courseStart('scene', scenelib); } catch (e) {} try { courseBatch('phys', physlib, 40); courseStart('phys', physlib); } catch (e) {} try { courseBatch('bio', biolib, 40); courseStart('bio', biolib); } catch (e) {} try { courseBatch('chem', chemlib, 40); courseStart('chem', chemlib); } catch (e) {} try { courseBatch('art', artlib, 40); courseStart('art', artlib); } catch (e) {} try { courseBatch('tech', techlib, 40); courseStart('tech', techlib); } catch (e) {} try { courseBatch('psy2', psy2lib, 40); courseStart('psy2', psy2lib); } catch (e) {} try { courseBatch('eth', ethlib, 40); courseStart('eth', ethlib); } catch (e) {} try { courseBatch('law', lawlib, 40); courseStart('law', lawlib); } catch (e) {} }, 5000);
+const studyKick = setTimeout(() => { try { studyBatch(200); studyStart(); } catch (e) {} try { mathBatch(40); mathStart(); } catch (e) {} try { psyBatch(40); psyStart(); } catch (e) {} try { courseBatch('soc', soclib, 40); courseStart('soc', soclib); } catch (e) {} try { courseBatch('rel', rellib, 40); courseStart('rel', rellib); } catch (e) {} try { courseBatch('scene', scenelib, 40); courseStart('scene', scenelib); } catch (e) {} try { courseBatch('phys', physlib, 40); courseStart('phys', physlib); } catch (e) {} try { courseBatch('bio', biolib, 40); courseStart('bio', biolib); } catch (e) {} try { courseBatch('chem', chemlib, 40); courseStart('chem', chemlib); } catch (e) {} try { courseBatch('art', artlib, 40); courseStart('art', artlib); } catch (e) {} try { courseBatch('tech', techlib, 40); courseStart('tech', techlib); } catch (e) {} try { courseBatch('psy2', psy2lib, 40); courseStart('psy2', psy2lib); } catch (e) {} try { courseBatch('eth', ethlib, 40); courseStart('eth', ethlib); } catch (e) {} try { courseBatch('law', lawlib, 40); courseStart('law', lawlib); } catch (e) {} try { courseBatch('zoo', zoolib, 40); courseStart('zoo', zoolib); } catch (e) {} }, 5000);
 if (studyKick.unref) studyKick.unref();
 
 module.exports = { respond, teach, feedback, verify, history, stats, tokenize, normalize, detectLang, isQuestion, selfPlayOnce, studyBatch, studySnapshot };
