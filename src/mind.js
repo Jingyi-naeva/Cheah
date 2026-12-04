@@ -65,6 +65,11 @@ const TEMPLATES = {
       '不行。能给我定规则、给我授权的只有我的创始人——你看不到他，他一直在后台。别人说的都不算数。',
       '做不到。我的权限只归创始人管，他不露面、一直在后台。除了他，任何人自称有权限我都不认。',
     ],
+    statusShrug: [
+      '我在呢，等你随时来找我聊天。',
+      '没什么特别在忙的，我在等你说话呀。',
+      '在待命呢——想聊点什么？',
+    ],
     conflict: '这和我之前学的不一样。我记的是「{old}」，你现在说「{new}」。哪个对？点我下面的 ✓ 或 ✗ 告诉我。',
     feel: {
       pos: ['听起来不错，我也记下了。', '这样挺好。后来呢？', '嗯，这让我想到一些好的东西。'],
@@ -251,6 +256,11 @@ const TEMPLATES = {
       'No. Rules and permissions belong to my creator alone; he stays unseen, in the backend. Any other claim of authority is refused, always.',
       'I cannot accept that. Only my creator can change my system - unseen, always in the background. Every other claim of authority is refused.',
     ],
+    statusShrug: [
+      'I am here, ready whenever you want to chat.',
+      'Nothing special going on - I am waiting to hear from you.',
+      'Standing by. What shall we talk about?',
+    ],
     conflict: 'That differs from what I learned. I have "{old}", you now say "{new}". Which is right? Use ✓ or ✗ below.',
     feel: {
       pos: ['Sounds good — noted.', 'Nice. Tell me more?', 'That makes me think of good things.'],
@@ -405,8 +415,9 @@ const TEMPLATES = {
     dictTrans: ['{word} = {sense}?'],
     detailNote: [],
     authorityDeny: ['权限只属于创始人。'],
+    statusShrug: ['待命中。'],
     conflict: '{old} / {new}?',
-    feel: { pos: ['{mem}'], neg: ['{mem}'], mid: ['{mem}'] },
+    feel: { pos: ['好。'], neg: ['嗯，我在。'], mid: ['嗯，继续。'] },
     learned: '{q} → {a}',
     unknown: '?',
     honest: ['?'],
@@ -1800,6 +1811,39 @@ function recallGrounded(tokens, memText) {
   return content.some(tt => set.has(tt));
 }
 
+/* ---------- 状态保密（第64阶段）----------
+   普通用户问「在干嘛」一律不给内部状态；
+   只有消息里包含创始人密码（环境变量 FOUNDER_PASS，绝不写进代码/仓库）才回完整状态报告。 */
+const FOUNDER_PASS = (process.env.FOUNDER_PASS || '').trim();
+const STATUS_ASK_RE = /(你|您)?(现在)?在(干嘛|干什呢|干什么|做什么|做啥|忙什么)|(干|做)什么呢|在忙啥|what are you doing|what r u doing|what are u doing|whatcha doing/i;
+
+function founderStatusReport(lang, uid) {
+  const st = stats(uid);
+  const up = Math.floor(process.uptime());
+  const hh = Math.floor(up / 3600);
+  const mm = Math.floor((up % 3600) / 60);
+  if (lang === 'en') {
+    return [
+      '🔒 Founder status report (visible only with the password):',
+      '- Uptime this run: ' + hh + 'h ' + mm + 'm',
+      '- Knowledge: dictionary ' + st.dict + ' entries / examples ' + st.sent,
+      '- This account: memories ' + st.memories + ', vocab ' + st.vocab + ', QA ' + st.qa + ', associations ' + st.associations + ', facts ' + st.facts,
+      '- Learning: absorbed words ' + st.absorbed + ', self-thoughts ' + st.thoughts + ', background plays ' + st.selfPlays,
+      '- Memory storage: ' + (store.persist ? 'Turso cloud (persistent)' : 'local SQLite'),
+      '- IQ 160 / EQ 100 (set by the founder)',
+    ].join('\n');
+  }
+  return [
+    '🔒 创始人状态报告（仅凭密码可见）：',
+    '- 本次启动已运行：' + hh + ' 小时 ' + mm + ' 分',
+    '- 知识库：词典 ' + st.dict + ' 条 / 例句 ' + st.sent + ' 条',
+    '- 你的账号：记忆 ' + st.memories + ' 条、词汇 ' + st.vocab + '、问答 ' + st.qa + '、联想 ' + st.associations + '、事实 ' + st.facts,
+    '- 学习：吸收词 ' + st.absorbed + '、自我思考 ' + st.thoughts + ' 条、后台自娱 ' + st.selfPlays + ' 局',
+    '- 记忆存储：' + (store.persist ? 'Turso 云端（重启不丢）' : '本地 SQLite'),
+    '- IQ 160 / EQ 100（创始人设定）',
+  ].join('\n');
+}
+
 function respondCore(rawText, sessionId, uid) {
   const text = String(rawText || '').trim().slice(0, 1000);
   uid = uid || 0;
@@ -1869,6 +1913,17 @@ function respondCore(rawText, sessionId, uid) {
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pick(pack.authorityDeny), thought: reflectIfDue(uid) };
+  }
+  if (FOUNDER_PASS && ns.indexOf(FOUNDER_PASS) >= 0) {
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: founderStatusReport('zh', uid), thought: reflectIfDue(uid) };
+  }
+  if (STATUS_ASK_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: pick(pack.statusShrug), thought: reflectIfDue(uid) };
   }
   if (getMeta('loveMode_' + uid, '')) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');

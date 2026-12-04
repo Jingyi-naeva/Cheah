@@ -5,6 +5,7 @@ const os = require('os');
 const path = require('path');
 
 process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'mind-'));
+process.env.FOUNDER_PASS = 'founder-test-pass-001'; /* 测试用假密码，真实密码只放 Render 环境变量 */
 const mind = require('./src/mind');
 const auth = require('./src/auth');
 
@@ -553,10 +554,15 @@ assert(sparI.reply.includes('内部') && !sparI.reply.includes('小比特'), '�
 const sparA = mind.respond('你真是个废物白痴', 'spar3', 0);
 assert(!!sparA.reply, '被骂应冷静回应, got: ' + sparA.reply);
 const sparDo = mind.respond('你现在在干嘛', 'spar3', 0);
-assert(sparDo.reply.includes('%') && !sparDo.reply.includes('小比特') && !/\bBit\b/.test(sparDo.reply), '你在干嘛应报告压力且完全隐藏小比特, got: ' + sparDo.reply);
+assert(!sparDo.reply.includes('%') && !sparDo.reply.includes('压力') && !sparDo.reply.includes('后台'), '在干嘛不得泄露内部状态, got: ' + sparDo.reply);
+
+const sparSt = mind.respond('founder-test-pass-001', 'spar3b', 0);
+assert(sparSt.reply.includes('创始人状态报告') && /[0-9]/.test(sparSt.reply), '创始人密码应看到状态报告, got: ' + sparSt.reply.slice(0, 60));
+const sparStBad = mind.respond('wrong-pass-xyz', 'spar3c', 0);
+assert(!sparStBad.reply.includes('创始人状态报告'), '错误密码不得看到状态报告, got: ' + sparStBad.reply.slice(0, 60));
 
 const sparEn = mind.respond('what are you doing', 'spar4', 0);
-assert(/stress/i.test(sparEn.reply) && !/\bBit\b/.test(sparEn.reply) && !/\bbit\b/i.test(sparEn.reply), 'English doing question should hide the partner bot, got: ' + sparEn.reply);
+assert(!/stress/i.test(sparEn.reply) && !/\bBit\b/i.test(sparEn.reply), 'English doing question must not leak internal state, got: ' + sparEn.reply);
 
 /* 阶段36：100% 不会对用户产生感情依赖（含后台机制）+ 3 款新游戏 */
 const ndZh = mind.respond('你会喜欢我吗？会依赖我吗？', 'ndep1', 0);
