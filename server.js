@@ -6,6 +6,58 @@ const mind = require('./src/mind');
 const auth = require('./src/auth');
 const store = require('./src/store');
 
+/* ============ 游客身份（第58阶段）============
+   每个游客浏览器每次打开页面生成随机 key（x-guest-key），
+   服务端把它映射到一个临时 uid（>= 2000000000）。
+   - 不同游客 uid 不同 → 记忆/聊天记录完全隔离，互不可见
+   - 每次刷新/重新打开 = 新 key = 新 uid = 全新开始
+   - 服务器启动时清空所有游客数据；每 30 分钟清理闲置超 2 小时的游客
+   - 绝不信任客户端传来的数字 uid，只接受 16~64 位十六进制 key */
+const GUEST_MIN = 2000000000;
+const GUEST_TTL = 2 * 60 * 60 * 1000;
+const guests = new Map();
+let guestSeq = 0;
+function guestUid(key) {
+  const now = Date.now();
+  let g = guests.get(key);
+  if (!g) {
+    if (guests.size > 20000) purgeStaleGuests();
+    g = { uid: GUEST_MIN + (++guestSeq), last: now };
+    guests.set(key, g);
+  } else {
+    g.last = now;
+  }
+  return g.uid;
+}
+const GUEST_TABLES = ['brain_memories', 'brain_qa', 'brain_facts', 'brain_assoc', 'brain_lex'];
+function purgeGuestUids(uids) {
+  for (const t of GUEST_TABLES) {
+    for (const u of uids) {
+      try { store.run('DELETE FROM ' + t + ' WHERE user_id = ?', u); } catch (e) {}
+    }
+  }
+}
+function purgeStaleGuests() {
+  const cutoff = Date.now() - GUEST_TTL;
+  const dead = [];
+  for (const [k, g] of guests) {
+    if (g.last < cutoff) { dead.push(g.uid); guests.delete(k); }
+  }
+  if (dead.length) purgeGuestUids(dead);
+}
+function purgeAllGuestData() {
+  for (const t of GUEST_TABLES) {
+    try { store.run('DELETE FROM ' + t + ' WHERE user_id >= ?', GUEST_MIN); } catch (e) {}
+  }
+}
+function resolveUid(req) {
+  const u = auth.authUid(req);
+  if (u) return u;
+  const gk = String(req.headers['x-guest-key'] || '');
+  if (/^[0-9a-f]{16,64}$/.test(gk)) return guestUid(gk);
+  return 0;
+}
+
 const PORT = Number(process.env.PORT || 3000);
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const MAX_INFLIGHT = 100;
@@ -117,7 +169,7 @@ async function handleApi(req, res, urlPath, uid, ip) {
 
   if (urlPath === '/api/me' && req.method === 'GET') {
     const user = uid ? store.get('SELECT username, email FROM users WHERE id = ?', uid) : null;
-    return json(res, 200, { uid, guest: uid === 0, username: user ? user.username : null, hasEmail: !!(user && user.email) });
+    return json(res, 200, { uid, guest: uid === 0 || uid >= 2000000000, username: user ? user.username : null, hasEmail: !!(user && user.email) });
   }
 
   if (urlPath === '/api/chat' && req.method === 'POST') {
@@ -180,7 +232,7 @@ const server = http.createServer(async (req, res) => {
         return json(res, 429, { error: '登录尝试太频繁，请 1 分钟后再试' }, { 'Retry-After': '60' });
       }
       if (inFlight >= MAX_INFLIGHT) return json(res, 429, { error: '现在人很多，稍等几秒再试' }, { 'Retry-After': '5' });
-      const uid = auth.authUid(req);
+      const uid = resolveUid(req);
       inFlight++;
       try {
         return await handleApi(req, res, urlPath, uid, ip);
@@ -200,6 +252,9 @@ server.headersTimeout = 30000;
 server.requestTimeout = 60000;
 server.keepAliveTimeout = 5000;
 server.maxHeadersCount = 60;
+
+purgeAllGuestData();
+setInterval(purgeStaleGuests, 30 * 60 * 1000).unref();
 
 server.listen(PORT, '0.0.0.0', () => {
   console.log('[server] RorLa已启动: http://0.0.0.0:' + PORT);

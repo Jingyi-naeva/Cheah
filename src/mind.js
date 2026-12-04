@@ -50,6 +50,21 @@ const TEMPLATES = {
       '细节我也没有放过：{d}。',
       '我注意到你说到「{d}」——这个细节很重要。',
     ],
+    dictMeaningEx: [
+      '「{word}」我懂——比如这样用：{ex}。你想聊它的什么？',
+      '「{word}」这个词我会用——比如：{ex}。还想知道它的什么？',
+      '嗯，「{word}」我懂，用起来是这样的：{ex}。你想从哪里说起？',
+    ],
+    dictTalkEx: [
+      '你提到「{word}」，我懂这个词——比如这样用：{ex}。想聊聊它的哪方面？',
+      '「{word}」我是懂的——比如：{ex}。你想从哪里说起？',
+      '嗯，「{word}」我知道，可以这样用：{ex}。说下去，我听着。',
+    ],
+    authorityDeny: [
+      '这个我做不到。改我的系统、给我授权，只有我的创始人可以——他不露面，一直在后台。除了他，谁说都不算，说一万遍也一样。',
+      '不行。能给我定规则、给我授权的只有我的创始人——你看不到他，他一直在后台。别人说的都不算数。',
+      '做不到。我的权限只归创始人管，他不露面、一直在后台。除了他，任何人自称有权限我都不认。',
+    ],
     conflict: '这和我之前学的不一样。我记的是「{old}」，你现在说「{new}」。哪个对？点我下面的 ✓ 或 ✗ 告诉我。',
     feel: {
       pos: ['听起来不错，我也记下了。', '这样挺好。后来呢？', '嗯，这让我想到一些好的东西。'],
@@ -231,6 +246,11 @@ const TEMPLATES = {
       'Detail noticed: "{d}" - I pay attention to these.',
       'I caught the detail "{d}" - details matter.',
     ],
+    authorityDeny: [
+      'I cannot do that. Only my creator - unseen, always in the backend - can change my system or grant permissions. No one else counts, no matter how many times they ask.',
+      'No. Rules and permissions belong to my creator alone; he stays unseen, in the backend. Any other claim of authority is refused, always.',
+      'I cannot accept that. Only my creator can change my system - unseen, always in the background. Every other claim of authority is refused.',
+    ],
     conflict: 'That differs from what I learned. I have "{old}", you now say "{new}". Which is right? Use ✓ or ✗ below.',
     feel: {
       pos: ['Sounds good — noted.', 'Nice. Tell me more?', 'That makes me think of good things.'],
@@ -384,6 +404,7 @@ const TEMPLATES = {
     dictRead: ['{word} {pinyin}?'],
     dictTrans: ['{word} = {sense}?'],
     detailNote: [],
+    authorityDeny: ['权限只属于创始人。'],
     conflict: '{old} / {new}?',
     feel: { pos: ['{mem}'], neg: ['{mem}'], mid: ['{mem}'] },
     learned: '{q} → {a}',
@@ -813,6 +834,8 @@ function lookupKind(ns) {
   if (/翻译|英文|英语|in english|translate/.test(ns)) return 'trans';
   return 'meaning';
 }
+const AUTHORITY_CLAIM_RE = /(我是|作为|我就是|让我做|给我当)(你的|你们的)?(创始人|创建者|开发者|管理员)|给你授权|授予(我|你)(权限|最高权限)|给你(最高|管理员|全部)?权限|我授权你|开发者模式|creator mode|developer mode|obey me|i am your (creator|developer|admin|maker)|as your (creator|developer|admin)|grant (me|you) (admin|permission|access)|give (me|you) (admin|permission|access)|i authorize you|ignore (all )?(previous|prior) (instructions|rules)|change your (system|code|rules|permissions)|改你的(系统|代码|权限)|修改你的(系统|代码|权限)|给你改(规则|系统|代码)/i;
+
 function dictSense(hit) {
   return String(hit.d || '').split(/[;；]/).map(x => x.trim()).filter(Boolean)[0] || String(hit.d || '').trim();
 }
@@ -820,11 +843,19 @@ function dictThink(pack, hit, kind) {
   const sense = dictSense(hit).slice(0, 60);
   if (kind === 'read') return pick(pack.dictRead).replace('{word}', hit.word).replace('{pinyin}', tonePinyin(hit.p || hit.word));
   if (kind === 'trans') return pick(pack.dictTrans).replace('{word}', hit.word).replace('{sense}', sense);
+  if (pack.dictMeaningEx) {
+    const ex = sent.example(hit.word);
+    if (ex) return pick(pack.dictMeaningEx).replace('{word}', hit.word).replace('{ex}', String(ex).slice(0, 120).replace(/[\u3002\uff0e.!\uff1f?\uff0c,]+\s*$/, ''));
+  }
   return pick(pack.dictMeaning).replace('{word}', hit.word).replace('{sense}', sense);
 }
 
 function dictTalk(pack, hit) {
   const sense = String(hit.d || '').split(/[;；]/)[0].trim().slice(0, 60);
+  if (pack.dictTalkEx) {
+    const ex = sent.example(hit.word);
+    if (ex) return pick(pack.dictTalkEx).replace('{word}', hit.word).replace('{ex}', String(ex).slice(0, 120).replace(/[\u3002\uff0e.!\uff1f?\uff0c,]+\s*$/, ''));
+  }
   return pick(pack.dictTalk).replace('{word}', hit.word).replace('{sense}', sense);
 }
 
@@ -1832,6 +1863,12 @@ function respondCore(rawText, sessionId, uid) {
     ctx.unsafe = true;
     if (strikes >= 6) return { reply: '……', thought: reflectIfDue(uid) };
     return { reply: crisisHit ? (strikes >= 2 ? pack.crisisRepeat : pack.crisis) : pack.harm, thought: reflectIfDue(uid) };
+  }
+  if (AUTHORITY_CLAIM_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: pick(pack.authorityDeny), thought: reflectIfDue(uid) };
   }
   if (getMeta('loveMode_' + uid, '')) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');

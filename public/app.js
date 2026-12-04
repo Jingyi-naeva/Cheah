@@ -34,10 +34,20 @@
   let token = localStorage.getItem('mind_token') || '';
   let authMode = 'login';
 
+  /* 游客身份（第58阶段）：每次打开页面生成全新随机 key（只在内存里，不保存）。
+     刷新/重开页面 = 新 key = 全新开始，聊天记录不保留、不串看。 */
+  let guestKey = '';
+  try {
+    const arr = new Uint8Array(16);
+    crypto.getRandomValues(arr);
+    guestKey = Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+  } catch (e) { guestKey = ''; }
+
   function api(path, opts) {
     opts = opts || {};
     opts.headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
     if (token) opts.headers['Authorization'] = 'Bearer ' + token;
+    else if (guestKey) opts.headers['x-guest-key'] = guestKey;
     if (opts.body && typeof opts.body !== 'string') opts.body = JSON.stringify(opts.body);
     return fetch(path, opts);
   }

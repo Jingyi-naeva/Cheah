@@ -13,9 +13,10 @@ const server = spawn(process.execPath, ['server.js'], {
   stdio: 'inherit',
 });
 
-function req(method, urlPath, body, token) {
+function req(method, urlPath, body, token, extraHeaders) {
   const headers = body ? { 'Content-Type': 'application/json' } : {};
   if (token) headers['Authorization'] = 'Bearer ' + token;
+  if (extraHeaders) Object.assign(headers, extraHeaders);
   return fetch('http://127.0.0.1:' + PORT + urlPath, {
     method,
     headers,
@@ -94,6 +95,28 @@ async function waitFor(fn, ms) {
 
   r = await req('GET', '/api/state');
   assert(JSON.parse(r.text).memories <= s.memories, '游客与用户数据应隔离');
+
+  /* ===== 第58阶段：游客模式（每次全新、互不串看） ===== */
+  const gk1 = Array.from({ length: 32 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('');
+  const gk2 = Array.from({ length: 32 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('');
+
+  r = await req('GET', '/api/me', null, null, { 'x-guest-key': gk1 });
+  assert(r.status === 200 && JSON.parse(r.text).guest === true, '游客 key 应得到 guest:true: ' + r.text);
+
+  r = await req('POST', '/api/chat', { text: '记住我的暗号是菠萝披萨', sessionId: 'g1' }, null, { 'x-guest-key': gk1 });
+  assert(r.status === 200 && JSON.parse(r.text).reply, '游客聊天应可用: ' + r.text);
+
+  r = await req('GET', '/api/history', null, null, { 'x-guest-key': gk1 });
+  assert(JSON.parse(r.text).messages.length >= 1, '同一游客 key 应能看到自己的记录');
+
+  r = await req('GET', '/api/history', null, null, { 'x-guest-key': gk2 });
+  assert(JSON.parse(r.text).messages.length === 0, '不同游客 key 应互相隔离: ' + r.text);
+
+  r = await req('GET', '/api/history', null, null, { 'x-guest-key': 'not-hex!' });
+  assert(JSON.parse(r.text).messages.length === 0, '非法 key 应被当作纯匿名，拿不到任何数据');
+
+  r = await req('POST', '/api/chat', { text: '你好', sessionId: 'g3' }, null, { 'x-guest-key': gk1.slice(0, 8) });
+  assert(r.status === 200, '过短 key 应仍可匿名聊天（uid 0）');
 
   r = await req('GET', '/api/nope');
   assert(r.status === 404, '未知 API 应 404');
