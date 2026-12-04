@@ -1,4 +1,7 @@
+node_modules/
 data/*.db
-data/*.db-*
-*.log
-.DS_Store
+data/*.db-shm
+data/*.db-wal
+server.log
+test.log
+nohup.out

@@ -1,50 +1,210 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>RorLa</title>
-  <link rel="stylesheet" href="/style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>RorLaDream — 多角色 AI 互动小说引擎</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌙</text></svg>">
 </head>
 <body>
-  <header>
-    <div class="header-row">
-      <div class="title">RorLa</div>
-      <div class="user-area" id="userArea"></div>
+<div id="auth-screen" class="auth-screen hidden">
+  <div class="auth-card">
+    <div class="auth-logo">🌙 <span>RorLaDream</span></div>
+    <div class="auth-sub">多角色 AI 互动小说引擎</div>
+    <div class="tabs">
+      <button id="tab-login" class="tab active">登录</button>
+      <button id="tab-register" class="tab">注册</button>
     </div>
-    <div class="stats" id="stats"></div>
-    <div class="persist-warn" id="persistWarn" hidden>⚠️ 数据未启用云端持久化：服务器重启后账号和聊天记录会丢失。请在 Render 检查环境变量 TURSO_DATABASE_URL / TURSO_AUTH_TOKEN。</div>
-  </header>
-  <main id="chat">
-    <div class="intro" id="intro">
-      这是一个完全空白的 AI：没有性格，没有记忆，不借用任何别的 AI。<br>
-      它天生只有学习、记忆、联想、情绪感知、对错判断和思考的能力。<br>
-      内置 19 万条中文词典、16 万条英文词典和中英例句库，可以查词义、学造句。<br>
-      <b>登录</b>后它的大脑只属于你，聊天记录永久保存。直接开始聊天吧。
+    <input id="auth-username" placeholder="用户名" autocomplete="username">
+    <input id="auth-password" type="password" placeholder="密码（至少 6 位）" autocomplete="current-password">
+    <button id="auth-submit" class="btn primary big">登录</button>
+    <div id="auth-error" class="error"></div>
+  </div>
+</div>
+
+<div id="app" class="app hidden">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-head">
+      <span class="logo">🌙 RorLaDream</span>
+      <button id="lang-btn" class="icon-btn" title="中文/EN">EN</button>
+      <button id="logout-btn" class="icon-btn" title="退出">⎋</button>
+    </div>
+    <div class="side-section">
+      <div class="side-label"><span data-i18n="stories">故事</span>
+        <button id="new-story-btn" class="mini-btn">＋</button></div>
+      <input id="story-search" class="side-search" placeholder="搜索…">
+      <div id="story-list" class="story-list"></div>
+    </div>
+    <div class="side-section">
+      <div class="side-label"><span data-i18n="characters">角色</span>
+        <button id="add-char-btn" class="mini-btn" title="添加角色">＋</button>
+        <button id="ai-cast-btn" class="mini-btn" title="AI 设计新角色">✨</button></div>
+      <input id="char-search" class="side-search" placeholder="搜索…">
+      <div id="char-list" class="char-list"></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div id="empty-state" class="empty-state">
+      <div class="empty-inner">
+        <div class="empty-logo">🌙</div>
+        <h2>RorLaDream</h2>
+        <button id="empty-new-story" class="btn primary">＋ 新建故事</button>
+        <div id="home-stories" class="home-stories"></div>
+      </div>
+    </div>
+
+    <div id="chat-view" class="chat-view hidden">
+      <header class="chat-head">
+        <button id="back-btn" class="icon-btn" title="返回">←</button>
+        <div class="chat-title-wrap">
+          <div id="chat-title" class="chat-title">—</div>
+          <div id="chat-scene" class="chat-scene">—</div>
+        </div>
+        <div class="chat-head-actions">
+          <button id="panel-toggle" class="icon-btn" title="面板">☰</button>
+          <button id="story-menu-btn" class="icon-btn" title="设置">⚙</button>
+        </div>
+      </header>
+      <div id="messages" class="messages"></div>
+      <div class="input-area">
+        <div class="input-tools">
+          <select id="mode-select" class="mode-select" title="模式">
+            <option value="immersive">🎭 我行动·角色反应</option>
+            <option value="narrate">📖 AI 讲故事</option>
+            <option value="both">✨ 两者同时</option>
+          </select>
+          <button id="mention-btn" class="tool-btn" title="@角色">@</button>
+          <button id="image-btn" class="tool-btn" title="生成场景图">🖼</button>
+          <button id="continue-btn" class="tool-btn" title="让 AI 推进剧情">⏩</button>
+          <button id="editor-btn" class="tool-btn" title="小说编辑器">📖</button>
+          <button id="mem-btn" class="tool-btn" title="记忆库">🧠
+          <button id="research-btn" class="tool-btn" title="查资料">🔎</button>
+        </div>
+        <div id="mention-bar" class="mention-bar hidden"></div>
+        <div class="input-row">
+          <textarea id="chat-input" rows="2" placeholder="说点什么，或让 AI 推进剧情…（Enter 发送，Shift+Enter 换行）"></textarea>
+          <button id="send-btn" class="btn primary send-btn">发送</button>
+          <button id="stop-btn" class="btn stop-btn hidden">■ 停止</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="dm-view" class="dm-view hidden">
+      <header class="chat-head">
+        <button id="dm-back" class="icon-btn" title="返回主题聊天室">←</button>
+        <div class="chat-title-wrap">
+          <div id="dm-title" class="chat-title">💬 私聊</div>
+          <div id="dm-sub" class="chat-scene">—</div>
+        </div>
+        <div class="chat-head-actions">
+          <button id="dm-fav" class="icon-btn" title="收藏角色">☆</button>
+          <button id="dm-tag" class="icon-btn" title="标记记得我">🏷</button>
+          <button id="dm-clear" class="icon-btn" title="清空私聊记录">🗑</button>
+        </div>
+      </header>
+      <div id="dm-messages" class="messages"></div>
+      <div class="input-area">
+        <div class="input-row">
+          <textarea id="dm-input" rows="2" placeholder="和 TA 单独聊聊…（Enter 发送，Shift+Enter 换行）"></textarea>
+          <button id="dm-send" class="btn primary send-btn">发送</button>
+          <button id="dm-stop" class="btn stop-btn hidden">■ 停止</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="editor-view" class="editor-view hidden">
+      <header class="chat-head">
+        <button id="editor-back" class="icon-btn">←</button>
+        <div class="chat-title-wrap"><div class="chat-title" data-i18n="editor">小说编辑器</div></div>
+        <div class="chat-head-actions">
+          <button id="export-txt" class="mini-btn">TXT</button>
+          <button id="export-md" class="mini-btn">MD</button>
+          <button id="new-chapter-btn" class="mini-btn">＋章节</button>
+        </div>
+      </header>
+      <div class="editor-body">
+        <div id="chapter-list" class="chapter-list"></div>
+        <div class="editor-main">
+          <input id="chapter-title" class="chapter-title-input" placeholder="章节标题">
+          <textarea id="chapter-content" class="chapter-content" placeholder="在这里写你的小说…"></textarea>
+          <div class="editor-tools">
+            <input id="chapter-instruction" placeholder="对本章的要求（如：写长一些，重点写冲突）">
+            <button id="ai-append-btn" class="btn primary">AI 续写</button>
+            <button id="ai-rewrite-btn" class="btn">AI 重写本章</button>
+            <button id="save-chapter-btn" class="btn">保存</button>
+            <button id="del-chapter-btn" class="btn danger">删除章节</button>
+          </div>
+          <div class="sel-tools hidden" id="sel-tools">
+            <button class="mini-btn" data-sel="polish">润色选中</button>
+            <button class="mini-btn" data-sel="expand">扩写选中</button>
+            <button class="mini-btn" data-sel="rewrite">改写选中</button>
+            <button class="mini-btn" data-sel="continue">续写选中</button>
+          </div>
+        </div>
+      </div>
     </div>
   </main>
-  <footer>
-    <div class="input-row">
-      <input id="input" type="text" placeholder="说点什么…（每条最多 3000 字）" autocomplete="off" maxlength="3000">
-      <button id="send" aria-label="发送">➤</button>
-    </div>
-    <div class="ai-notice" id="aiNotice"></div>
-  </footer>
 
-  <div class="modal-mask" id="authMask" hidden>
-    <div class="modal">
-      <div class="auth-brand" aria-label="RorLa">RorLa</div>
-      <div class="auth-brand-sub">Reasoning · Observation · Reflection · Learning · Adaptation</div>
-      <div class="modal-title" id="authTitle">登录</div>
-      <input id="authUser" type="text" placeholder="用户名（2-20位）" autocomplete="username">
-      <input id="authPass" type="password" placeholder="密码（至少6位）" autocomplete="current-password">
-      <div class="auth-error" id="authError"></div>
-      <button class="auth-btn primary" id="authGo">登录</button>
-      <button class="auth-btn" id="authSwitch">没有账号？去注册</button>
-      <button class="auth-btn ghost" id="authClose">先逛逛（游客模式）</button>
+  <aside id="right-panel" class="right-panel hidden">
+    <div class="panel-head"><b data-i18n="panelTitle">面板</b><button id="panel-close" class="icon-btn" title="关闭">✕</button></div>
+    <div class="panel-tabs">
+      <button class="ptab active" data-panetab="chars">角色</button>
+      <button class="ptab" data-panetab="relations">关系</button>
+      <button class="ptab" data-panetab="timeline">时间线</button>
+      <button class="ptab" data-panetab="quests">任务</button>
+      <button class="ptab" data-panetab="mem">记忆</button>
+      <button class="ptab" data-panetab="settings">设置</button>
+    </div>
+    <div class="panel-body" id="panel-body"></div>
+  </aside>
+</div>
+
+<div id="modal-root" class="modal-root hidden"><div class="modal-card" id="modal-card"></div></div>
+<div id="toast" class="toast hidden"></div>
+<div id="image-modal" class="modal-root hidden">
+  <div class="modal-card">
+    <h3>🖼 生成场景图</h3>
+    <p class="hint">根据当前地点/氛围描述你想要的画面（AI 生成写实风格图像）</p>
+    <textarea id="image-prompt" rows="3" placeholder="描述画面…"></textarea>
+    <div class="modal-actions">
+      <button id="image-cancel" class="btn">取消</button>
+      <button id="image-ok" class="btn primary">生成并发送</button>
     </div>
   </div>
+</div>
 
-  <script src="/app.js"></script>
+<div id="research-modal" class="modal-root hidden">
+  <div class="modal-card">
+    <h3>🔎 查资料</h3>
+    <p class="hint">搜索维基百科（免费、无需 key），结果可让 AI 记住并在后续剧情中引用</p>
+    <div style="display:flex;gap:8px">
+      <input id="research-query" placeholder="例如：江户时代、敦煌、PCP 历史人物…" style="flex:1">
+      <button id="research-go" class="btn primary">搜索</button>
+    </div>
+    <div id="research-domains" class="research-domains">
+      <button class="chip active" data-domain="">📚 全部</button>
+      <button class="chip" data-domain="news">📰 新闻</button>
+      <button class="chip" data-domain="literature">📖 文学</button>
+      <button class="chip" data-domain="psychology">🧠 心理·性格</button>
+      <button class="chip" data-domain="civilization">🏛 文明·历史</button>
+      <button class="chip" data-domain="philosophy">🤔 哲学·神学</button>
+      <button class="chip" data-domain="science">🔬 科学</button>
+      <button class="chip" data-domain="geography">🗺 地理</button>
+      <button class="chip" data-domain="food">🍜 美食</button>
+      <button class="chip" data-domain="film">🎬 电影·娱乐</button>
+      <button class="chip" data-domain="fashion">👗 时尚</button>
+      <button class="chip" data-domain="mystery">🔍 悬疑·逻辑</button>
+    </div>
+    <div id="research-results" class="research-results"></div>
+    <div class="modal-actions">
+      <button id="research-close" class="btn">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script src="/i18n.js"></script>
+<script src="/app.js"></script>
 </body>
 </html>

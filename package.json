@@ -1,7 +1,7 @@
 {
-  "name": "rorla",
+  "name": "rorladream",
   "version": "1.0.0",
-  "description": "RorLa — 一个从零开始自己学习的聊天 AI（零依赖，Node 22+，不调用任何外部 AI）",
+  "description": "RorLaDream — 多角色 AI 互动小说引擎（零依赖，Node 22+）",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
