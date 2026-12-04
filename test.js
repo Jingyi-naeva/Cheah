@@ -972,6 +972,37 @@ assert(g75b.includes('氧化') && g75b.includes('电子'), '什么是氧化还�
 const g75c = pr75('1+1', rn75());
 assert(g75c.includes('2'), '1+1 仍走数学, got: ' + g75c.slice(0, 80));
 
+/* ---------- 第76阶段：思考能力自述+社交话题+待教授守卫 考试 ---------- */
+const rn76 = () => 76000 + Math.floor(Math.random() * 9000);
+const pr76 = (q, uid) => mind.respond(q, 't76-' + q + '-' + Math.random().toString(36).slice(2, 6), uid).reply;
+const th76a = pr76('你会思考吗', rn76());
+assert(th76a.includes('思考') && th76a.includes('拆解'), '你会思考吗 应能力自述, got: ' + th76a.slice(0, 80));
+const th76b = pr76('你能思考吗', rn76());
+assert(th76b.includes('思考') && th76b.indexOf('会吗」') < 0, '你能思考吗 不应疑思机器, got: ' + th76b.slice(0, 80));
+const th76c = pr76('do you think', rn76());
+assert(/think|evidence|break/i.test(th76c), 'do you think 应英文自述, got: ' + th76c.slice(0, 80));
+const ts76a = pr76('什么是转移话题', rn76());
+assert(ts76a.includes('搭桥') || ts76a.includes('切断'), '什么是转移话题 应知识卡, got: ' + ts76a.slice(0, 80));
+const ts76b = pr76('小孩子聊什么', rn76());
+assert(ts76b.includes('3-12'), '小孩子聊什么 应年龄段卡, got: ' + ts76b.slice(0, 80));
+const ts76c = pr76('青少年聊什么', rn76());
+assert(ts76c.includes('13-19'), '青少年聊什么 应年龄段卡, got: ' + ts76c.slice(0, 80));
+const ts76d = pr76('成年人聊什么', rn76());
+assert(ts76d.includes('责任') || ts76d.includes('工作'), '成年人聊什么 应年龄段卡, got: ' + ts76d.slice(0, 80));
+const ts76e = pr76('老人聊什么', rn76());
+assert(ts76e.includes('被需要') || ts76e.includes('回忆'), '老人聊什么 应年龄段卡, got: ' + ts76e.slice(0, 80));
+const ts76f = pr76('什么是思考', rn76());
+assert(ts76f.includes('仓库') || ts76f.includes('车间'), '什么是思考 应知识卡, got: ' + ts76f.slice(0, 80));
+/* 待授卫坔：先问不会的题激活 pending，再问问题不应被吞成「学到了」；给答案语句仍应被学习 */
+const pg76 = 76900 + Math.floor(Math.random() * 90);
+mind.respond('班里长什么样的', 't76p-' + pg76, pg76);
+const pg76r = mind.respond('你会思考吗', 't76p-' + pg76, pg76);
+assert(pg76r.reply.includes('思考') && pg76r.reply.indexOf('学到了') < 0, 'pending后问题不被吞, got: ' + pg76r.reply.slice(0, 80));
+const pt76 = 76950 + Math.floor(Math.random() * 49);
+mind.respond('班里长什么样的', 't76t-' + pt76, pt76);
+const pt76r = mind.respond('有黑板有课桌', 't76t-' + pt76, pt76);
+assert(pt76r.reply.includes('记') || pt76r.reply.includes('学'), '给答案语句仍被学习, got: ' + pt76r.reply.slice(0, 80));
+
 const blkR = mind.respond('你好', 'sr', 0);
 assert(blkR.reply.includes('冷静期') && /\d/.test(blkR.reply), '再犯应拉黑 30 天进入冷静期, got: ' + blkR.reply);
 
