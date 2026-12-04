@@ -1,8 +1,13 @@
 'use strict';
-/* 零依赖 Gmail SMTP 邮件发送（node:tls 直连，无需 npm 包）。
-   需要环境变量：SMTP_USER（发件 Gmail）+ SMTP_APP_PASSWORD（Gmail 应用专用密码）。
+/* 零依赖邮件发送（无需 npm 包）。两种方式，自动选择：
+   1) BREVO_API_KEY 方式（推荐，Render 免费版可用）：HTTP API 发信，需要
+      - 环境变量 BREVO_API_KEY（Brevo 后台生成的 API 密钥）
+      - 环境变量 SMTP_USER（发件 Gmail，必须在 Brevo 后台验证过这个发件人）
+   2) SMTP 直连方式（本地/付费主机可用；Render 免费版封了 SMTP 端口，不可用）：
+      - 环境变量 SMTP_USER + SMTP_APP_PASSWORD（Gmail 应用专用密码）
    没配置时诚实返回错误，绝不假装发送成功。 */
 const tls = require('tls');
+const https = require('https');
 
 const SMTP_HOST = 'smtp.gmail.com';
 const SMTP_PORT = 465;
@@ -10,6 +15,61 @@ const SMTP_PORT = 465;
 function b64(s) { return Buffer.from(String(s), 'utf8').toString('base64'); }
 function b64Header(s) { return '=?UTF-8?B?' + b64(s) + '?='; }
 
+/* 把常见的失败翻译成人能看懂的中文+英文提示 */
+function humanError(msg) {
+  const m = String(msg || '');
+  if (/535|5\.7\.8|Username and Password not accepted|Invalid login/i.test(m))
+    return 'Gmail 拒绝了登录：应用密码（SMTP_APP_PASSWORD）不对或已失效。请重新生成一个 16 位应用密码，去掉空格再填。 / Gmail rejected the login: the app password is wrong or revoked. Regenerate a 16-character app password and paste it WITHOUT spaces.';
+  if (/534|5\.7\.9|Application-specific password/i.test(m))
+    return 'Gmail 要求使用应用专用密码（不是 Gmail 登录密码）。 / Gmail requires an App Password (not your normal Gmail password).';
+  if (/550|553|5\.1\.7|sender address/i.test(m))
+    return '发件邮箱（SMTP_USER）和登录账号不一致，或地址写错了。 / The sender address (SMTP_USER) does not match the login account, or is misspelled.';
+  if (/401|unauthorized|invalid.?api.?key/i.test(m))
+    return 'Brevo API 密钥不对（BREVO_API_KEY）。请到 Brevo 后台 SMTP & API → API Keys 重新生成并完整粘贴。 / The Brevo API key (BREVO_API_KEY) is invalid. Regenerate it in the Brevo dashboard and paste it fully.';
+  if (/sender/i.test(m))
+    return 'Brevo 里还没有验证这个发件邮箱。请到 Brevo 后台 Senders 添加并验证你的 Gmail。 / Verify this sender email in the Brevo dashboard (Senders) first.';
+  if (/超时|timeout/i.test(m))
+    return '连接邮件服务超时。（提示：Render 免费版封锁了 SMTP 端口，请用 BREVO_API_KEY 方式发信） / Connection timed out. (Note: Render free tier blocks SMTP ports - use the BREVO_API_KEY method instead.)';
+  return '邮件发送失败：' + m + ' / Email sending failed.';
+}
+
+/* ---------- 方式1：Brevo HTTP API（Render 免费版可用） ---------- */
+function brevoSend(user, toEmail, subject, textBody) {
+  return new Promise((resolve, reject) => {
+    const key = (process.env.BREVO_API_KEY || '').trim();
+    const payload = JSON.stringify({
+      sender: { email: user, name: 'RorLa' },
+      to: [{ email: toEmail }],
+      subject: subject,
+      textContent: textBody,
+    });
+    const req = https.request({
+      hostname: 'api.brevo.com',
+      path: '/v3/smtp/email',
+      method: 'POST',
+      headers: {
+        'accept': 'application/json',
+        'content-type': 'application/json',
+        'api-key': key,
+        'content-length': Buffer.byteLength(payload),
+      },
+      timeout: 20000,
+    }, res => {
+      let buf = '';
+      res.on('data', d => { buf += d; });
+      res.on('end', () => {
+        if (res.statusCode >= 200 && res.statusCode < 300) return resolve(true);
+        reject(new Error('Brevo API ' + res.statusCode + ': ' + String(buf).slice(0, 200)));
+      });
+    });
+    req.on('timeout', () => req.destroy(new Error('Brevo 连接超时(20s)')));
+    req.on('error', e => reject(e));
+    req.write(payload);
+    req.end();
+  });
+}
+
+/* ---------- 方式2：Gmail SMTP 直连（本地/付费主机可用） ---------- */
 function smtpDialogue(user, pass, toEmail, message) {
   return new Promise((resolve, reject) => {
     const seq = [
@@ -55,28 +115,13 @@ function smtpDialogue(user, pass, toEmail, message) {
   });
 }
 
-/* 把 Gmail 的 SMTP 拒绝翻译成人能看懂的中文+英文提示 */
-function humanSmtpError(msg) {
-  const m = String(msg || '');
-  if (/535|5\.7\.8|Username and Password not accepted|Invalid login/i.test(m))
-    return 'Gmail 拒绝了登录：应用密码（SMTP_APP_PASSWORD）不对或已失效。请重新生成一个 16 位应用密码，去掉空格再填。 / Gmail rejected the login: the app password is wrong or revoked. Regenerate a 16-character app password and paste it WITHOUT spaces.';
-  if (/534|5\.7\.9|Application-specific password/i.test(m))
-    return 'Gmail 要求使用应用专用密码（不是 Gmail 登录密码）。 / Gmail requires an App Password (not your normal Gmail password).';
-  if (/550|553|5\.1\.7|sender address/i.test(m))
-    return '发件邮箱（SMTP_USER）和登录账号不一致，或地址写错了。 / The sender address (SMTP_USER) does not match the login account, or is misspelled.';
-  if (/timeout|超时/i.test(m))
-    return '连接 Gmail 超时。 / Connection to Gmail timed out.';
-  if (/还没配置/i.test(m)) return m;
-  return 'Gmail 发信失败：' + m + ' / Gmail sending failed.';
-}
-
-/* 发送密码修改验证码。返回 Promise<{ok:true}> 或 Promise<{error}> */
+/* 发送密码修改验证码。返回 Promise<{ok:true}> 或 Promise<{error}>
+   优先用 BREVO_API_KEY（HTTP，Render 免费版可用），否则退回 SMTP 直连。 */
 function sendCode(email, code, username) {
   const user = (process.env.SMTP_USER || '').trim();
+  const brevoKey = (process.env.BREVO_API_KEY || '').trim();
   const pass = (process.env.SMTP_APP_PASSWORD || '').trim();
-  if (!user || !pass) {
-    return Promise.resolve({ error: '邮箱验证服务还没有配置（需要 SMTP_USER 和 SMTP_APP_PASSWORD 两个环境变量）' });
-  }
+  const subject = 'RorLa 密码修改验证码 / Verification code';
   const body = [
     '你好' + (username ? ' ' + username : '') + '，',
     '',
@@ -88,6 +133,13 @@ function sendCode(email, code, username) {
     '',
     '- RorLa',
   ].join('\r\n');
+  if (!brevoKey && (!user || !pass)) {
+    return Promise.resolve({ error: '邮箱验证服务还没有配置。二选一：① Brevo HTTP 方式：设 BREVO_API_KEY + SMTP_USER（Render 免费版必须用这个）；② Gmail SMTP 方式：设 SMTP_USER + SMTP_APP_PASSWORD（本地或付费主机）。 / Email sending is not configured. Either set BREVO_API_KEY + SMTP_USER (Brevo HTTP, works on Render free tier) or SMTP_USER + SMTP_APP_PASSWORD (Gmail SMTP).' });
+  }
+  if (brevoKey) {
+    if (!user) return Promise.resolve({ error: '用 Brevo 发信还需要设 SMTP_USER（发件 Gmail，须在 Brevo 后台验证过）。 / BREVO_API_KEY also requires SMTP_USER (the sender Gmail, verified in Brevo).' });
+    return brevoSend(user, email, subject, body).then(() => ({ ok: true })).catch(e => ({ error: humanError(e && e.message) }));
+  }
   const message = [
     'From: RorLa <' + user + '>',
     'To: <' + email + '>',
@@ -100,7 +152,7 @@ function sendCode(email, code, username) {
   ].join('\r\n');
   return smtpDialogue(user, pass, email, message)
     .then(() => ({ ok: true }))
-    .catch(e => ({ error: humanSmtpError(e && e.message) }));
+    .catch(e => ({ error: humanError(e && e.message) }));
 }
 
 module.exports = { sendCode };
