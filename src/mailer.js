@@ -26,7 +26,7 @@ function humanError(msg) {
   if (/550|553|5\.1\.7|sender address/i.test(m))
     return '发件邮箱（SMTP_USER）和登录账号不一致，或地址写错了。 / The sender address (SMTP_USER) does not match the login account, or is misspelled.';
   if (/401|unauthorized|invalid.?api.?key/i.test(m))
-    return '发信服务的密钥不对。Mailjet：核对 MAILJET_API_KEY 和 MAILJET_SECRET_KEY（后台 API keys 页）；Brevo：核对 BREVO_API_KEY。完整粘贴、不要多空格。 / The email API key is invalid. Mailjet: check MAILJET_API_KEY and MAILJET_SECRET_KEY (API keys page); Brevo: check BREVO_API_KEY. Paste fully without extra spaces.';
+    return '发信服务的密钥不对。请核对：MAILJET_API_KEY 和 MAILJET_SECRET_KEY 两串都要从 Mailjet 后台 API keys 页完整复制（Secret Key 很长，别只复制一半、别和 API Key 弄反）。如果核对无误仍报错，可能是 Mailjet 账号还没激活（登录后台看有没有黄色提示条/激活邮件）。详情: ' + m.slice(0, 140) + ' / The email API key is invalid. Double-check both MAILJET_API_KEY and MAILJET_SECRET_KEY copied fully from the Mailjet API keys page (not swapped, not truncated). If they are correct, your Mailjet account may not be activated yet (check for a yellow banner or activation email). detail: ' + m.slice(0, 140);
   if (/sender/i.test(m))
     return '发信服务里还没有验证这个发件邮箱。Mailjet：后台 Senders & Domains 添加并去 Gmail 点确认链接；Brevo：后台 Senders。 / Verify this sender email in the email service dashboard first (Mailjet: Senders & Domains, Brevo: Senders).';
   if (/超时|timeout/i.test(m))
