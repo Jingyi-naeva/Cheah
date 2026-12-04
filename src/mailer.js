@@ -1,8 +1,9 @@
 'use strict';
 /* 零依赖邮件发送（无需 npm 包）。两种方式，自动选择：
-   1) BREVO_API_KEY 方式（推荐，Render 免费版可用）：HTTP API 发信，需要
-      - 环境变量 BREVO_API_KEY（Brevo 后台生成的 API 密钥）
-      - 环境变量 SMTP_USER（发件 Gmail，必须在 Brevo 后台验证过这个发件人）
+   1) Mailjet HTTP API 方式（推荐，Render 免费版可用，设置最简单）：
+      - 环境变量 MAILJET_API_KEY + MAILJET_SECRET_KEY（Mailjet 后台首页/API 页直接显示）
+      - 环境变量 SMTP_USER（发件 Gmail，必须在 Mailjet 后台验证过这个发件人）
+   1b) BREVO_API_KEY 方式（备用）：需要 BREVO_API_KEY + SMTP_USER（Brevo 后台验证发件人）
    2) SMTP 直连方式（本地/付费主机可用；Render 免费版封了 SMTP 端口，不可用）：
       - 环境变量 SMTP_USER + SMTP_APP_PASSWORD（Gmail 应用专用密码）
    没配置时诚实返回错误，绝不假装发送成功。 */
@@ -25,15 +26,53 @@ function humanError(msg) {
   if (/550|553|5\.1\.7|sender address/i.test(m))
     return '发件邮箱（SMTP_USER）和登录账号不一致，或地址写错了。 / The sender address (SMTP_USER) does not match the login account, or is misspelled.';
   if (/401|unauthorized|invalid.?api.?key/i.test(m))
-    return 'Brevo API 密钥不对（BREVO_API_KEY）。请到 Brevo 后台 SMTP & API → API Keys 重新生成并完整粘贴。 / The Brevo API key (BREVO_API_KEY) is invalid. Regenerate it in the Brevo dashboard and paste it fully.';
+    return '发信服务的密钥不对。Mailjet：核对 MAILJET_API_KEY 和 MAILJET_SECRET_KEY（后台 API keys 页）；Brevo：核对 BREVO_API_KEY。完整粘贴、不要多空格。 / The email API key is invalid. Mailjet: check MAILJET_API_KEY and MAILJET_SECRET_KEY (API keys page); Brevo: check BREVO_API_KEY. Paste fully without extra spaces.';
   if (/sender/i.test(m))
-    return 'Brevo 里还没有验证这个发件邮箱。请到 Brevo 后台 Senders 添加并验证你的 Gmail。 / Verify this sender email in the Brevo dashboard (Senders) first.';
+    return '发信服务里还没有验证这个发件邮箱。Mailjet：后台 Senders & Domains 添加并去 Gmail 点确认链接；Brevo：后台 Senders。 / Verify this sender email in the email service dashboard first (Mailjet: Senders & Domains, Brevo: Senders).';
   if (/超时|timeout/i.test(m))
     return '连接邮件服务超时。（提示：Render 免费版封锁了 SMTP 端口，请用 BREVO_API_KEY 方式发信） / Connection timed out. (Note: Render free tier blocks SMTP ports - use the BREVO_API_KEY method instead.)';
   return '邮件发送失败：' + m + ' / Email sending failed.';
 }
 
-/* ---------- 方式1：Brevo HTTP API（Render 免费版可用） ---------- */
+/* ---------- 方式1a：Mailjet HTTP API（Render 免费版可用，设置最简单） ---------- */
+function mailjetSend(user, toEmail, subject, textBody) {
+  return new Promise((resolve, reject) => {
+    const pub = (process.env.MAILJET_API_KEY || '').trim();
+    const sec = (process.env.MAILJET_SECRET_KEY || '').trim();
+    const payload = JSON.stringify({
+      Messages: [{
+        From: { Email: user, Name: 'RorLa' },
+        To: [{ Email: toEmail }],
+        Subject: subject,
+        TextPart: textBody,
+      }],
+    });
+    const req = https.request({
+      hostname: 'api.mailjet.com',
+      path: '/v3.1/send',
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'authorization': 'Basic ' + Buffer.from(pub + ':' + sec).toString('base64'),
+        'content-length': Buffer.byteLength(payload),
+      },
+      timeout: 20000,
+    }, res => {
+      let buf = '';
+      res.on('data', d => { buf += d; });
+      res.on('end', () => {
+        if (res.statusCode >= 200 && res.statusCode < 300) return resolve(true);
+        reject(new Error('Mailjet API ' + res.statusCode + ': ' + String(buf).slice(0, 200)));
+      });
+    });
+    req.on('timeout', () => req.destroy(new Error('Mailjet 连接超时(20s)')));
+    req.on('error', e => reject(e));
+    req.write(payload);
+    req.end();
+  });
+}
+
+/* ---------- 方式1b：Brevo HTTP API（备用） ---------- */
 function brevoSend(user, toEmail, subject, textBody) {
   return new Promise((resolve, reject) => {
     const key = (process.env.BREVO_API_KEY || '').trim();
@@ -133,8 +172,14 @@ function sendCode(email, code, username) {
     '',
     '- RorLa',
   ].join('\r\n');
+  const mjPub = (process.env.MAILJET_API_KEY || '').trim();
+  const mjSec = (process.env.MAILJET_SECRET_KEY || '').trim();
+  if (mjPub && mjSec) {
+    if (!user) return Promise.resolve({ error: '用 Mailjet 发信还需要设 SMTP_USER（发件 Gmail，须在 Mailjet 后台验证过）。 / MAILJET keys also require SMTP_USER (the sender Gmail, verified in Mailjet).' });
+    return mailjetSend(user, email, subject, body).then(() => ({ ok: true })).catch(e => ({ error: humanError(e && e.message) }));
+  }
   if (!brevoKey && (!user || !pass)) {
-    return Promise.resolve({ error: '邮箱验证服务还没有配置。二选一：① Brevo HTTP 方式：设 BREVO_API_KEY + SMTP_USER（Render 免费版必须用这个）；② Gmail SMTP 方式：设 SMTP_USER + SMTP_APP_PASSWORD（本地或付费主机）。 / Email sending is not configured. Either set BREVO_API_KEY + SMTP_USER (Brevo HTTP, works on Render free tier) or SMTP_USER + SMTP_APP_PASSWORD (Gmail SMTP).' });
+    return Promise.resolve({ error: '邮箱验证服务还没有配置。推荐：① Mailjet 方式：设 MAILJET_API_KEY + MAILJET_SECRET_KEY + SMTP_USER（Render 免费版可用，设置最简单）；备选：② Brevo 方式：设 BREVO_API_KEY + SMTP_USER；③ Gmail SMTP 方式：设 SMTP_USER + SMTP_APP_PASSWORD（本地或付费主机）。 / Email sending is not configured. Recommended: Mailjet (MAILJET_API_KEY + MAILJET_SECRET_KEY + SMTP_USER, works on Render free tier). Alternatives: Brevo or Gmail SMTP.' });
   }
   if (brevoKey) {
     if (!user) return Promise.resolve({ error: '用 Brevo 发信还需要设 SMTP_USER（发件 Gmail，须在 Brevo 后台验证过）。 / BREVO_API_KEY also requires SMTP_USER (the sender Gmail, verified in Brevo).' });
