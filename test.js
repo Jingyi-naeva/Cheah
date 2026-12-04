@@ -172,6 +172,23 @@ mailer.sendCode = async (email, code) => { sentCode = code; return { ok: true };
   assert(be.ok, '绑定邮箱应成功, got: ' + JSON.stringify(be));
   assert(auth.bindEmail(bearer(legacyTok), 'lg-pass-881', 'ming57@gmail.com').error, '绑定别人用过的Gmail应拒绝');
 
+  /* ===== 第59阶段：全自动发码 + 每个用户独立验证码 ===== */
+  const autoUser = auth.register('自动员', 'auto-pass-91', null, 'auto59@gmail.com');
+  assert(autoUser.token, '第59阶段测试用户应注册成功');
+  const autoCode1 = sentCode;
+  const rAuto = await auth.requestPasswordCode(bearer(autoUser.token), '', '');
+  assert(rAuto.ok && rAuto.sentTo === 'auto59@gmail.com', '不填邮箱应自动发到绑定Gmail, got: ' + JSON.stringify(rAuto));
+  assert(/^[0-9]{6}$/.test(sentCode) && sentCode !== autoCode1, '新用户应拿到新的独立验证码');
+  const autoCodeNew = sentCode;
+  /* 别的用户的验证码在我们账号上必须无效（不同用户不同验证码、互不相通） */
+  const rc59 = await auth.requestPasswordCode(bearer(pwSess.token), '', '');
+  assert(rc59.ok, '验证员不填邮箱也应自动发码');
+  assert(sentCode !== autoCodeNew, '两个用户的验证码应互不相同');
+  const cross = await auth.changePassword(bearer(autoUser.token), sentCode, 'hack-pass-1');
+  assert(cross.error, '验证员的验证码不能改动自动员的密码: ' + JSON.stringify(cross));
+  const own = await auth.changePassword(bearer(pwSess.token), sentCode, 'new-pass-99');
+  assert(own.ok, '自己的验证码改自己密码应成功');
+
   /* ===== 第57阶段：注重细节 ===== */
   const rd1 = mind.respond('我明天要考试，好紧张', 'sd1', 0);
   assert(rd1.reply.includes('明天'), '注重细节：回复应体现用户提到的细节, got: ' + rd1.reply);

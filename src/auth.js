@@ -152,7 +152,7 @@ const pwCodes = new Map(); /* uid -> { code(哈希), sent, exp, tries } */
 
 function hashCodeFor(uid, code) { return tokenHash(String(code) + ':' + String(uid)); }
 
-/* 发送验证码到账号绑定的 Gmail（异步，因为要真发邮件） */
+/* 发送验证码到账号绑定的 Gmail（异步，因为要真发邮件）。email 可不传 = 自动发到绑定 Gmail。每个用户独立一码（uid 参与哈希），互不相通。 */
 async function requestPasswordCode(req, email, ip) {
   const uid = authUid(req);
   if (!uid) return { error: '请先登录后再修改密码' };
@@ -161,7 +161,7 @@ async function requestPasswordCode(req, email, ip) {
   if (!user) return { error: '用户不存在' };
   if (!user.email) return { error: '你的账号还没有绑定邮箱，请先用"绑定邮箱"功能绑定你的 Gmail' };
   const em = String(email || '').trim().toLowerCase();
-  if (em !== String(user.email).toLowerCase()) return { error: '输入的邮箱和账号绑定的 Gmail 不一致' };
+  if (em && em !== String(user.email).toLowerCase()) return { error: '输入的邮箱和账号绑定的 Gmail 不一致' }; /* 也可以完全不填：自动发给账号绑定的 Gmail */
   const now = Date.now();
   const prev = pwCodes.get(uid);
   if (prev && now - prev.sent < CODE_RESEND_MS) return { error: '发送太频繁，请 1 分钟后再试' };

@@ -77,9 +77,9 @@
       pwd.style.marginLeft = '8px';
       pwd.onclick = async () => {
         try {
-          const em = prompt('改密码需要 Gmail 验证。\n输入你账号绑定的 Gmail，我们会发 6 位验证码（10分钟内有效）：');
-          if (em === null) return;
-          const r1 = await api('/api/password-code', { method: 'POST', body: { email: em.trim() } });
+          /* 第59阶段：全自动 —— 不用再输邮箱，系统直接把验证码发到账号绑定的 Gmail */
+          let sentTo = '';
+          const r1 = await api('/api/password-code', { method: 'POST', body: {} });
           const d1 = await r1.json();
           if (d1.error) {
             if (d1.error.indexOf('绑定邮箱') >= 0 || d1.error.indexOf('没有绑定') >= 0) {
@@ -90,13 +90,16 @@
               const rb = await api('/api/email', { method: 'POST', body: { currentPassword: cur, email: ne.trim() } });
               const db = await rb.json();
               if (db.error) { alert('绑定失败：' + db.error); return; }
-              alert('邮箱绑定成功！现在发送验证码');
-              const r2 = await api('/api/password-code', { method: 'POST', body: { email: ne.trim() } });
+              const r2 = await api('/api/password-code', { method: 'POST', body: {} });
               const d2 = await r2.json();
               if (d2.error) { alert('发送失败：' + d2.error); return; }
+              sentTo = d2.sentTo || ne.trim();
             } else { alert('发送失败：' + d1.error); return; }
+          } else {
+            sentTo = d1.sentTo || '';
           }
-          const code = prompt('验证码已发到你的 Gmail 收件箱。\n输入邮件里的 6 位验证码：');
+          const toLine = sentTo ? '\n（已发到 ' + sentTo + '，验证码只对你们这个账号有效）' : '';
+          const code = prompt('验证码已自动发到你的 Gmail 收件箱' + toLine + '\n输入邮件里的 6 位验证码（10分钟内有效）：');
           if (code === null) return;
           const newP = prompt('输入新密码（至少 8 位，必须同时含字母和数字，标点可以用）：');
           if (newP === null) return;
