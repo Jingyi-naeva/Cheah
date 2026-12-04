@@ -38,14 +38,14 @@ async function waitFor(fn, ms) {
   const home = await req('GET', '/');
   assert(home.status === 200 && home.text.includes('RorLa'), 'index 应可访问');
 
-  let r = await req('POST', '/api/register', { username: 'tester', password: 'secret66' });
+  let r = await req('POST', '/api/register', { username: 'tester', password: 'secret66', email: 'tester57@gmail.com' });
   assert(r.status === 200 && JSON.parse(r.text).token, '注册应成功: ' + r.text);
   const token = JSON.parse(r.text).token;
 
   r = await req('POST', '/api/login', { username: 'tester', password: 'secret66' });
   assert(r.status === 200 && JSON.parse(r.text).token, '登录应成功');
 
-  r = await req('POST', '/api/register', { username: 'CaseUser', password: 'secret66' });
+  r = await req('POST', '/api/register', { username: 'CaseUser', password: 'secret66', email: 'case57@gmail.com' });
   assert(r.status === 200 && JSON.parse(r.text).token, '大小写用户名注册应成功: ' + r.text);
 
   r = await req('POST', '/api/login', { username: 'caseuser', password: 'secret66' });

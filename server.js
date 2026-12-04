@@ -87,7 +87,7 @@ async function handleApi(req, res, urlPath, uid, ip) {
   }
 
   if (urlPath === '/api/register' && req.method === 'POST') {
-    const out = auth.register(String(body.username || '').trim(), String(body.password || ''), ip);
+    const out = auth.register(String(body.username || '').trim(), String(body.password || ''), ip, String(body.email || '').trim());
     return json(res, out.error ? 400 : 200, out);
   }
 
@@ -96,8 +96,18 @@ async function handleApi(req, res, urlPath, uid, ip) {
     return json(res, out.error ? 400 : 200, out);
   }
 
+  if (urlPath === '/api/password-code' && req.method === 'POST') {
+    auth.requestPasswordCode(req, String(body.email || '').trim(), ip)
+      .then(out => json(res, out.error ? 400 : 200, out))
+      .catch(() => json(res, 500, { error: '邮件服务出错，请稍后再试' }));
+    return;
+  }
   if (urlPath === '/api/password' && req.method === 'POST') {
-    const out = auth.changePassword(req, String(body.currentPassword || ''), String(body.newPassword || ''));
+    const out = auth.changePassword(req, String(body.code || ''), String(body.newPassword || ''));
+    return json(res, out.error ? 400 : 200, out);
+  }
+  if (urlPath === '/api/email' && req.method === 'POST') {
+    const out = auth.bindEmail(req, String(body.currentPassword || ''), String(body.email || '').trim());
     return json(res, out.error ? 400 : 200, out);
   }
 
@@ -106,8 +116,8 @@ async function handleApi(req, res, urlPath, uid, ip) {
   }
 
   if (urlPath === '/api/me' && req.method === 'GET') {
-    const user = uid ? store.get('SELECT username FROM users WHERE id = ?', uid) : null;
-    return json(res, 200, { uid, guest: uid === 0, username: user ? user.username : null });
+    const user = uid ? store.get('SELECT username, email FROM users WHERE id = ?', uid) : null;
+    return json(res, 200, { uid, guest: uid === 0, username: user ? user.username : null, hasEmail: !!(user && user.email) });
   }
 
   if (urlPath === '/api/chat' && req.method === 'POST') {

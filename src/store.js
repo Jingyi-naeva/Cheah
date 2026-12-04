@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS users (
   username TEXT UNIQUE NOT NULL,
   pass_hash TEXT NOT NULL,
   salt TEXT NOT NULL,
+  email TEXT DEFAULT '',
   created_at TEXT DEFAULT (datetime('now'))
 );
 CREATE TABLE IF NOT EXISTS sessions (
@@ -194,6 +195,17 @@ function makeSyncHttpDriver(baseUrl, token) {
         const r0 = data.results && data.results[0];
         if (!r0 || r0.type !== 'ok') throw new Error('Turso init: ' + JSON.stringify(r0).slice(0, 200));
       }
+      try {
+        const { status: s2, text: t2 } = syncFetch(baseUrl + '/v2/pipeline', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ requests: [{ type: 'execute', stmt: { sql: "ALTER TABLE users ADD COLUMN email TEXT DEFAULT '';" } }, { type: 'close' }] }),
+        });
+        if (s2 !== 200) throw new Error('HTTP ' + s2);
+        const d2 = JSON.parse(t2);
+        const rr = d2.results && d2.results[0];
+        if (rr && rr.type !== 'ok' && !/duplicate|already exists/i.test(JSON.stringify(rr))) throw new Error(JSON.stringify(rr).slice(0, 120));
+      } catch (e) { /* 老库已有 email 列时忽略 */ }
     },
   };
 }
@@ -205,6 +217,7 @@ function makeLocalDriver() {
   const db = new DatabaseSync(path.join(DATA_DIR, 'mind.db'));
   db.exec('PRAGMA journal_mode = WAL;');
   db.exec(SCHEMA);
+  try { db.prepare("ALTER TABLE users ADD COLUMN email TEXT DEFAULT ''").run(); } catch (e) {}
   return {
     all: (sql, ...p) => db.prepare(sql).all(...p),
     get: (sql, ...p) => db.prepare(sql).get(...p),

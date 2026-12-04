@@ -45,6 +45,11 @@ const TEMPLATES = {
       '「{word}」用英文说是：{sense}。',
       '「{word}」的英文意思是：{sense}。',
     ],
+    detailNote: [
+      '顺便说一句，你提到的「{d}」这个细节我记住了。',
+      '细节我也没有放过：{d}。',
+      '我注意到你说到「{d}」——这个细节很重要。',
+    ],
     conflict: '这和我之前学的不一样。我记的是「{old}」，你现在说「{new}」。哪个对？点我下面的 ✓ 或 ✗ 告诉我。',
     feel: {
       pos: ['听起来不错，我也记下了。', '这样挺好。后来呢？', '嗯，这让我想到一些好的东西。'],
@@ -221,6 +226,11 @@ const TEMPLATES = {
       '"{word}" translates as: {sense}.',
       '"{word}" - in other words: {sense}.',
     ],
+    detailNote: [
+      'One detail I did not miss: "{d}".',
+      'Detail noticed: "{d}" - I pay attention to these.',
+      'I caught the detail "{d}" - details matter.',
+    ],
     conflict: 'That differs from what I learned. I have "{old}", you now say "{new}". Which is right? Use ✓ or ✗ below.',
     feel: {
       pos: ['Sounds good — noted.', 'Nice. Tell me more?', 'That makes me think of good things.'],
@@ -373,6 +383,7 @@ const TEMPLATES = {
     dictMeaning: ['{word} = {sense}?'],
     dictRead: ['{word} {pinyin}?'],
     dictTrans: ['{word} = {sense}?'],
+    detailNote: [],
     conflict: '{old} / {new}?',
     feel: { pos: ['{mem}'], neg: ['{mem}'], mid: ['{mem}'] },
     learned: '{q} → {a}',
@@ -2580,11 +2591,39 @@ function proReminder(rawText, reply, uid) {
   return reply;
 }
 
+/* ---------- 注重细节：抓住用户话里的具体细节（数字/时间/引号里的词）并在回复中体现 ---------- */
+const DETAIL_UNIT_RE = /\d+(?:\.\d+)?\s*(?:天|日|号|年|个月|月|周|小时|个钟头|分钟|秒|次|遍|岁|公里|km|kg|公斤|元|块|度|%|％)/i;
+const DETAIL_ENNUM_RE = /\b\d+(?:\.\d+)?\s*(?:days?|hours?|minutes?|seconds?|times?|years?|months?|kg|km|dollars?|%)/i;
+const DETAIL_TIME_RE = /今天|明天|后天|昨天|今晚|明早|周末|星期[一二三四五六日天]|周[一二三四五六日天]|today|tomorrow|yesterday|tonight/i;
+function detailPick(ns) {
+  const q = ns.match(/[「"']([^」"']{2,16})[」"']/);
+  if (q) return q[1];
+  const m = ns.match(DETAIL_UNIT_RE) || ns.match(DETAIL_ENNUM_RE);
+  if (m) return m[0].replace(/\s+/g, '');
+  const bare = ns.match(/\d+(?:\.\d+)?/);
+  if (bare) return bare[0];
+  const t = ns.match(DETAIL_TIME_RE);
+  if (t) return t[0];
+  return '';
+}
+function withDetail(rawText, reply) {
+  const lang = detectLang(rawText);
+  if (lang !== 'zh' && lang !== 'en') return reply;
+  const ns = normalize(rawText);
+  if (CRISIS_RE.test(ns) || HARM_RE.test(ns)) return reply;
+  const d = detailPick(ns);
+  if (!d || !reply || reply.indexOf(d) >= 0 || reply.length > 2700) return reply;
+  const bank = tplPack(lang).detailNote;
+  if (!bank || !bank.length) return reply;
+  return reply + '\n' + bank[Math.floor(Math.random() * bank.length)].replace(/\{d\}/g, d);
+}
+
 function respond(rawText, sessionId, uid) {
   const out = respondCore(rawText, sessionId, uid);
   try { maybeSelfPlay(); } catch (e) {}
   if (out && out.reply) {
     try { out.reply = proReminder(rawText, out.reply, uid); } catch (e) {}
+    try { out.reply = withDetail(rawText, out.reply); } catch (e) {}
     try {
       const rt = tokenize(out.reply);
       store.run('INSERT INTO brain_memories (user_id, role, text, tokens, strength, valence) VALUES (?, ?, ?, ?, ?, ?)',

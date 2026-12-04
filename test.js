@@ -93,9 +93,9 @@ assert(rcm.reply.includes('对不起') && rcm.reply.includes('教我'), '被指�
 const rken = mind.respond('how to correct a bad habit', 's8e', 0);
 assert(rken.reply.includes('habit') || rken.reply.includes('habit'), '英文修正知识应命中, got: ' + rken.reply);
 
-const reg = auth.register('小明', 'xk9-mind-77');
+const reg = auth.register('小明', 'xk9-mind-77', null, 'ming57@gmail.com');
 assert(reg.token && reg.user.username === '小明', '注册应成功');
-const dup = auth.register('小明', 'xk9-mind-77');
+const dup = auth.register('小明', 'xk9-mind-77', null, 'ming57@gmail.com');
 assert(dup.error, '重复注册应失败');
 const bad = auth.login('小明', 'wrongpass');
 assert(bad.error, '错密码应失败');
@@ -103,15 +103,15 @@ const good = auth.login('小明', 'xk9-mind-77');
 assert(good.token, '登录应成功');
 
 /* 登录安全强化断言 */
-const jp = auth.register('さくら花子', 'jp-pass-991');
+const jp = auth.register('さくら花子', 'jp-pass-991', null, 'sakura57@gmail.com');
 assert(jp.token && jp.user.username === 'さくら花子', '日文用户名应可注册, got: ' + (jp.error || ''));
 const jpIn = auth.login('さくら花子', 'jp-pass-991');
 assert(jpIn.token, '日文用户名应可登录, got: ' + (jpIn.error || ''));
-const ko = auth.register('호랑이', 'ko-pass-772');
+const ko = auth.register('호랑이', 'ko-pass-772', null, 'tiger57@gmail.com');
 assert(ko.token, '韩文用户名应可注册, got: ' + (ko.error || ''));
-const ru = auth.register('Соколов', 'ru-pass-553');
+const ru = auth.register('Соколов', 'ru-pass-553', null, 'sokolov57@gmail.com');
 assert(ru.token, '俄文用户名应可注册, got: ' + (ru.error || ''));
-const acc = auth.register('Amélie_Renée', 'ac-pass-334');
+const acc = auth.register('Amélie_Renée', 'ac-pass-334', null, 'amelie57@gmail.com');
 assert(acc.token, '带音标拉丁用户名应可注册, got: ' + (acc.error || ''));
 assert(auth.register('a', 'ok-pass-11').error, '过短用户名应拒绝');
 assert(auth.register('a'.repeat(21), 'ok-pass-12').error, '过长用户名应拒绝');
@@ -122,7 +122,57 @@ assert(auth.register('RorLa', 'ok-pass-16').error, '保留名 RorLa 应拒绝');
 assert(auth.register('路人甲', '123456').error, '常见弱密码应拒绝');
 assert(auth.register('路人乙', 'password').error, '常见弱密码 password 应拒绝');
 
-const lockUser = auth.register('锁定测试员', 'lk-pass-9901');
+/* ===== 第57阶段：密码政策 + Gmail 验证码改密码 ===== */
+const mailer = require('./src/mailer');
+const bearer = t => ({ headers: { authorization: 'Bearer ' + t } });
+assert(auth.register('细节员', 'short1', null, 'd57@gmail.com').error, '少于8位密码应拒绝');
+assert(auth.register('细节员', 'nodigitpass', null, 'd57@gmail.com').error, '无数字密码应拒绝');
+assert(auth.register('细节员', '12345678', null, 'd57@gmail.com').error, '无字母密码应拒绝');
+assert(auth.register('细节员', 'xk9!@#99').error, '没填Gmail应拒绝');
+assert(auth.register('细节员', 'xk9!@#99', null, 'notgmail@qq.com').error, '非Gmail邮箱应拒绝');
+const punct = auth.register('细节员', 'xk9!@#99', null, 'detail57@gmail.com');
+assert(punct.token, '8位含字母数字标点密码应可注册, got: ' + (punct.error || ''));
+assert(auth.register('细节员二号', 'xk9!@#98', null, 'detail57@gmail.com').error, '重复Gmail应拒绝');
+const pwUser = auth.register('验证员', 'pw-code-77x', null, 'verify57@gmail.com');
+assert(pwUser.token, '验证员应注册成功, got: ' + (pwUser.error || ''));
+const pwSess = auth.login('验证员', 'pw-code-77x');
+assert(pwSess.token, '验证员应能登录');
+const pwSess2 = auth.login('验证员', 'pw-code-77x');
+assert(pwSess2.token, '第二个会话应能登录');
+let sentCode = '';
+mailer.sendCode = async (email, code) => { sentCode = code; return { ok: true }; };
+(async () => {
+  const noAuth = await auth.requestPasswordCode({ headers: {} }, 'verify57@gmail.com', '');
+  assert(noAuth.error, '未登录请求验证码应拒绝');
+  const wrongEm = await auth.requestPasswordCode(bearer(pwSess.token), 'other57@gmail.com', '');
+  assert(wrongEm.error, '邮箱不一致应拒绝, got: ' + JSON.stringify(wrongEm));
+  const rc = await auth.requestPasswordCode(bearer(pwSess.token), 'verify57@gmail.com', '');
+  assert(rc.ok && rc.sentTo === 'verify57@gmail.com', '验证码应发送成功, got: ' + JSON.stringify(rc));
+  assert(/^[0-9]{6}$/.test(sentCode), '验证码应为6位数字, got: ' + sentCode);
+  assert((await auth.changePassword(bearer(pwSess.token), '000000', 'new-pass-99')).error, '错验证码应拒绝');
+  const cp = await auth.changePassword(bearer(pwSess.token), sentCode, 'new-pass-99');
+  assert(cp.ok, '验证码+新密码应改密成功, got: ' + JSON.stringify(cp));
+  assert(auth.login('验证员', 'new-pass-99').token, '新密码应能登录');
+  assert(!auth.login('验证员', 'pw-code-77x').token, '旧密码应失效');
+  assert(!auth.authUid(bearer(pwSess2.token)), '改密后其他会话应被撤销');
+  assert(auth.authUid(bearer(pwSess.token)), '改密时用的当前会话应保留');
+  assert((await auth.changePassword(bearer(pwSess.token), sentCode, 'another-77x')).error, '验证码用后应作废');
+  const legacy = auth.register('老朋友', 'lg-pass-881', null, 'legacy57@gmail.com');
+  const legacyTok = auth.login('老朋友', 'lg-pass-881').token;
+  assert(auth.bindEmail(bearer(legacyTok), 'wrong-pass', 'new57@gmail.com').error, '错密码不能绑定邮箱');
+  const be = auth.bindEmail(bearer(legacyTok), 'lg-pass-881', 'new57@gmail.com');
+  assert(be.ok, '绑定邮箱应成功, got: ' + JSON.stringify(be));
+  assert(auth.bindEmail(bearer(legacyTok), 'lg-pass-881', 'ming57@gmail.com').error, '绑定别人用过的Gmail应拒绝');
+
+  /* ===== 第57阶段：注重细节 ===== */
+  const rd1 = mind.respond('我明天要考试，好紧张', 'sd1', 0);
+  assert(rd1.reply.includes('明天'), '注重细节：回复应体现用户提到的细节, got: ' + rd1.reply);
+  const rd2 = mind.respond('我每天只睡5小时', 'sd2', 0);
+  assert(rd2.reply.includes('5小时') || rd2.reply.includes('5'), '注重细节：数字细节应被抓住, got: ' + rd2.reply);
+  const rd3 = mind.respond('I have an exam tomorrow', 'sd3', 0);
+  assert(rd3.reply.includes('tomorrow'), 'English detail should be caught, got: ' + rd3.reply);
+})();
+const lockUser = auth.register('锁定测试员', 'lk-pass-9901', null, 'lock57@gmail.com');
 assert(lockUser.token, '锁定测试用户应注册成功');
 for (let i = 0; i < 8; i++) auth.login('锁定测试员', 'wrong-' + i);
 const locked = auth.login('锁定测试员', 'lk-pass-9901');

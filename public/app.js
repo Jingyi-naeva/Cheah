@@ -9,6 +9,7 @@
   const authMask = document.getElementById('authMask');
   const authTitle = document.getElementById('authTitle');
   const authUser = document.getElementById('authUser');
+  const authEmail = document.getElementById('authEmail');
   const authPass = document.getElementById('authPass');
   const authError = document.getElementById('authError');
   const authGo = document.getElementById('authGo');
@@ -65,14 +66,33 @@
       pwd.style.cursor = 'pointer';
       pwd.style.marginLeft = '8px';
       pwd.onclick = async () => {
-        const curP = prompt('请输入当前密码');
-        if (curP === null) return;
-        const newP = prompt('请输入新密码（至少 6 位）');
-        if (newP === null) return;
         try {
-          const r = await api('/api/password', { method: 'POST', body: { currentPassword: curP, newPassword: newP } });
-          const d = await r.json();
-          alert(d.error ? ('修改失败：' + d.error) : '密码已修改，其他设备已自动退出');
+          const em = prompt('改密码需要 Gmail 验证。\n输入你账号绑定的 Gmail，我们会发 6 位验证码（10分钟内有效）：');
+          if (em === null) return;
+          const r1 = await api('/api/password-code', { method: 'POST', body: { email: em.trim() } });
+          const d1 = await r1.json();
+          if (d1.error) {
+            if (d1.error.indexOf('绑定邮箱') >= 0 || d1.error.indexOf('没有绑定') >= 0) {
+              const cur = prompt('你的账号还没绑定邮箱。\n第一步：输入当前密码验证身份：');
+              if (cur === null) return;
+              const ne = prompt('第二步：输入要绑定的 Gmail（xxx@gmail.com）：');
+              if (ne === null) return;
+              const rb = await api('/api/email', { method: 'POST', body: { currentPassword: cur, email: ne.trim() } });
+              const db = await rb.json();
+              if (db.error) { alert('绑定失败：' + db.error); return; }
+              alert('邮箱绑定成功！现在发送验证码');
+              const r2 = await api('/api/password-code', { method: 'POST', body: { email: ne.trim() } });
+              const d2 = await r2.json();
+              if (d2.error) { alert('发送失败：' + d2.error); return; }
+            } else { alert('发送失败：' + d1.error); return; }
+          }
+          const code = prompt('验证码已发到你的 Gmail 收件箱。\n输入邮件里的 6 位验证码：');
+          if (code === null) return;
+          const newP = prompt('输入新密码（至少 8 位，必须同时含字母和数字，标点可以用）：');
+          if (newP === null) return;
+          const r3 = await api('/api/password', { method: 'POST', body: { code: code.trim(), newPassword: newP } });
+          const d3 = await r3.json();
+          alert(d3.error ? ('修改失败：' + d3.error) : '密码已修改，其他设备已自动退出');
         } catch (e) { alert('网络错误，再试一次'); }
       };
       userArea.append(name, pwd, out);
@@ -88,6 +108,7 @@
     authMode = mode;
     authTitle.textContent = mode === 'login' ? '登录' : '注册新账号';
     authGo.textContent = mode === 'login' ? '登录' : '注册并登录';
+    authEmail.hidden = mode !== 'register';
     authSwitch.textContent = mode === 'login' ? '没有账号？去注册' : '已有账号？去登录';
     if (mode === 'login' && !authUser.value) authUser.value = localStorage.getItem('mind_user') || '';
     authError.textContent = '';
@@ -100,7 +121,7 @@
     try {
       const r = await api('/api/' + authMode, {
         method: 'POST',
-        body: { username: authUser.value.trim(), password: authPass.value },
+        body: { username: authUser.value.trim(), password: authPass.value, email: authEmail.value.trim() },
       });
       const data = await r.json();
       if (data.error) { authError.textContent = data.error; return; }
