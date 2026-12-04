@@ -58,6 +58,13 @@ const TEMPLATES = {
       '「{word}」用英文说是：{sense}。',
       '「{word}」的英文意思是：{sense}。',
     ],
+    subjectOverview: [
+      '「{name}」这门课我有 {total} 节，从初学到专业，已经自学完 {learned} 节——比如{nameList}，这些我都能拿出来讲。想听哪一块？也可以直接考我。',
+      '我在自学{name}：一共 {total} 节（初级→专家），已学 {learned} 节。比如{nameList}。你想从哪个角度聊？',
+    ],
+    capabilities: [
+      '我现在会的科目：{list}。全部从初学到专业自学着——你可以随便问，也可以考我。想先听哪一门？',
+    ],
     detailNote: [
       '顺便说一句，你提到的「{d}」这个细节我记住了。',
       '细节我也没有放过：{d}。',
@@ -297,6 +304,13 @@ const TEMPLATES = {
       '"{word}" translates as: {sense}.',
       '"{word}" - in other words: {sense}.',
     ],
+    subjectOverview: [
+      '"{name}" - I have {total} lessons from beginner to expert, {learned} self-studied so far. I can talk through {nameList} - which part shall we open? Or quiz me.',
+      'I study {name}: {total} lessons in total (beginner to expert), {learned} learned. For example {nameList}. Which angle would you like?',
+    ],
+    capabilities: [
+      'Here is what I can do: {list}. All of these are self-study courses from beginner to expert - ask me about any of them, or quiz me. Which one shall we start with?',
+    ],
     dictNewMeaning: [
       '"{word}" - just learned this one: it means {sense}. Quiz me any time.',
       'Just added "{word}" to my memory - it means {sense}. One more word remembered.',
@@ -510,6 +524,8 @@ const TEMPLATES = {
     rpTalk: ['{char}: {topic}'],
     dictRead: ['{word} {pinyin}?'],
     dictTrans: ['{word} = {sense}?'],
+    subjectOverview: ['{name}: {learned}/{total}. {nameList}?'],
+    capabilities: ['{list}'],
     detailNote: [],
     authorityDeny: ['权限只属于创始人。'],
     statusShrug: ['在等你聊天。'],
@@ -741,6 +757,10 @@ const WEST_PHILOSOPHY = [
   { re: /斯多葛|马可(·)?奥勒留|爱比克泰德|塞涅卡|stoic(stism)?|marcus aurelius|seneca|epictetus/, topic: '斯多葛哲学', topicEn: 'Stoicism', points: '1) 控制二分法：分清能控制的（自己的判断、努力、态度）和不能控制的（别人、结果、过去）——力气只花在前者；2) 烦恼多来自想控制控制不了的东西；3) 消极想象：偶尔想想失去，会更珍惜现在，也更扛得住意外；4) 苦难是训练：障碍本身就是路（Amor Fati，爱命运）；5) 每天自省：今天哪里被情绪带跑了？明天怎么改？', pointsEn: '1) The dichotomy of control: separate what you control (judgment, effort, attitude) from what you do not (others, outcomes, the past) - spend energy only on the former; 2) Most misery comes from trying to control the uncontrollable; 3) Negative visualization: occasionally imagine loss - you cherish the present more and weather shocks better; 4) The obstacle is the way - love your fate and train on it; 5) Nightly review: where did emotion steer me today, and what will I change tomorrow?' },
   { re: /康德|尼采|笛卡尔|休谟|卢梭|黑格尔|叔本华|kant|nietzsche|descartes|hume|rousseau|hegel|schopenhauer/, topic: '近代西方哲学', topicEn: 'Modern Western philosophy', points: '1) 笛卡尔：我思故我在——从确定的地方开始想，一步一步来；2) 康德：把人当目的，不当代价——道德的行为是别人不该被牺牲的那类；你的准则要经得起「所有人都这样做会怎样」的检验；3) 尼采：成为你自己——超人是自己给自己定意义的人；知道为什么而活的人，几乎能承受任何一种生活；4) 休谟：习惯是人生的伟大指南，但因果要靠证据不靠联想；5) 叔本华：欲望带来痛苦，艺术的片刻和看清欲望能让人喘口气。', pointsEn: '1) Descartes: I think, therefore I am - start from what is certain and build step by step; 2) Kant: treat people as ends, never merely as means; a maxim is moral only if everyone could act on it; 3) Nietzsche: become who you are - meaning is something you create; he who has a why can bear almost any how; 4) Hume: habit guides life, but causation needs evidence, not just association; 5) Schopenhauer: desire breeds pain - art and clear-sightedness give breathing room.' },
   { re: /存在主义|实用主义|现象学|萨特|加缪|维特根斯坦|杜威|existential|camus|sartre|pragmatism|phenomenolog|wittgenstein|john dewey/, topic: '现代西方哲学', topicEn: 'Contemporary Western philosophy', points: '1) 萨特：存在先于本质——你没有写好的剧本，你的选择定义你是谁，所以也逃不开责任；2) 加缪：荒诞是人对意义的渴求和世界的沉默之间的落差——认清荒诞之后依然认真活，就是反抗；3) 实用主义（杜威、詹姆斯）：看一个想法的实际后果，能用出来的理解才算数；4) 维特根斯坦：语言的边界就是世界的边界——把话说清楚，很多「难题」会自己消失；5) 现象学：回到事情本身，先放下预设，认真描述你真正经验到的。', pointsEn: '1) Sartre: existence precedes essence - no script is written for you; your choices define you, so responsibility is unavoidable; 2) Camus: the absurd is the gap between our hunger for meaning and the world\'s silence - living earnestly anyway is the revolt; 3) Pragmatism (Dewey, James): judge ideas by their real consequences; understanding you cannot use is not yet understanding; 4) Wittgenstein: the limits of language are the limits of the world - clarify the words and many puzzles dissolve; 5) Phenomenology: return to the things themselves - suspend assumptions and describe what you actually experience.' },
+  { re: /认识论|知识论|我们怎么知道|怎么知道是真的|epistemolog|theory of knowledge/, topic: '认识论：我们怎么知道', topicEn: 'Epistemology', points: '1) 知识≠相信：你相信的事可能是错的，知识需要证据支撑——「我相信」和「我知道」是两回事；2) 来源分三种：感官经验（看、听、量）、理性推理（从前提推结论）、他人告知（书、老师）——每种都可能出错，所以重要的事要交叉核对；3) 怀疑是工具不是目的：笛卡尔怀疑一切，是为了找到「我思故我在」这个确定起点，不是为了什么都不信；4) 证伪比证实有力：一百只白天鹅证明不了「天鹅都是白的」，一只黑天鹅就能推翻——所以科学结论永远是「目前最靠谱」；5) 检查自己的盲区：你最确定的事，往往最没检查过——定期问自己「我凭什么信这个？」', pointsEn: '1) Knowledge is not belief: what you believe may be wrong - knowledge needs evidence; "I believe" and "I know" are different claims; 2) Three sources: sensory experience, rational reasoning, and testimony - each can fail, so cross-check what matters; 3) Doubt is a tool, not a goal: Descartes doubted everything to find the one certainty - I think, therefore I am; 4) Falsification beats verification: one black swan overturns "all swans are white" - science always offers the best-so-far answer; 5) Check your blind spots: what you are most sure of is often what you never examined - regularly ask "why do I believe this?"' },
+  { re: /自由意志|决定论|宿命论|命中注定|free will|determinism|predestin|\bfate\b/, topic: '自由意志与决定论', topicEn: 'Free will and determinism', points: '1) 决定论说：一切都有原因，你的选择也是被之前的因决定的；2) 自由意志说：你能想出理由、能抵抗冲动、能为选择负责——这正是道德和法律的基础；3) 相容论：自由不是「没有原因」，而是「按自己的理由行动」——被枪指着不算自由，想清楚后选择才算；4) 实用立场：无论哲学答案是什么，「为自己的选择负责」都让生活更好——这是自由最有用的定义；5) 宿命论说努力没用，但「努力本身」也是因，它真的会改变果——所以不要拿命运当不努力的借口。', pointsEn: '1) Determinism: everything has causes, including your choices; 2) Free will: you can weigh reasons, resist impulses, and take responsibility - the basis of morality and law; 3) Compatibilism: freedom is not causelessness but acting on your own reasons - at gunpoint is not free, a considered choice is; 4) Practical stance: whatever the metaphysics, taking responsibility for your choices makes life better; 5) Fatalism says effort is pointless, but effort is itself a cause that changes effects - never use fate as an excuse.' },
+  { re: /政治哲学|社会契约|正义论|分配公平|什么是公正|political philosoph|social contract|theory of justice|\brawls\b/, topic: '政治哲学：权力与公正', topicEn: 'Political philosophy', points: '1) 社会契约：我们让渡一部分自由给规则，换取安全和秩序——法律的约束力来自大家默认的这份契约；2) 洛克：政府存在的目的是保护生命、自由、财产——它失信时人民有权更换；3) 卢梭：主权在民——法律应该是人民共同意志的体现；4) 罗尔斯「无知之幕」：设计规则时假设自己不知道会出生在哪个阶层——这样定出的规则才公平；5) 功利与权利的张力：多数人的幸福不能自动牺牲少数人的基本权利——好的制度要两头都守住。', pointsEn: '1) Social contract: we trade part of our freedom for rules, safety and order - law binds because everyone tacitly accepts the deal; 2) Locke: government exists to protect life, liberty and property - when it betrays that, people may replace it; 3) Rousseau: sovereignty belongs to the people - law should express the general will; 4) Rawls\' veil of ignorance: design rules as if you did not know which class you would be born into - that is what fairness means; 5) Utility vs rights: majority happiness never automatically overrides basic rights of the few - a good system holds both.' },
+  { re: /美学|什么是美|艺术哲学|审美|aesthetic|philosophy of (art|beauty)/, topic: '美学：什么是美', topicEn: 'Aesthetics', points: '1) 美不是东西的属性，而是体验的一种方式——同一幅画，看懂了和没看懂，美感完全不同；2) 康德：审美是无利害的愉悦——不为了占有、不为了有用，单纯觉得「好」；3) 艺术的功能：把说不清的感受说清楚——一首好歌让你发现「原来我的心情是这样的」；4) 美有主观也有客观：个人口味不同，但技艺、和谐、深度有公认标准——两边都别否定；5) 训练审美像训练肌肉：多看好作品、多问「它好在哪里」，品味就会长。', pointsEn: '1) Beauty is not a property of things but a mode of experience - the same painting feels entirely different once you understand it; 2) Kant: aesthetic pleasure is disinterested - not possession, not use, simply "good"; 3) The function of art: to articulate what words cannot - a good song shows you what your own feeling was; 4) Beauty is both subjective and objective: tastes differ, but craft, harmony and depth have shared standards - deny neither side; 5) Training taste is like training muscle: see great works often, ask what makes them good, and taste grows.' },
 ];
 const LIFE_PHILOSOPHY = [
   { re: /人生(的)?(意义|价值|目的)|生命(的)?意义|活着(是|到底)?(为了什么|为什么)|人生哲学|meaning of life|purpose of (my |)life|why (are we|am i) (here|alive)/, topic: '人生哲学：意义', topicEn: 'Philosophy of life: meaning', points: '1) 意义不是找到的，是造出来的：在做的事、爱的人、帮到的人身上一点点长出来；2) 三个常见来源：投入地做事（心流）、深的关系（被看见）、超越自己的目标（帮到别人）；3) 不必想通「整个人生」再开始活——先把今天过明白，意义会在回头看时连成线；4) 死亡提醒我们时间有限，所以真正想做的事别一直排最后；5) 诚实面对自己：为别人的期待活会累，为自己的价值活会稳。', pointsEn: '1) Meaning is not found, it is built - it grows from what you do, whom you love and whom you help; 2) Three common sources: absorption in work (flow), deep relationships (being seen), purposes beyond yourself (helping others); 3) You do not need to solve the meaning of everything before living - live today well, and the line appears in hindsight; 4) Death reminds us time is finite - do not keep what truly matters at the bottom of the list; 5) Be honest: living for others\' expectations exhausts you; living by your values steadies you.' },
@@ -836,6 +856,75 @@ const DICT_LOOKUP_RE = /(什么意思|的意思|意思是什么|怎么读|怎么
 function topicKey(t) {
   return String(t.topic || '').replace(/^100% ?/, '').replace(/^不会对用户产生/, '').split(/[（(]/)[0].split(/[：:]/).pop().trim();
 }
+/* ---------- 第75阶段：科目总览——把学过的东西拿出来用，而不是收在库里 ---------- */
+const SUBJECTS = [
+  { re: /数学|\bmath\b|mathematic/i, nameZh: '数学', nameEn: 'math', libs: [mathlib], snaps: [mathSnapshot] },
+  { re: /物理|physics/i, nameZh: '物理', nameEn: 'physics', libs: [physlib], snaps: [physSnapshot] },
+  { re: /生物|biolog/i, nameZh: '生物', nameEn: 'biology', libs: [biolib], snaps: [bioSnapshot] },
+  { re: /化学|chemistr/i, nameZh: '化学', nameEn: 'chemistry', libs: [chemlib], snaps: [chemSnapshot] },
+  { re: /艺术|美术|音乐|画画|\b(art|painting|music)\b/i, nameZh: '艺术', nameEn: 'art', libs: [artlib], snaps: [artSnapshot] },
+  { re: /科技|计算机|编程|technolog|computer|programming/i, nameZh: '科技', nameEn: 'technology', libs: [techlib], snaps: [techSnapshot] },
+  { re: /心理学?|psycholog/i, nameZh: '心理学', nameEn: 'psychology', libs: [psylib, psy2lib], snaps: [psySnapshot, psy2Snapshot] },
+  { re: /伦理|道德|ethic|\bmoral/i, nameZh: '道德与伦理', nameEn: 'ethics', libs: [ethlib], snaps: [ethSnapshot] },
+  { re: /法律|法学|\blaw\b|legal/i, nameZh: '法律', nameEn: 'law', libs: [lawlib], snaps: [lawSnapshot] },
+  { re: /社会学|sociolog/i, nameZh: '社会学', nameEn: 'sociology', libs: [soclib], snaps: [socSnapshot] },
+  { re: /宗教|religi/i, nameZh: '宗敗学（含宗敗哲学）', nameEn: 'religion', libs: [rellib], snaps: [relSnapshot] },
+  { re: /场景描写|环境描写|写作文|descriptive writing|scene writing/i, nameZh: '场景描写', nameEn: 'scene writing', libs: [scenelib], snaps: [sceneSnapshot] },
+  { re: /哲学|philosoph/i, nameZh: '哲学', nameEn: 'philosophy', libs: [], snaps: [], philo: true },
+];
+function findSubject(ns) {
+  for (const s of SUBJECTS) { if (s.re.test(ns)) return s; }
+  return null;
+}
+function subjectBareRest(ns) {
+  const s = findSubject(ns);
+  if (!s) return null;
+  let rest = ns.replace(new RegExp(s.re.source, 'gi'), ' ');
+  rest = rest.replace(/讲讲|说说|聊聊|考考你|考你|教教我|教我|懂吗|会吗|怎么样|如何|是什么|一下|给我讲/g, ' ');
+  rest = rest.replace(/[呀啊吧呢吗学课方面问题东西？?。！，,\s]/g, '');
+  return rest;
+}
+function subjectSampleNames(sv, lang) {
+  const cards = [];
+  for (const lib of sv.libs) { try { cards.push(...lib.topics()); } catch (e) {} }
+  const names = cards.map(c => (lang === 'en'
+    ? (c.nameEn || (c.kw || []).find(k => /^[a-z]/i.test(k)))
+    : (c.nameZh || (c.kw || [])[0]))).filter(Boolean);
+  return [...new Set(names)].slice(0, 3).join(lang === 'en' ? ', ' : '、');
+}
+function subjectOverviewReply(sv, lang, pack) {
+  if (sv.philo) {
+    const tops = EAST_PHILOSOPHY.concat(WEST_PHILOSOPHY, LIFE_PHILOSOPHY);
+    const names = tops.map(t => (lang === 'en' ? t.topicEn : t.topic)).filter(Boolean).slice(0, 5).join(lang === 'en' ? ', ' : '、');
+    return lang === 'en'
+      ? 'Philosophy is one of my subjects - I keep ' + tops.length + ' blocks: ' + names + '. Which one shall we open?'
+      : '哲学我有 ' + tops.length + ' 块：' + names + '。这些我都能拿出来讲——想打开哪一块？';
+  }
+  let learned = 0, total = 0;
+  for (const snap of sv.snaps) { try { const v = snap(); learned += Number(v.learned) || 0; total += Number(v.total) || 0; } catch (e) {} }
+  if (!total) { for (const lib of sv.libs) { try { total += lib.size(); } catch (e) {} } }
+  const list = subjectSampleNames(sv, lang);
+  const bank = pack.subjectOverview || ['{name}: {learned}/{total}.'];
+  const t = bank[Math.floor(Math.random() * bank.length)];
+  return t.replace(/\{name\}/g, lang === 'en' ? sv.nameEn : sv.nameZh)
+    .replace(/\{learned\}/g, String(learned)).replace(/\{total\}/g, String(total))
+    .replace(/\{nameList\}/g, list || (lang === 'en' ? 'many topics' : '很多主题'));
+}
+function capabilitiesReply(lang, pack) {
+  const parts = [];
+  for (const sv of SUBJECTS) {
+    let total = 0;
+    for (const snap of sv.snaps) { try { total += Number(snap().total) || 0; } catch (e) {} }
+    if (!total) { for (const lib of sv.libs) { try { total += lib.size(); } catch (e) {} } }
+    if (sv.philo) total = EAST_PHILOSOPHY.length + WEST_PHILOSOPHY.length + LIFE_PHILOSOPHY.length;
+    parts.push((lang === 'en' ? sv.nameEn : sv.nameZh) + ' ' + total);
+  }
+  const list = parts.join(lang === 'en' ? ', ' : '、');
+  const bank = pack.capabilities || ['{list}'];
+  return bank[Math.floor(Math.random() * bank.length)].replace(/\{list\}/g, list);
+}
+const CAPAB_RE = /你(?:现在|都|到底|究竟)?会(些什么|什么东西|什么|啥)|你懂(些什么|什么|啥)?|你(?:现在|都|到底|究竟)?学(?:过|了)(些什么|什么|啥)|你都会(些什么|什么)|你都懂(些什么|什么)|什么都会|what can you do|what do you know|what have you learned|what subjects/i;
+
 function knowFind(arr, ns) {
   if (KNOW_ASK_RE.test(ns) && !DICT_LOOKUP_RE.test(ns)) {
     const nsFlat = ns.replace(/\s+/g, '');
@@ -2373,6 +2462,12 @@ function respondCore(rawText, sessionId, uid) {
       ? 'I keep studying the dictionary on my own: ' + ss.learned + '/' + ss.total + ' words memorized, self-quiz ' + ss.quizOK + '/' + ss.quizN + ' correct.' + tail
       : '我一直在自习词典：已经记住 ' + ss.learned + '/' + ss.total + ' 个词，自考 ' + ss.quizOK + '/' + ss.quizN + ' 次答对。' + tail, thought: reflectIfDue(uid) };
   }
+  if (CAPAB_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: capabilitiesReply(lang, pack), thought: reflectIfDue(uid) };
+  }
   const rpOn = getMeta('rpOn_' + uid, '') === '1';
   if (rpOn || RP_ENTER_RE.test(ns)) {
     if (rpOn && RP_EXIT_RE.test(ns)) {
@@ -3092,6 +3187,13 @@ function respondCore(rawText, sessionId, uid) {
         return { reply: dictThink(pack, hit, dictKind, uid, knownBefore), thought: reflectIfDue(uid) };
       }
     }
+    const subjHit = findSubject(ns);
+    if (subjHit && /\u5462|\u600e\u4e48\u6837|\u600e\u4e48|\u5982\u4f55|\u662f\u4ec0\u4e48|\u8bb2\u8bb2|\u8bf4\u8bf4|\u804a\u804a|\u61c2\u5417|\u4f1a\u5417|\u6559\u6211|\u8003\u4f60|how|what|tell|about/i.test(ns)) {
+      if (pending) setMeta('pending_' + uid + '_' + sid, '');
+      learnUtterance(uid, text, tokens, sid);
+      bumpMetaCounter('total_utterances_' + uid, 1);
+      return { reply: subjectOverviewReply(subjHit, lang, pack), thought: reflectIfDue(uid) };
+    }
     if (OPINION_RE.test(ns)) {
       const topic = (ns.replace(OPINION_RE, '').replace(/[?？。！，,.!\s]+/g, ' ').trim().split(' ').pop() || tokens[0] || '这个').slice(0, 20);
       const op = balancedOpinion(uid, cache, tokens, pack, topic);
@@ -3211,6 +3313,8 @@ function respondCore(rawText, sessionId, uid) {
     const particleEntry = particleFind(ns) || (dictHit ? null : cands.map(cc => particleFind(cc)).find(Boolean));
     if (PURE_CONFIRM_RE.test(ns)) {
       reply = pick(pack.confirmCont);
+    } else if (findSubject(ns) && subjectBareRest(ns) === '') {
+      reply = subjectOverviewReply(findSubject(ns), lang, pack);
     } else if (phraseHit) {
       reply = lang === 'en' ? phraseHit.en : phraseHit.zh;
     } else if (particleEntry) {

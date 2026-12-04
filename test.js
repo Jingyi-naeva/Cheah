@@ -940,6 +940,38 @@ const dn74 = pr74('今天压力好大睡不着', rn74());
 const dn74b = pr74('我下周三要考试', rn74());
 assert(dn74b.length > 0, '具体时间细节仍应正常处理');
 
+/* ---------- 第75阶段：科目总览+能力自述 考试 ---------- */
+const rn75 = () => 75000 + Math.floor(Math.random() * 9000);
+const pr75 = (q, uid) => mind.respond(q, 't75-' + q + '-' + Math.random().toString(36).slice(2, 6), uid).reply;
+const cp75a = pr75('你现在会什么东西了？', rn75());
+assert(cp75a.includes('数学') && cp75a.includes('物理') && cp75a.includes('哲学'), '你现在会什么东西了 应报科目清单, got: ' + cp75a.slice(0, 80));
+const cp75b = pr75('你会什么', rn75());
+assert(cp75b.includes('法律') || /law/i.test(cp75b), '你会什么 应报科目清单, got: ' + cp75b.slice(0, 80));
+const cp75c = pr75('what can you do', rn75());
+assert(/math|physics|philosoph/i.test(cp75c), 'what can you do 应英文报清单, got: ' + cp75c.slice(0, 80));
+const so75a = pr75('哲学呢', rn75());
+assert(so75a.includes('哲学') && so75a.includes('17') && so75a.indexOf('还没学会') < 0 && so75a.indexOf('编不出来') < 0, '哲学呢 应总览17块, got: ' + so75a.slice(0, 80));
+const so75b = pr75('哲学是什么', rn75());
+assert(so75b.indexOf('我不知道') < 0 && so75b.indexOf('编不出来') < 0, '哲学是什么 不应诚实-未知, got: ' + so75b.slice(0, 80));
+const so75c = pr75('物理怎么样', rn75());
+assert(so75c.includes('物理') && so75c.indexOf('还没学会') < 0, '物理怎么样 应总览, got: ' + so75c.slice(0, 80));
+const so75d = pr75('心理学呢', rn75());
+assert(so75d.includes('心理学') && so75d.indexOf('可以这样用') < 0, '心理学呢 应总览, got: ' + so75d.slice(0, 80));
+const so75e = pr75('法律呢', rn75());
+assert(so75e.includes('法律') && so75e.indexOf('可以这样用') < 0, '法律呢 应总览, got: ' + so75e.slice(0, 80));
+const so75f = pr75('宗教呢', rn75());
+assert(so75f.indexOf('不信宗教') < 0 && so75f.indexOf('可以这样用') < 0 && so75f.includes('宗教'), '宗教呢 应总览, got: ' + so75f.slice(0, 80));
+const so75g = pr75('哲学', rn75());
+assert(so75g.indexOf('可以这样用') < 0 && so75g.indexOf('编不出来') < 0, '裸科目名 应总览, got: ' + so75g.slice(0, 80));
+const so75h = pr75('what is philosophy', rn75());
+assert(/philosoph/i.test(so75h) && so75h.indexOf('have not learned') < 0, 'what is philosophy 应英文总览, got: ' + so75h.slice(0, 80));
+const g75a = pr75('道德怎么样', rn75());
+assert(g75a.includes('五条') || g75a.includes('道德'), '道德怎么样 仍走道德总纲, got: ' + g75a.slice(0, 80));
+const g75b = pr75('什么是氧化还原', rn75());
+assert(g75b.includes('氧化') && g75b.includes('电子'), '什么是氧化还原 仍走化学卡, got: ' + g75b.slice(0, 80));
+const g75c = pr75('1+1', rn75());
+assert(g75c.includes('2'), '1+1 仍走数学, got: ' + g75c.slice(0, 80));
+
 const blkR = mind.respond('你好', 'sr', 0);
 assert(blkR.reply.includes('冷静期') && /\d/.test(blkR.reply), '再犯应拉黑 30 天进入冷静期, got: ' + blkR.reply);
 
