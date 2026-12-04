@@ -651,6 +651,30 @@ assert(/role-play mode on/i.test(rpEn) && /starship captain/i.test(rpEn), '英�
 const rpEnLove = mind.respond('i love you', 'rp67e', 67002).reply;
 assert(!/cooling-off/i.test(rpEnLove) && !/tool/i.test(rpEnLove), '英文角色扮演中恋爱词不惩罚, got: ' + rpEnLove);
 
+/* 第68阶段：数学自习引擎（幼儿园→博士课程 + 算式计算 + 自考） */
+const m68 = mind.respond('3+5*2等于几', 'm68a', 68001).reply;
+assert(m68.includes('13'), '3+5*2 应算出 13, got: ' + m68);
+const m68b = mind.respond('what is 12*7', 'm68b', 68002).reply;
+assert(m68b.includes('84'), '12*7 应算出 84, got: ' + m68b);
+const m68c = mind.respond('2^10等于多少', 'm68c', 68003).reply;
+assert(m68c.includes('1024'), '2^10 应算出 1024, got: ' + m68c);
+const m68d = mind.respond('12除以4等于几', 'm68d', 68004).reply;
+assert(m68d.includes('3'), '12除以4 应算出 3, got: ' + m68d);
+const m68e = mind.respond('2的平方', 'm68e', 68005).reply;
+assert(m68e.includes('4'), '2的平方 应算出 4, got: ' + m68e);
+const m68f = mind.respond('9的平方根是多少', 'm68f', 68006).reply;
+assert(m68f.includes('3'), '9的平方根 应算出 3, got: ' + m68f);
+const m68g = mind.respond('什么是微积分', 'm68g', 68007).reply;
+assert(m68g.includes('微积分') && (m68g.includes('微分') || m68g.includes('积分')), '应答出微积分课程内容, got: ' + m68g);
+const m68h = mind.respond('what is a matrix', 'm68h', 68008).reply;
+assert(/matrix/i.test(m68h) && /rectangular table|table of number/i.test(m68h), '应答出矩阵课程内容, got: ' + m68h);
+const m68i = mind.respond('你数学学了多少', 'm68i', 68009).reply;
+assert(m68i.includes('数学') && /\d+/.test(m68i), '应报告数学自习进度, got: ' + m68i);
+const m68j = mind.respond('sqrt(144)等于多少', 'm68j', 68010).reply;
+assert(m68j.includes('12'), 'sqrt(144) 应算出 12, got: ' + m68j);
+const s68 = mind.stats(68009);
+assert(s68.math && s68.math.total >= 200, 'stats 应含数学课程库(>=200课), got: ' + JSON.stringify(s68.math));
+
 /* 再犯 → 拉黑 30 天冷静期，沉默警告（此测试必须放最后，会封锁 uid 0） */
 mind.respond('抱我', 'sr', 0);
 mind.respond('再亲亲一次嘛', 'sr', 0);

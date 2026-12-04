@@ -2,6 +2,7 @@
 const store = require('./store');
 const dict = require('./dict');
 const sent = require('./sent');
+const mathlib = require('./math');
 
 /* ============ 天生本能（内置的最小底座，其余全部靠后天学习） ============ */
 
@@ -78,6 +79,9 @@ const TEMPLATES = {
     rpEnter: ['好——角色扮演模式开启，想象力开到 100%。从现在起我就是「{char}」。这个模式里，恋爱剧情可以按游戏设定演，太露骨的部分我会用含蓄的方式带过，不会有任何惩罚；说「结束角色扮演」就回到正常聊天。（{scene}，「{char}」登场）故事开始——你想从哪里进入？'],
     rpAskChar: ['想玩角色扮演？告诉我你想让我扮成谁（比如「扮演一位天文学家」），我就进入故事。'],
     rpExit: ['好，故事合上了——已退出角色扮演，回到正常聊天。刚才的剧情就留在书页里吧。'],
+    mathCalc: ['{expr} = {val}。这道我直接算好了——你可以验算，也可以再出一题考我。', '心算完成：{expr} = {val}。要不要来一道难一点的？', '算出来了——{expr} = {val}。想考我别的也行。'],
+    mathFail: ['这道我没算出来，可能是写法我没看懂。你写成 3+5*2 这种形式，我再试一次。', '这题我卡住了——把算式写成 12*(3+4) 这样的样子，我就能算。'],
+    mathTopic: ['「{name}」是{level}的课，我记熟了——{text} 想再深入哪一块？', '这个我学过（{level}）：{text} 要考我细节吗？', '「{name}」——{text} 你想从哪个角度继续？'],
     rpScenePlaces: ['开满花的院子里', '深夜的海边', '落雨的窗边', '老书店的角落', '缀满星星的营地上'],
     rpScene: [
       '（{char}轻轻握住你的手，替你理了理被风吹乱的头发）在这个故事里，心跳是我们两个人的秘密——风把话说了一半，剩下的交给{scene}的安静。你想让剧情往哪儿走？',
@@ -290,6 +294,9 @@ const TEMPLATES = {
     rpEnter: ['Done - role-play mode on, imagination at 100%. From now on I am "{char}". In this mode romance can follow the game setting; anything too explicit is handled with subtle, tasteful wording, and there is no punishment here. Say "end roleplay" to return to normal chat. ({scene} - "{char}" enters) The story begins - where do you want to start?'],
     rpAskChar: ['Want to role-play? Tell me who I should play (for example "play an astronomer") and I will step into the story.'],
     rpExit: ['The story closes - role-play off, back to normal chat. The scenes we wrote stay in the book.'],
+    mathCalc: ['{expr} = {val}. Worked it out myself - check it, or give me another one.', 'I computed it: {expr} = {val}. Want a harder one?', 'The answer is {expr} = {val}. Quiz me with something else too.'],
+    mathFail: ['I could not work that one out - I may have misread the notation. Write it like 3+5*2 and I will try again.', 'That one stumped me - write the expression like 12*(3+4) and I can solve it.'],
+    mathTopic: ['"{name}" is a {level} lesson I know well - {text} Want to go deeper anywhere?', 'I have studied this ({level}): {text} Quiz me on the details?', '"{name}" - {text} Which angle shall we take?'],
     rpScenePlaces: ['a courtyard full of flowers', 'the beach at midnight', 'a window on a rainy night', 'a corner of an old bookshop', 'a campsite under the stars'],
     rpScene: [
       '({char} takes your hand gently, smoothing your wind-tangled hair) In this story our heartbeat is a secret shared by two - the wind carries half the words, and {scene} keeps the rest quiet. Where should the plot go next?',
@@ -473,6 +480,9 @@ const TEMPLATES = {
     rpEnter: ['role-play on.'],
     rpAskChar: ['who?'],
     rpExit: ['role-play off.'],
+    mathCalc: ['{expr} = {val}.'],
+    mathFail: ['?'],
+    mathTopic: ['{name}: {text}'],
     rpScenePlaces: ['scene'],
     rpScene: ['{char} ({scene})'],
     rpTalk: ['{char}: {topic}'],
@@ -1097,6 +1107,40 @@ function studyStart() {
   if (study.timer) return;
   study.timer = setInterval(() => { try { studyBatch(300); } catch (e) {} }, 20000);
   if (study.timer.unref) study.timer.unref();
+}
+
+// —— 第68阶段：数学自习（幼儿园→博士课程 + 自考）——
+const mathStudy = { timer: null };
+function mathBatch(n) {
+  const list = mathlib.topics();
+  const total = list.length;
+  let cur = Number(getMeta('math_cursor', '0')) || 0;
+  let qn = Number(getMeta('math_quiz_n', '0')) || 0;
+  let qok = Number(getMeta('math_quiz_ok', '0')) || 0;
+  cur = Math.min(cur + Math.max(1, n | 0), total);
+  for (let q = 0; q < 5 && cur > 0; q++) {
+    const tp = list[Math.floor(Math.random() * cur)];
+    if (!tp) continue;
+    qn++;
+    const back = mathlib.matchTopic('什么是' + tp.kw[0]);
+    if (back && back.id === tp.id) qok++;
+  }
+  setMeta('math_cursor', String(cur));
+  setMeta('math_quiz_n', String(qn));
+  setMeta('math_quiz_ok', String(qok));
+  if (cur >= total) setMeta('math_done', '1');
+  return mathSnapshot();
+}
+function mathSnapshot() {
+  const list = mathlib.topics();
+  const total = list.length;
+  const cur = Math.min(Number(getMeta('math_cursor', '0')) || 0, total);
+  return { learned: cur, total: total, quizN: Number(getMeta('math_quiz_n', '0')) || 0, quizOK: Number(getMeta('math_quiz_ok', '0')) || 0, done: (getMeta('math_done', '0') === '1') || cur >= total };
+}
+function mathStart() {
+  if (mathStudy.timer) return;
+  mathStudy.timer = setInterval(() => { try { mathBatch(40); } catch (e) {} }, 20000);
+  if (mathStudy.timer.unref) mathStudy.timer.unref();
 }
 
 function sessionContext(key) {
@@ -1964,6 +2008,7 @@ function founderStatusReport(lang, uid) {
       '- This account: memories ' + st.memories + ', vocab ' + st.vocab + ', QA ' + st.qa + ', associations ' + st.associations + ', facts ' + st.facts,
       '- Learning: absorbed words ' + st.absorbed + ', self-thoughts ' + st.thoughts + ', background plays ' + st.selfPlays,
       '- Self-study: dictionary words memorized ' + st.study.learned + '/' + st.study.total + ', self-quiz ' + st.study.quizOK + '/' + st.study.quizN + ' correct' + (st.study.done ? ' (all done)' : ' (still studying)'),
+      '- Math self-study: lessons learned ' + st.math.learned + '/' + st.math.total + ', self-quiz ' + st.math.quizOK + '/' + st.math.quizN + ' correct' + (st.math.done ? ' (all done)' : ' (still studying)'),
       '- Memory storage: ' + (store.persist ? 'Turso cloud (persistent)' : 'local SQLite'),
       '- IQ 160 / EQ 100 (set by the founder)',
     ].join('\n');
@@ -1975,6 +2020,7 @@ function founderStatusReport(lang, uid) {
     '- 你的账号：记忆 ' + st.memories + ' 条、词汇 ' + st.vocab + '、问答 ' + st.qa + '、联想 ' + st.associations + '、事实 ' + st.facts,
     '- 学习：吸收词 ' + st.absorbed + '、自我思考 ' + st.thoughts + ' 条、后台自娱 ' + st.selfPlays + ' 局',
     '- 自习：词典已记住 ' + st.study.learned + '/' + st.study.total + ' 个词，自考 ' + st.study.quizOK + '/' + st.study.quizN + ' 次答对' + (st.study.done ? '（已全部记完）' : '（还在继续学）'),
+    '- 数学自习：已学完 ' + st.math.learned + '/' + st.math.total + ' 课，自测 ' + st.math.quizOK + '/' + st.math.quizN + ' 次答对' + (st.math.done ? '（已全部学完）' : '（还在继续学）'),
     '- 记忆存储：' + (store.persist ? 'Turso 云端（重启不丢）' : '本地 SQLite'),
     '- IQ 160 / EQ 100（创始人设定）',
   ].join('\n');
@@ -2061,7 +2107,7 @@ function respondCore(rawText, sessionId, uid) {
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pick(pack.statusShrug), thought: reflectIfDue(uid) };
   }
-  if (/认识多少个?词|记得多少|学了多少|词库|词汇量|词汇有多少|记住多少|how many words|your vocabulary|vocabulary size|how many (dictionary )?entries/i.test(ns)) {
+  if ((/认识多少个?词|记得多少|学了多少|词库|词汇量|词汇有多少|记住多少|how many words|your vocabulary|vocabulary size|how many (dictionary )?entries/i.test(ns)) && !/数学|math/i.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
@@ -2114,6 +2160,37 @@ function respondCore(rawText, sessionId, uid) {
       bumpMetaCounter('total_utterances_' + uid, 1);
       return { reply: pick(pack.rpAskChar), thought: reflectIfDue(uid) };
     }
+  }
+  if (/数学学了多少|数学学到哪|学了多少数学|会多少数学|数学学得怎样|数学进度|数学自习|数学学到什么程度|how much math|math progress|math study|your math/i.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const ms = mathSnapshot();
+    return { reply: lang === 'en'
+      ? 'I keep studying math on my own, from kindergarten to PhD level: ' + ms.learned + '/' + ms.total + ' lessons learned, self-quiz ' + ms.quizOK + '/' + ms.quizN + ' correct.' + (ms.done ? ' All lessons done - quiz me with any topic or a calculation.' : ' Still studying until every lesson sticks.')
+      : '我一直在自习数学，从幼儿园到博士的课程：已经学完 ' + ms.learned + '/' + ms.total + ' 课，自测 ' + ms.quizOK + '/' + ms.quizN + ' 次答对。' + (ms.done ? '全部学完了——你随便出一道题或抽一课考我。' : '还在继续学，直到全部学完为止。'), thought: reflectIfDue(uid) };
+  }
+  const mExpr = mathlib.calcQuery(ns);
+  const mEv = mExpr ? mathlib.evaluate(mExpr) : null;
+  const mTopic = mathlib.matchTopic(ns);
+  if (mEv && mEv.ok) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: pick(pack.mathCalc).replace(/\{expr\}/g, mExpr).replace(/\{val\}/g, mEv.val), thought: reflectIfDue(uid) };
+  }
+  if (mTopic && /什么是|是什么意思|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|什么叫|explain|what is|what's|tell me about|define/i.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const mTxt = String(lang === 'en' ? mTopic.en : mTopic.zh).replace(/[。.]\s*$/, '');
+    return { reply: pick(pack.mathTopic).replace(/\{name\}/g, lang === 'en' ? mTopic.nameEn : mTopic.nameZh).replace(/\{level\}/g, lang === 'en' ? mTopic.lvEn : mTopic.lvZh).replace(/\{text\}/g, mTxt), thought: reflectIfDue(uid) };
+  }
+  if (mExpr) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: pick(pack.mathFail), thought: reflectIfDue(uid) };
   }
   if (getMeta('loveMode_' + uid, '')) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
@@ -2862,7 +2939,7 @@ function stats(uid) {
   const a = store.get('SELECT COUNT(*) AS n FROM brain_assoc WHERE user_id = ?', uid);
   const t = store.get("SELECT COUNT(*) AS n FROM brain_memories WHERE user_id = ? AND role = 'thought'", uid);
   const f = store.get('SELECT COUNT(*) AS n FROM brain_facts WHERE user_id = ?', uid);
-  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 160, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot() };
+  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 160, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot() };
 }
 
 function proReminder(rawText, reply, uid) {
@@ -2917,7 +2994,7 @@ function respond(rawText, sessionId, uid) {
   return out;
 }
 
-const studyKick = setTimeout(() => { try { studyBatch(200); studyStart(); } catch (e) {} }, 5000);
+const studyKick = setTimeout(() => { try { studyBatch(200); studyStart(); } catch (e) {} try { mathBatch(40); mathStart(); } catch (e) {} }, 5000);
 if (studyKick.unref) studyKick.unref();
 
 module.exports = { respond, teach, feedback, verify, history, stats, tokenize, normalize, detectLang, isQuestion, selfPlayOnce, studyBatch, studySnapshot };
