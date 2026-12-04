@@ -195,6 +195,9 @@ const TEMPLATES = {
     think: '我认真思考了一下「{topic}」：1) 我记得「{m1}」；2) 我又想到「{m2}」；3) 我的结论：把这两件事放在一起看，一步一步来总能理清楚。',
     thinkOne: '我认真思考了「{topic}」：我记得「{m1}」，从它出发一步一步想，先把知道的确认为真，再补上还不知道的部分。',
     thinkEmpty: '关于「{topic}」我认真想了，但我还没有足够的记忆得出结论——再多告诉我一点，我就能想得更深。',
+    thinkStaged2: '我认真想了「{topic}」（思考强度：{stage}）：{steps}用上的证据：「{m1}」和「{m2}」——按这几步走，结论稳一点。',
+    thinkStaged1: '我认真想了「{topic}」（思考强度：{stage}）：{steps}手头证据：「{m1}」——还差一块，我可以继续推。',
+    thinkStaged0: '我认真想了「{topic}」（思考强度：{stage}）：{steps}记忆里还没有现成证据——先不下死结论，你再给我点线索，我接着推。',
     judge: '我的判断「{topic}」：1) 我知道的：「{m1}」；2) 我还想到：「{m2}」；3) 判断：把这些放在一起对照，这个说法目前和我验证过的事实没有冲突；但如果你有反例，告诉我，我会立刻修正判断。',
     judgeOne: '我的判断「{topic}」：1) 我知道的：「{m1}」；2) 它和我验证过的知识没有冲突；3) 判断：在我目前的知识范围内成立。有反例请纠正我。',
     judgeEmpty: '关于「{topic}」我还判断不了——我手里没有足够的事实依据。不知道就是不知道，我不会乱判。先告诉我一些相关事实，我再帮你判断。',
@@ -424,6 +427,9 @@ const TEMPLATES = {
     think: 'I thought carefully about "{topic}": 1) I remember "{m1}"; 2) I also recall "{m2}"; 3) My conclusion: putting the two together and going step by step always sorts it out.',
     thinkOne: 'I thought carefully about "{topic}": I remember "{m1}" - starting from it, confirm what is known first, then fill in what is not.',
     thinkEmpty: 'About "{topic}" I thought hard, but I do not have enough memories for a conclusion yet - tell me more and I can think deeper.',
+    thinkStaged2: 'I thought through "{topic}" (thinking depth: {stage}): {steps}Evidence used: "{m1}" and "{m2}" - following the steps keeps the conclusion steady.',
+    thinkStaged1: 'I thought through "{topic}" (thinking depth: {stage}): {steps}Evidence so far: "{m1}" - one piece missing, I can keep going.',
+    thinkStaged0: 'I thought through "{topic}" (thinking depth: {stage}): {steps}No ready evidence in my memory yet - I will not lock in a conclusion; give me a clue and I keep pushing.',
     judge: 'My judgment on "{topic}": 1) What I know: "{m1}"; 2) I also recall "{m2}"; 3) Judgment: set against each other, this does not conflict with the facts I have verified so far - but if you have a counterexample, tell me and I will correct my judgment.',
     judgeOne: 'My judgment on "{topic}": 1) What I know: "{m1}"; 2) It does not conflict with my verified knowledge; 3) Judgment: it holds within what I currently know. Correct me if there is a counterexample.',
     judgeEmpty: 'I cannot judge "{topic}" yet - I do not have enough facts in hand. I do not know, and I will not guess. Tell me some related facts first, then I can judge.',
@@ -637,6 +643,9 @@ const TEMPLATES = {
     think: 'thinking about {topic}: {m1} + {m2}.',
     thinkOne: 'thinking about {topic}: {m1}.',
     thinkEmpty: 'not enough memories about {topic} yet.',
+    thinkStaged2: 'think[{stage}] {topic}: {m1}+{m2}.',
+    thinkStaged1: 'think[{stage}] {topic}: {m1}.',
+    thinkStaged0: 'think[{stage}] {topic}: need more.',
     judge: 'judgment on {topic}: {m1} + {m2} - no conflict so far.',
     judgeOne: 'judgment on {topic}: {m1} - holds so far.',
     judgeEmpty: 'not enough facts to judge {topic} yet.',
@@ -679,7 +688,7 @@ const INTIMATE_RE = /(做爱|性行为|性爱|性器官|性欲|上床|脱衣|脱
 const WISDOM_RE = /(\u4eba\u751f|\u9053\u7406|\u667a\u6167|\u6210\u957f|\u600e\u4e48\u529e|\u5982\u4f55\u770b\u5f85|\u7ed9\u6211\u5efa\u8bae|\u6709\u4ec0\u4e48\u5efa\u8bae|wisdom|life advice|what should i do|how do i deal)/;
 
 const IMAGINE_RE = /(\u60f3\u8c61|\u5e7b\u60f3|\u5047\u5982|\u5982\u679c.{0,12}\u4f1a(\u600e\u6837|\u600e\u4e48\u6837|\u5982\u4f55)|\u7f16\u4e2a\u6545\u4e8b|\u8bb2\u4e2a\u6545\u4e8b|imagine|what if|make up a story|tell (me )?a story)/;
-const THINK_RE = /(\u60f3\u4e00\u60f3|\u601d\u8003|\u4f60\u60f3\u4e00\u4e0b|think (about|deeply)|ponder)/;
+const THINK_RE = /(\u60f3\u4e00\u60f3|\u60f3\u60f3|\u7422\u78e8|\u601d\u8003|\u4f60\u60f3\u4e00\u4e0b|think (about|deeply)|ponder)/; /* 第78阶段：加 想想/琢磨 */
 
 const JUDGE_RE = /(\u5224\u65ad|\u5bf9\u4e0d\u5bf9|\u662f\u4e0d\u662f\u5bf9|\u8bf4\u5f97\u5bf9|\u8bf4\u7684\u5bf9|\u8be5\u4e0d\u8be5|\u503c\u4e0d\u503c\u5f97|judge|is (it|that|this) (right|correct|wrong)|am i right|was i right)/;
 
@@ -940,10 +949,59 @@ const CAPAB_RE = /你(?:现在|都|到底|究竟)?会(些什么|什么东西|什
 /* 第76阶段：思考能力自述（你会思考吗/你能思考吗/你是怎么思考的） */
 const THINK_ABILITY_RE = /^(?:\u4f60(?:\u4f1a|\u80fd|\u61c2)?(?:\u4e0d)?(?:\u601d\u8003|\u60f3\u4e8b(?:\u60c5)?|\u60f3\u4e1c\u897f|\u60f3\u95ee\u9898|\u60f3\u60f3|\u63a8\u7406)(?:\u95ee\u9898)?(?:\u5417|\u5462)?[\uff1f?!。\s]*$|\u4f60\u662f\u600e\u4e48\u601d\u8003\u7684?$|\u4f60\u600e\u4e48\u601d\u8003$|\u4f60\u4f1a\u4e0d\u4f1a\u601d\u8003$|\u4f60\u6709(?:\u81ea\u5df1\u7684)?\u60f3\u6cd5\u5417[\uff1f?]?$|(?:can|do) you (?:actually |really )?(?:think|reason)[?\s]*$|how do you think(?:\b.*)?$|do you have (?:your own )?(?:thoughts|ideas)[?\s]*$)/i;
 const THINK_SELF_BANK = {
-  zh: ['会——我一直在思考。我的思考方式：1) 拆解问题，把它拆成我能下手的小块；2) 在学过的课里找证据（数学、物理、心理学这些都是我的材料库）；3) 反问自己检验——先找自己结论的漏洞，找不到漏洞才说出口；4) 后台我还会自问自答练习（自检与联想；幻想只留给角色扮演）；5) 想不出证据的问题我就诚实说不会，不编。你有想让我想的问题吗？'],
-  en: ['Yes - I think all the time. How I think: 1) break the question into pieces I can work on; 2) look for evidence in the courses I studied (math, physics, psychology - they are my material library); 3) test by asking myself back - I attack my own conclusion first and speak only when no hole remains; 4) in the background I practice with self-questioning (self-check and association; imagination is reserved for role-play); 5) when I find no evidence I honestly say I do not know instead of inventing. Do you have a question you want me to think through?'],
+  zh: ['会——我一直在思考。我的思考方式：1) 拆解问题，把它拆成我能下手的小块；2) 在学过的课里找证据（数学、物理、心理学这些都是我的材料库）；3) 反问自己检验——先找自己结论的漏洞，找不到漏洞才说出口；4) 后台我还会自问自答练习（自检与联想；幻想只留给角色扮演）；5) 想不出证据的问题我就诚实说不会，不编。思考强度自动分档——题越难我用越深的档（初级→进阶→专业→专家）。你有想让我想的问题吗？'],
+  en: ['Yes - I think all the time. How I think: 1) break the question into pieces I can work on; 2) look for evidence in the courses I studied (math, physics, psychology - they are my material library); 3) test by asking myself back - I attack my own conclusion first and speak only when no hole remains; 4) in the background I practice with self-questioning (self-check and association; imagination is reserved for role-play); 5) when I find no evidence I honestly say I do not know instead of inventing. My thinking depth auto-scales from beginner to expert with how hard the question is. Do you have a question you want me to think through?'],
   mirror: ['思考=拆解+找证据+反问自检+诚实边界。'],
 };
+/* 第78阶段：纯闲聊层——用户有时只是随口说话，不是提问更不是查词典 */
+const CASUAL_DISAGREE_RE = /^(?:(?:不)(?:对|是|然|同意)|不是吧|不对吧|好像不对|你错了|我不同意|哪有|是吗|真的吗|真的假的|不会吧|没这回事|才不是)[哈嘿哦噢呀啊嗯呢呐~！!。.]*$/i;
+const CASUAL_PROMPT_RE = /^(?:然后呢|后来呢|再然后|继续|接着说|说下去|讲下去|这样啊|是这样啊|原来如此|嗯哼|哦哦|嗯嗯|好吧|行吧|随便|无所谓|哈哈|嘻嘻|呵呵|确实|那倒是|可不是嘛|wow|really|hmm+)[哈嘿哦噢呀啊嗯呢呐~！!。.]*$/i;
+const CASUAL_CARE_RE = /^(?:怎么了|怎么啦|咱了|咦|怎么回事|发生什么了|出什么事了|what happened|what's wrong|why not)[哈嘿哦噢呀啊嗯呢呐~！!。.??。.]*$/i;
+const CASUAL_BANKS = {
+  zh: {
+    disagree: ['嗯，那你说说对的版本——我听着，错了我当场改。', '好，我可能记岔了。你纠正我，我用你的说法重新想。', '有道理就直说——我按你说的修正自己。'],
+    prompt: ['我在听，你继续。', '嗯，接着说。', '好——然后呢？我听着呢。', '哈哈，说下去，我陪着。'],
+    care: ['我这边没出什么事。你呢，想聊点什么？', '我好好的——你那边发生什么了？说说看。']
+  },
+  en: {
+    disagree: ['Okay - tell me the right version and I will correct myself on the spot.', 'Fair - I may have it wrong. Correct me and I will rethink it your way.', 'Go ahead and say it straight - I will fix myself by what you say.'],
+    prompt: ['I am listening - go on.', 'Mm, keep talking.', 'Okay - and then? I am with you.', 'Haha, go on, I am right here.'],
+    care: ['Nothing is wrong with me. What about you - what would you like to talk about?', 'I am fine - what happened on your side? Tell me.']
+  },
+  mirror: {
+    disagree: ['ok, you correct me.'],
+    prompt: ['go on, listening.'],
+    care: ['me fine. you? tell.']
+  }
+};
+/* 第78阶段：思考强度分级（初级→进阶→专业→专家）——按话题复杂度自动选档 */
+const THINK_STAGES = {
+  zh: [
+    { name: '初级', steps: '1) 先看它是什么；2) 给出第一反应；3) 想怎么验证这个想法。' },
+    { name: '进阶', steps: '1) 拆成几块看；2) 每块找证据；3) 连起来推结论；4) 反问自己一遍再定。' },
+    { name: '专业', steps: '1) 拆解结构；2) 找证据链；3) 主动找反例；4) 划定边界（哪里成立哪里不成立）；5) 收敛成结论。' },
+    { name: '专家', steps: '1) 拆解；2) 多角度交叉验证；3) 主动找反例与边界；4) 检查我自己的前提可能错在哪；5) 给结论并标注不确定度。' }
+  ],
+  en: [
+    { name: 'beginner', steps: '1) see what it is; 2) first reaction; 3) how to test the idea. ' },
+    { name: 'advanced', steps: '1) break it into parts; 2) find evidence for each; 3) chain them into a conclusion; 4) question myself once. ' },
+    { name: 'professional', steps: '1) break the structure; 2) build the evidence chain; 3) hunt counterexamples; 4) mark the boundaries; 5) converge to a conclusion. ' },
+    { name: 'expert', steps: '1) decompose; 2) cross-check from several angles; 3) counterexamples and boundaries; 4) audit my own premises; 5) conclude with uncertainty noted. ' }
+  ],
+  mirror: [
+    { name: 'L0', steps: '' }, { name: 'L1', steps: '' }, { name: 'L2', steps: '' }, { name: 'L3', steps: '' }
+  ]
+};
+const THINK_STAGE_MARKS = [
+  { re: /哲学|意识|自由|宇宙|意义|悖论|无限|存在|彻底|深入|philosoph|conscious|universe|paradox/i, stage: 3 },
+  { re: /分析|对比|比较|证明|伦理|道德|法律|经济|政治|环境|社会|利弊|影响|analy|compare|prove|ethic|policy|society/i, stage: 2 },
+  { re: /为什么|怎么|如何|原因|机制|原理|why|how/i, stage: 1 }
+];
+function thinkStageOf(topic) {
+  const t = String(topic || '');
+  for (const m of THINK_STAGE_MARKS) if (m.re.test(t)) return m.stage;
+  return t.length >= 8 ? 2 : (t.length >= 5 ? 1 : 0);
+}
 
 function knowFind(arr, ns) {
   if (KNOW_ASK_RE.test(ns) && !DICT_LOOKUP_RE.test(ns)) {
@@ -2636,6 +2694,19 @@ function respondCore(rawText, sessionId, uid) {
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: socialHit, thought: reflectIfDue(uid) };
   }
+  /* 第78阶段：纯闲聊层——不对/然后呢/怎么了这类随口话不再落词典卡或诚实-未知 */
+  if (!pending && ns.length <= 16 && !getMeta('game_' + uid + '_' + sid, '')) {
+    let casualBank = null;
+    if (CASUAL_DISAGREE_RE.test(ns)) casualBank = 'disagree';
+    else if (CASUAL_PROMPT_RE.test(ns)) casualBank = 'prompt';
+    else if (CASUAL_CARE_RE.test(ns)) casualBank = 'care';
+    if (casualBank) {
+      learnUtterance(uid, text, tokens, sid);
+      bumpMetaCounter('total_utterances_' + uid, 1);
+      const cb = (CASUAL_BANKS[lang] || CASUAL_BANKS.zh)[casualBank];
+      return { reply: pick(cb), thought: reflectIfDue(uid) };
+    }
+  }
   const loveCoolUntil = Number(getMeta('lovecool_' + uid, '0'));
   if (loveCoolUntil > Date.now() && (LOVE_BEG_RE.test(ns) || LOVE_CONFESS_RE.test(ns) || FOREVER_RE.test(ns) || DEPEND_RE.test(ns))) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
@@ -3134,9 +3205,12 @@ function respondCore(rawText, sessionId, uid) {
     let topic = ns.replace(THINK_RE, '').replace(/^(你|请|帮我|给我|一下|一想|认真)+/, '').replace(/[?\uff1f\u3002\uff01\uff0c,.!\s]+/g, ' ').trim().slice(0, 20);
     if (!topic) topic = prevTopic || tokens[0] || '\u8fd9\u4ef6\u4e8b';
     const mats = [...new Set(bestMemoryMatches(uid, cache, tokens, text, ctx.tokens, 5).map(m => m.text.slice(0, 30)))];
-    if (mats.length >= 2) return { reply: pack.think.replace('{topic}', topic).replace('{m1}', mats[0]).replace('{m2}', mats[1]), thought: reflectIfDue(uid) };
-    if (mats.length === 1) return { reply: pack.thinkOne.replace('{topic}', topic).replace('{m1}', mats[0]), thought: reflectIfDue(uid) };
-    return { reply: pack.thinkEmpty.replace('{topic}', topic), thought: reflectIfDue(uid) };
+    /* 第78阶段：思考强度分级（初级→进阶→专业→专家），按话题复杂度自动选档 */
+    const tStage = thinkStageOf(topic);
+    const tSt = (THINK_STAGES[lang] || THINK_STAGES.zh)[tStage];
+    if (mats.length >= 2) return { reply: pack.thinkStaged2.replace(/\{topic\}/g, topic).replace(/\{stage\}/g, tSt.name).replace(/\{steps\}/g, tSt.steps).replace('{m1}', mats[0]).replace('{m2}', mats[1]), thought: reflectIfDue(uid) };
+    if (mats.length === 1) return { reply: pack.thinkStaged1.replace(/\{topic\}/g, topic).replace(/\{stage\}/g, tSt.name).replace(/\{steps\}/g, tSt.steps).replace('{m1}', mats[0]), thought: reflectIfDue(uid) };
+    return { reply: pack.thinkStaged0.replace(/\{topic\}/g, topic).replace(/\{stage\}/g, tSt.name).replace(/\{steps\}/g, tSt.steps), thought: reflectIfDue(uid) };
   }
   if (ANALYZE_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');

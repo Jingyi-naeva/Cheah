@@ -1032,6 +1032,30 @@ assert(z77j.includes('2'), '守卫: 1+1 仍走数学, got: ' + z77j.slice(0, 80)
 const z77k = pr77('什么是鼓励', rn77());
 assert(z77k.includes('鼓励'), '守卫: 鼓励卡不受影响, got: ' + z77k.slice(0, 80));
 
+/* ---------- 第78阶段：纯闲聊层 + 思考强度分级 考试 ---------- */
+const rn78 = () => 78000 + Math.floor(Math.random() * 9000);
+const pr78 = (q, uid) => mind.respond(q, 't78-' + Math.random().toString(36).slice(2, 8), uid).reply;
+const c78a = pr78('不对', rn78());
+assert(c78a.includes('改') || c78a.includes('纠正') || c78a.includes('你说'), '闲聊: 不对应接住请用户纠正, got: ' + c78a.slice(0, 60));
+assert(c78a.indexOf('「不对」') < 0 && c78a.indexOf('对事不对人') < 0, '闲聊: 不对不再落词典卡, got: ' + c78a.slice(0, 60));
+const c78b = pr78('不对啊', rn78());
+assert(c78b.indexOf('「啊」') < 0, '闲聊: 不对啊不再拆语气词入词典, got: ' + c78b.slice(0, 60));
+const c78c = pr78('然后呢', rn78());
+assert(c78c.includes('听') || c78c.includes('继续') || c78c.includes('说'), '闲聊: 然后呢应接续, got: ' + c78c.slice(0, 60));
+assert(c78c.indexOf('「然后」') < 0, '闲聊: 然后呢不再落词典, got: ' + c78c.slice(0, 60));
+const c78d = pr78('怎么了', rn78());
+assert(!/还没学会|编不出来|超出我目前|一片空白|答不上来/.test(c78d), '闲聊: 怎么了不再诚实-未知, got: ' + c78d.slice(0, 60));
+const c78e = pr78('这样啊', rn78());
+assert(c78e.indexOf('「啊」') < 0 && c78e.length > 3, '闲聊: 这样啊不再拆词, got: ' + c78e.slice(0, 60));
+const t78a = pr78('你思考一下苹果', rn78());
+assert(t78a.includes('思考强度') && t78a.includes('初级') && t78a.includes('苹果'), '分级: 简单话题=初级, got: ' + t78a.slice(0, 80));
+const t78b = pr78('你想想为什么天空是蓝的', rn78());
+assert(t78b.includes('思考强度') && t78b.includes('进阶') && t78b.includes('证据'), '分级: 为什么话题=进阶, got: ' + t78b.slice(0, 80));
+const t78c = pr78('深入想想意识是什么', rn78());
+assert(t78c.includes('思考强度') && t78c.includes('专家') && t78c.includes('前提'), '分级: 意识话题=专家, got: ' + t78c.slice(0, 80));
+const t78d = pr78('think about why cats purr', rn78());
+assert(/thinking depth/i.test(t78d) && /advanced|professional/i.test(t78d), '分级: EN think 分级, got: ' + t78d.slice(0, 80));
+
 const blkR = mind.respond('你好', 'sr', 0);
 assert(blkR.reply.includes('冷静期') && /\d/.test(blkR.reply), '再犯应拉黑 30 天进入冷静期, got: ' + blkR.reply);
 
