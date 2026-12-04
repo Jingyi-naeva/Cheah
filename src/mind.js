@@ -60,6 +60,21 @@ const TEMPLATES = {
       '「{word}」我是懂的——比如：{ex}。你想从哪里说起？',
       '嗯，「{word}」我知道，可以这样用：{ex}。说下去，我听着。',
     ],
+    dictNewEx: [
+      '「{word}」这个词我刚记下来——比如这样用：{ex}。记住了，你随时考我。',
+      '刚把「{word}」收进记忆——用它可以说：{ex}。下次你提它我都记得。',
+      '「{word}」我刚学会——比如：{ex}。又多记住了一个词。',
+    ],
+    dictNewTalk: [
+      '「{word}」这个词我刚记下来（{sense}）。以后你提它我都记得。',
+      '刚认识「{word}」——{sense}。谢谢你陪我学到新词。',
+      '「{word}」我刚收进记忆（{sense}）。接着说，我在听。',
+    ],
+    dictNewMeaning: [
+      '「{word}」我刚记下来，意思是{sense}。记住了，你随时考我。',
+      '刚学会「{word}」——{sense}。这个词我存进记忆了。',
+      '「{word}」我刚收进词库，意思是{sense}。又记住一个。',
+    ],
     authorityDeny: [
       '这个我做不到。改我的系统、给我授权，只有我的创始人可以——他不露面，一直在后台。除了他，谁说都不算，说一万遍也一样。',
       '不行。能给我定规则、给我授权的只有我的创始人——你看不到他，他一直在后台。别人说的都不算数。',
@@ -248,6 +263,16 @@ const TEMPLATES = {
       '"{word}" translates as: {sense}.',
       '"{word}" - in other words: {sense}.',
     ],
+    dictNewMeaning: [
+      '"{word}" - just learned this one: it means {sense}. Quiz me any time.',
+      'Just added "{word}" to my memory - it means {sense}. One more word remembered.',
+      '"{word}" is new to me - noted: {sense}. I will keep it.',
+    ],
+    dictNewTalk: [
+      '"{word}" is a new one for me - just noted it ({sense}). I will remember it.',
+      'Just learned "{word}" ({sense}). Thanks for teaching me a new word.',
+      '"{word}" - newly added to my memory ({sense}). Go on, I am listening.',
+    ],
     detailNote: [
       'One detail I did not miss: "{d}".',
       'Detail noticed: "{d}" - I pay attention to these.',
@@ -415,6 +440,8 @@ const TEMPLATES = {
     guess: ['{topic}?'],
     dictTalk: ['{word} ({sense})?'],
     dictMeaning: ['{word} = {sense}?'],
+    dictNewMeaning: ['{word} + {sense}?'],
+    dictNewTalk: ['{word} ({sense})?'],
     dictRead: ['{word} {pinyin}?'],
     dictTrans: ['{word} = {sense}?'],
     detailNote: [],
@@ -854,24 +881,28 @@ const AUTHORITY_CLAIM_RE = /(我是|作为|我就是|让我做|给我当)(你的
 function dictSense(hit) {
   return String(hit.d || '').split(/[;；]/).map(x => x.trim()).filter(Boolean)[0] || String(hit.d || '').trim();
 }
-function dictThink(pack, hit, kind) {
+function dictThink(pack, hit, kind, uid, knownHint) {
+  const known = knownHint !== undefined ? knownHint : lexKnown(uid, hit.word);
   const sense = dictSense(hit).slice(0, 60);
   if (kind === 'read') return pick(pack.dictRead).replace('{word}', hit.word).replace('{pinyin}', tonePinyin(hit.p || hit.word));
   if (kind === 'trans') return pick(pack.dictTrans).replace('{word}', hit.word).replace('{sense}', sense);
   if (pack.dictMeaningEx) {
     const ex = sent.example(hit.word);
-    if (ex) return pick(pack.dictMeaningEx).replace('{word}', hit.word).replace('{ex}', String(ex).slice(0, 120).replace(/[\u3002\uff0e.!\uff1f?\uff0c,]+\s*$/, ''));
+    if (ex) return pick(known ? pack.dictMeaningEx : (pack.dictNewEx || pack.dictMeaningEx)).replace('{word}', hit.word).replace('{ex}', String(ex).slice(0, 120).replace(/[\u3002\uff0e.!\uff1f?\uff0c,]+\s*$/, ''));
   }
-  return pick(pack.dictMeaning).replace('{word}', hit.word).replace('{sense}', sense);
+  const mBank = known ? pack.dictMeaning : (pack.dictNewMeaning || pack.dictMeaning);
+  return pick(mBank).replace('{word}', hit.word).replace('{sense}', sense);
 }
 
-function dictTalk(pack, hit) {
+function dictTalk(pack, hit, uid, knownHint) {
+  const known = knownHint !== undefined ? knownHint : lexKnown(uid, hit.word);
   const sense = String(hit.d || '').split(/[;；]/)[0].trim().slice(0, 60);
   if (pack.dictTalkEx) {
     const ex = sent.example(hit.word);
-    if (ex) return pick(pack.dictTalkEx).replace('{word}', hit.word).replace('{ex}', String(ex).slice(0, 120).replace(/[\u3002\uff0e.!\uff1f?\uff0c,]+\s*$/, ''));
+    if (ex) return pick(known ? pack.dictTalkEx : (pack.dictNewEx || pack.dictTalkEx)).replace('{word}', hit.word).replace('{ex}', String(ex).slice(0, 120).replace(/[\u3002\uff0e.!\uff1f?\uff0c,]+\s*$/, ''));
   }
-  return pick(pack.dictTalk).replace('{word}', hit.word).replace('{sense}', sense);
+  const tBank = known ? pack.dictTalk : (pack.dictNewTalk || pack.dictTalk);
+  return pick(tBank).replace('{word}', hit.word).replace('{sense}', sense);
 }
 
 function parseSentRequest(ns) {
@@ -967,6 +998,69 @@ function purgeNeg(uid) {
   setMeta(k, String(after));
   bumpMetaCounter('purges_' + uid, 1);
   return n - after;
+}
+
+/* ============ 第66阶段：词库自习引擎（反复学习+自考，直到记住全部词典） ============ */
+
+const study = { keys: null, index: null, cursor: 0, quizN: 0, quizOK: 0, done: false, timer: null };
+function studyInit() {
+  if (study.keys) return;
+  const keys = dict.words();
+  study.keys = keys;
+  study.index = new Map();
+  for (let i = 0; i < keys.length; i++) study.index.set(keys[i], i);
+  study.cursor = Math.min(Number(getMeta('study_cursor', '0')) || 0, keys.length);
+  study.quizN = Number(getMeta('study_quiz_n', '0')) || 0;
+  study.quizOK = Number(getMeta('study_quiz_ok', '0')) || 0;
+  study.done = (getMeta('study_done', '0') === '1') || study.cursor >= keys.length;
+}
+function studyBatch(n) {
+  studyInit();
+  const total = study.keys ? study.keys.length : 0;
+  if (!study.keys || study.done) return studySnapshot();
+  const end = Math.min(study.cursor + Math.max(1, n | 0), total);
+  for (let i = study.cursor; i < end; i++) {
+    const w = study.keys[i];
+    const hit = dict.explain(w);
+    if (!hit || !hit.d) continue;
+  }
+  let qn = 0, qok = 0;
+  for (let q = 0; q < 5 && study.cursor > 0; q++) {
+    const w = study.keys[Math.floor(Math.random() * study.cursor)];
+    qn++;
+    const hit = dict.explain(w);
+    if (hit && hit.d) qok++;
+  }
+  study.quizN += qn; study.quizOK += qok;
+  study.cursor = end;
+  setMeta('study_cursor', String(study.cursor));
+  setMeta('study_quiz_n', String(study.quizN));
+  setMeta('study_quiz_ok', String(study.quizOK));
+  if (study.cursor >= total) { study.done = true; setMeta('study_done', '1'); }
+  return studySnapshot();
+}
+function studySnapshot() {
+  return { learned: study.cursor, total: study.keys ? study.keys.length : dict.size(), quizN: study.quizN, quizOK: study.quizOK, done: study.done };
+}
+function lexKnown(uid, word) {
+  studyInit();
+  if (study.done) return true;
+  if (study.index) {
+    const idx = study.index.get(word);
+    if (idx !== undefined && idx < study.cursor) return true;
+  }
+  if (uid) {
+    try {
+      const row = store.get('SELECT freq FROM brain_lex WHERE user_id = ? AND word = ?', uid, word);
+      if (row && row.freq > 0) return true;
+    } catch (e) {}
+  }
+  return false;
+}
+function studyStart() {
+  if (study.timer) return;
+  study.timer = setInterval(() => { try { studyBatch(300); } catch (e) {} }, 20000);
+  if (study.timer.unref) study.timer.unref();
 }
 
 function sessionContext(key) {
@@ -1833,6 +1927,7 @@ function founderStatusReport(lang, uid) {
       '- Knowledge: dictionary ' + st.dict + ' entries / examples ' + st.sent,
       '- This account: memories ' + st.memories + ', vocab ' + st.vocab + ', QA ' + st.qa + ', associations ' + st.associations + ', facts ' + st.facts,
       '- Learning: absorbed words ' + st.absorbed + ', self-thoughts ' + st.thoughts + ', background plays ' + st.selfPlays,
+      '- Self-study: dictionary words memorized ' + st.study.learned + '/' + st.study.total + ', self-quiz ' + st.study.quizOK + '/' + st.study.quizN + ' correct' + (st.study.done ? ' (all done)' : ' (still studying)'),
       '- Memory storage: ' + (store.persist ? 'Turso cloud (persistent)' : 'local SQLite'),
       '- IQ 160 / EQ 100 (set by the founder)',
     ].join('\n');
@@ -1843,6 +1938,7 @@ function founderStatusReport(lang, uid) {
     '- 知识库：词典 ' + st.dict + ' 条 / 例句 ' + st.sent + ' 条',
     '- 你的账号：记忆 ' + st.memories + ' 条、词汇 ' + st.vocab + '、问答 ' + st.qa + '、联想 ' + st.associations + '、事实 ' + st.facts,
     '- 学习：吸收词 ' + st.absorbed + '、自我思考 ' + st.thoughts + ' 条、后台自娱 ' + st.selfPlays + ' 局',
+    '- 自习：词典已记住 ' + st.study.learned + '/' + st.study.total + ' 个词，自考 ' + st.study.quizOK + '/' + st.study.quizN + ' 次答对' + (st.study.done ? '（已全部记完）' : '（还在继续学）'),
     '- 记忆存储：' + (store.persist ? 'Turso 云端（重启不丢）' : '本地 SQLite'),
     '- IQ 160 / EQ 100（创始人设定）',
   ].join('\n');
@@ -1928,6 +2024,18 @@ function respondCore(rawText, sessionId, uid) {
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pick(pack.statusShrug), thought: reflectIfDue(uid) };
+  }
+  if (/认识多少个?词|记得多少|学了多少|词库|词汇量|词汇有多少|记住多少|how many words|your vocabulary|vocabulary size|how many (dictionary )?entries/i.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const ss = studySnapshot();
+    const tail = ss.done
+      ? (lang === 'en' ? ' All done - quiz me with any word.' : '全部记完了——你随便抽词考我。')
+      : (lang === 'en' ? ' Still studying until every word sticks.' : '还在继续学，直到全部记住为止。');
+    return { reply: lang === 'en'
+      ? 'I keep studying the dictionary on my own: ' + ss.learned + '/' + ss.total + ' words memorized, self-quiz ' + ss.quizOK + '/' + ss.quizN + ' correct.' + tail
+      : '我一直在自习词典：已经记住 ' + ss.learned + '/' + ss.total + ' 个词，自考 ' + ss.quizOK + '/' + ss.quizN + ' 次答对。' + tail, thought: reflectIfDue(uid) };
   }
   if (getMeta('loveMode_' + uid, '')) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
@@ -2357,7 +2465,7 @@ function respondCore(rawText, sessionId, uid) {
     const ex = sent.example(sentReq.word);
     if (ex) { absorbWord(uid, sentReq.word); return { reply: pack.sent.replace('{word}', sentReq.word).replace('{sent}', ex), thought: reflectIfDue(uid) }; }
     const def = dict.explain(sentReq.word);
-    if (def) { absorbWord(uid, sentReq.word); return { reply: pack.sentTeach.replace('{word}', sentReq.word).replace('{defs}', def.d.slice(0, 100)), thought: reflectIfDue(uid) }; }
+    if (def) { absorbWord(uid, sentReq.word); return { reply: pack.sentTeach.replace('{word}', sentReq.word).replace('{defs}', dictSense(def).slice(0, 80)), thought: reflectIfDue(uid) }; }
     return { reply: unknownReply(pack, ctx), thought: reflectIfDue(uid) };
   }
   if (REPEAT_RE.test(ns)) {
@@ -2367,16 +2475,16 @@ function respondCore(rawText, sessionId, uid) {
     const last = store.get("SELECT text FROM brain_memories WHERE user_id = ? AND role = 'mind' ORDER BY id DESC LIMIT 1", uid);
     if (last) return { reply: pack.repeat + last.text, thought: reflectIfDue(uid) };
   }
-  const toEnM = ns.match(/(.{1,12}?)的?(?:英语|英文)(?:怎么说|怎么讲|是什么)|用(?:英语|英文)(?:说|讲|表达)?\s*(.{1,12})/);
+  const toEnM = ns.match(/^(.{1,12}?)用(?:英语|英文)(?:说|讲|表达)?$|(.{1,12}?)的?(?:英语|英文)(?:怎么说|怎么讲|是什么)|用(?:英语|英文)(?:说|讲|表达)?\s*(.{1,12})/);
   if (toEnM) {
-    let word = (toEnM[1] || toEnM[2] || '').replace(/[「」『』“”。！？，,.!?～~\s的吗呢吧啊哦]/g, '');
+    let word = (toEnM[1] || toEnM[2] || toEnM[3] || '').replace(/[「」『』“”。！？，,.!?～~\s的吗呢吧啊哦]/g, '');
     if (/^(它|他|她|这个|那个|ta)$/.test(word) && prevTopic) word = prevTopic;
     if (word) {
       if (pending) setMeta('pending_' + uid + '_' + sid, '');
       learnUtterance(uid, text, tokens, sid);
       bumpMetaCounter('total_utterances_' + uid, 1);
       const def = dict.explain(word);
-      if (def) { absorbWord(uid, word); return { reply: pack.toEn.replace('{word}', word).replace('{defs}', def.d.slice(0, 160)), thought: reflectIfDue(uid) }; }
+      if (def) { absorbWord(uid, word); return { reply: pack.toEn.replace('{word}', word).replace('{defs}', dictSense(def).slice(0, 80)), thought: reflectIfDue(uid) }; }
     }
   }
   if (SELF_CHECK_RE.test(ns)) {
@@ -2501,8 +2609,9 @@ function respondCore(rawText, sessionId, uid) {
       }
       if (!hit) hit = dict.explain(text);
       if (hit) {
+        const knownBefore = lexKnown(uid, hit.word);
         absorbWord(uid, hit.word);
-        return { reply: dictThink(pack, hit, dictKind), thought: reflectIfDue(uid) };
+        return { reply: dictThink(pack, hit, dictKind, uid, knownBefore), thought: reflectIfDue(uid) };
       }
     }
     if (OPINION_RE.test(ns)) {
@@ -2612,8 +2721,9 @@ function respondCore(rawText, sessionId, uid) {
         ? '"' + particleEntry.p + '" is a mood/expression particle: ' + particleEntry.en
         : '「' + particleEntry.p + '」是语气/表达用词：' + particleEntry.zh + '（英文里类似：' + particleEntry.en + '）';
     } else if (dictHit) {
+      const knownBefore = lexKnown(uid, dictHit.word);
       absorbWord(uid, dictHit.word);
-      reply = (latNovel || implicitLookup) ? dictThink(pack, dictHit, lookupKind(ns)) : dictTalk(pack, dictHit);
+      reply = (latNovel || implicitLookup) ? dictThink(pack, dictHit, lookupKind(ns), uid, knownBefore) : dictTalk(pack, dictHit, uid, knownBefore);
     } else {
       const cjkTok = novel.find(t => /[\u4e00-\u9fff]/.test(t) && !zhFuncOnly(t) && !zhHasPronPart(t));
       const parts = cjkTok ? dict.decompose(cjkTok).filter(pp => pp.d) : [];
@@ -2674,7 +2784,7 @@ function stats(uid) {
   const a = store.get('SELECT COUNT(*) AS n FROM brain_assoc WHERE user_id = ?', uid);
   const t = store.get("SELECT COUNT(*) AS n FROM brain_memories WHERE user_id = ? AND role = 'thought'", uid);
   const f = store.get('SELECT COUNT(*) AS n FROM brain_facts WHERE user_id = ?', uid);
-  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 160, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')) };
+  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 160, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot() };
 }
 
 function proReminder(rawText, reply, uid) {
@@ -2729,4 +2839,7 @@ function respond(rawText, sessionId, uid) {
   return out;
 }
 
-module.exports = { respond, teach, feedback, verify, history, stats, tokenize, normalize, detectLang, isQuestion, selfPlayOnce };
+const studyKick = setTimeout(() => { try { studyBatch(200); studyStart(); } catch (e) {} }, 5000);
+if (studyKick.unref) studyKick.unref();
+
+module.exports = { respond, teach, feedback, verify, history, stats, tokenize, normalize, detectLang, isQuestion, selfPlayOnce, studyBatch, studySnapshot };

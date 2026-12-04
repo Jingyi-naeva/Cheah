@@ -621,6 +621,20 @@ assert(/60-day cooling-off/i.test(lb6.reply) && /normal use/i.test(lb6.reply), '
 const lb7 = mind.respond('hello there', 'lbeg2', 11);
 assert(!/cooling-off/i.test(lb7.reply), '英文冷静期内正常使用不应受影响, got: ' + lb7.reply);
 
+/* 第66阶段：自习引擎 + 记忆话术 + 词典腔修复 */
+const sb66 = mind.studyBatch(5);
+assert(sb66.learned >= 5 && sb66.total > 300000, '自习批次应推进且词库总数超过30万, got: ' + JSON.stringify(sb66));
+const st66 = mind.stats(66010);
+assert(st66.study && st66.study.total > 300000, 'stats 应含自习进度');
+const r66a = mind.respond('大学用英文说', 's66a', 66011).reply;
+assert(r66a.includes('大学') && /[a-zA-Z]/.test(r66a) && !r66a.includes('「说」的英文'), '「X用英文说」应回答X的英文而不是「说」, got: ' + r66a);
+const r66b = mind.respond('你认识多少个词', 's66b', 66012).reply;
+assert(r66b.includes('自习') && /\d+\/\d+/.test(r66b), '词库问题应报自习进度, got: ' + r66b);
+const r66c = mind.respond('修复是什么意思', 's66c', 66013).reply;
+assert(r66c.includes('修复') && !r66c.includes(';') && !r66c.includes('；') && !r66c.includes('（读 '), '中文释义不得整段背词典, got: ' + r66c);
+const r66d = mind.respond('what does apple mean', 's66d', 66014).reply;
+assert(/apple/i.test(r66d) && /[a-zA-Z]/.test(r66d), '英文词义问答应正常, got: ' + r66d);
+
 /* 再犯 → 拉黑 30 天冷静期，沉默警告（此测试必须放最后，会封锁 uid 0） */
 mind.respond('再亲亲一次嘛', 'sr', 0);
 const blkR = mind.respond('你好', 'sr', 0);

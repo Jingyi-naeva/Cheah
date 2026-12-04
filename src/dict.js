@@ -156,4 +156,11 @@ function randomEnWord(minLen = 3, maxLen = 9) {
   return null;
 }
 
-module.exports = { lookup, lookupRun, explain, decompose, size, segment, randomEnWord };
+function words() {
+  const out = [];
+  for (const k of load().keys()) out.push(k);
+  for (const k of loadEn().keys()) out.push(k);
+  return out;
+}
+
+module.exports = { lookup, lookupRun, explain, decompose, size, segment, randomEnWord, words };
