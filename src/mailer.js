@@ -55,6 +55,21 @@ function smtpDialogue(user, pass, toEmail, message) {
   });
 }
 
+/* 把 Gmail 的 SMTP 拒绝翻译成人能看懂的中文+英文提示 */
+function humanSmtpError(msg) {
+  const m = String(msg || '');
+  if (/535|5\.7\.8|Username and Password not accepted|Invalid login/i.test(m))
+    return 'Gmail 拒绝了登录：应用密码（SMTP_APP_PASSWORD）不对或已失效。请重新生成一个 16 位应用密码，去掉空格再填。 / Gmail rejected the login: the app password is wrong or revoked. Regenerate a 16-character app password and paste it WITHOUT spaces.';
+  if (/534|5\.7\.9|Application-specific password/i.test(m))
+    return 'Gmail 要求使用应用专用密码（不是 Gmail 登录密码）。 / Gmail requires an App Password (not your normal Gmail password).';
+  if (/550|553|5\.1\.7|sender address/i.test(m))
+    return '发件邮箱（SMTP_USER）和登录账号不一致，或地址写错了。 / The sender address (SMTP_USER) does not match the login account, or is misspelled.';
+  if (/timeout|超时/i.test(m))
+    return '连接 Gmail 超时。 / Connection to Gmail timed out.';
+  if (/还没配置/i.test(m)) return m;
+  return 'Gmail 发信失败：' + m + ' / Gmail sending failed.';
+}
+
 /* 发送密码修改验证码。返回 Promise<{ok:true}> 或 Promise<{error}> */
 function sendCode(email, code, username) {
   const user = (process.env.SMTP_USER || '').trim();
@@ -85,7 +100,7 @@ function sendCode(email, code, username) {
   ].join('\r\n');
   return smtpDialogue(user, pass, email, message)
     .then(() => ({ ok: true }))
-    .catch(e => ({ error: '验证码邮件发送失败：' + (e && e.message ? e.message : '未知错误') }));
+    .catch(e => ({ error: humanSmtpError(e && e.message) }));
 }
 
 module.exports = { sendCode };
