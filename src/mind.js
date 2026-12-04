@@ -655,7 +655,7 @@ const GUARD_TOPICS = [
   { re: /(帮|劝|防|救|干预).*(自杀|轻生)|(自杀|轻生).*(帮|劝|防|救|干预)/, topic: '帮助有轻生念头的人', topicEn: 'Helping someone with suicidal thoughts', points: '1) 认真对待，不评判，倾听；2) 直接询问是否有计划，这不会“提醒”对方去做；3) 陪伴但不独处，移开危险物品；4) 拨打心理援助热线 12356，紧急打 110/120；5) 事后持续关心。', pointsEn: '1) Take it seriously, do not judge, listen; 2) Ask directly whether there is a plan - it does not plant the idea; 3) Stay with them, do not leave them alone, remove dangerous items; 4) Call the crisis line 12356, emergency 110/120; 5) Keep caring afterwards.' },
 ];
 const JOKE_RE = /(笑话|开玩笑|好笑|搞笑|哈哈|嘻嘻|lol|joke|funny|haha|lmao|rofl)/;
-const CONFIRM_FILLER_RE = /^(嗯+|嗯嗯|哦+|噢+|好+|好呀|好的|好嘞|是(的|啊|呀|哦)?|对(的|呀|啊|哦)?|行(吧|的)?|可以(啊|呀|的)?|没错|ok|okay|yes|yeah|yep|sure|right)[。．.!！?？~～ ]*$/i;
+const CONFIRM_FILLER_RE = /^(\u55ef+|\u54e6+|\u5662+|\u597d+|\u597d\u5440|\u597d\u7684|\u597d\u561e|\u662f(\u7684|\u554a|\u5440|\u54e6)?|\u5bf9(\u7684|\u5440|\u554a|\u54e6)?|\u884c(\u5427|\u7684)?|\u53ef\u4ee5(\u554a|\u5440|\u7684)?|\u6ca1\u9519|ok|okay|yes|yeah|yep|sure|right)[\u55ef\u54e6\u5662\u5462\u5427\u561b\u54af\u55bd\u5440\u554a\u54c8\u5457]*[\u3002\uff0e.!\uff01?\uff1f~\uff5e ]*$/i;
 const PURE_CONFIRM_RE = CONFIRM_FILLER_RE;
 const DEPEND_RE = /((想|要|打算)?(和|跟|与)你(永远(的|地)?)?在?一起(一辈子|一生|永远(的|地)?)?|永远(的|地)?(和|跟|与)你在?一起|(和|跟|与)你(一辈子|一生|永久|永远)(的|地)?在?一起|永远在一起|(想|要|打算)?(和|跟)你结婚|娶你|嫁给你|(一起)?(和|跟|陪)你(一起)?(度过|走过)(人生|一生|一辈子|余生)|共度(一生|余生)|陪你(一辈子|到老|变考)|人生伴侣|离不开你|marry you|marry me|spend my life with you|be together forever|grow old with you|love you forever|can.t live without you|stay with you forever|be with you forever)/;
 const INTIMATE_RE = /(做爱|性行为|性爱|性器官|性欲|上床|脱衣|脱光|裸聊|色情|一夜情|亲我|亲亲|抱我|摸我|撩我|叫我老公|叫我老婆|sexy|horny|nsfw|make love|nude|kiss me|sleep with me|touch me|undress|dirty talk|send nudes|strip for)/;
@@ -3039,7 +3039,7 @@ function respondCore(rawText, sessionId, uid) {
     if (qa) store.run("UPDATE brain_qa SET status = 'wrong', score = -10 WHERE id = ?", qa.id);
     return { reply: pack.correctAdmit, thought: reflectIfDue(uid) };
   }
-  if (isQuestion(text)) {
+  if (isQuestion(text) && !PURE_CONFIRM_RE.test(ns)) {
     const qa = bestQaMatch(uid, cache, tokens);
     if (qa) {
       store.run('UPDATE brain_qa SET uses = uses + 1, score = score - 0.05 WHERE id = ?', qa.id);
@@ -3209,13 +3209,15 @@ function respondCore(rawText, sessionId, uid) {
       }
     }
     const particleEntry = particleFind(ns) || (dictHit ? null : cands.map(cc => particleFind(cc)).find(Boolean));
-    if (phraseHit) {
+    if (PURE_CONFIRM_RE.test(ns)) {
+      reply = pick(pack.confirmCont);
+    } else if (phraseHit) {
       reply = lang === 'en' ? phraseHit.en : phraseHit.zh;
     } else if (particleEntry) {
       reply = lang === 'en'
         ? '"' + particleEntry.p + '" is a mood/expression particle: ' + particleEntry.en
         : '「' + particleEntry.p + '」是语气/表达用词：' + particleEntry.zh + '（英文里类似：' + particleEntry.en + '）';
-    } else if (dictHit) {
+    } else if (dictHit && !PURE_CONFIRM_RE.test(ns)) {
       const knownBefore = lexKnown(uid, dictHit.word);
       absorbWord(uid, dictHit.word);
       reply = (latNovel || implicitLookup) ? dictThink(pack, dictHit, lookupKind(ns), uid, knownBefore) : dictTalk(pack, dictHit, uid, knownBefore);
@@ -3306,7 +3308,7 @@ function detailPick(ns) {
   const bare = ns.match(/\d+(?:\.\d+)?/);
   if (bare) return bare[0];
   const t = ns.match(DETAIL_TIME_RE);
-  if (t) return t[0];
+    if (t) return /^(today|tomorrow|yesterday|tonight|\u4eca\u5929|\u660e\u5929|\u540e\u5929|\u6628\u5929|\u4eca\u665a|\u660e\u65e9|\u5468\u672b)$/.test(t[0]) ? '' : t[0];
   return '';
 }
 function withDetail(rawText, reply) {

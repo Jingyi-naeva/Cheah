@@ -5,4 +5,5 @@ const course = makeCourse();
 require('./law_topics1')(course.P);
 require('./law_topics2')(course.P);
 require('./law_topics3')(course.P);
+require('./law_topics4')(course.P);
 module.exports = course;
