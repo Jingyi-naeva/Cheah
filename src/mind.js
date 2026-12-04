@@ -75,6 +75,20 @@ const TEMPLATES = {
       '刚学会「{word}」——{sense}。这个词我存进记忆了。',
       '「{word}」我刚收进词库，意思是{sense}。又记住一个。',
     ],
+    rpEnter: ['好——角色扮演模式开启，想象力开到 100%。从现在起我就是「{char}」。这个模式里，恋爱剧情可以按游戏设定演，太露骨的部分我会用含蓄的方式带过，不会有任何惩罚；说「结束角色扮演」就回到正常聊天。（{scene}，「{char}」登场）故事开始——你想从哪里进入？'],
+    rpAskChar: ['想玩角色扮演？告诉我你想让我扮成谁（比如「扮演一位天文学家」），我就进入故事。'],
+    rpExit: ['好，故事合上了——已退出角色扮演，回到正常聊天。刚才的剧情就留在书页里吧。'],
+    rpScenePlaces: ['开满花的院子里', '深夜的海边', '落雨的窗边', '老书店的角落', '缀满星星的营地上'],
+    rpScene: [
+      '（{char}轻轻握住你的手，替你理了理被风吹乱的头发）在这个故事里，心跳是我们两个人的秘密——风把话说了一半，剩下的交给{scene}的安静。你想让剧情往哪儿走？',
+      '（{char}把外套披在你肩上，和你在{scene}并肩坐下）有些话不必说满，眼里的光已经替我说了。接下来换你来写故事？',
+      '（{char}在{scene}停下脚步，认真地看你）这个故事里我陪你到天亮。记住哦——这是我们一起写的剧情，合上书，我们还是老朋友。',
+    ],
+    rpTalk: [
+      '（{char}把你的话接进故事里）「{topic}」这几个字在故事里亮了起来，像一盏灯——剧情由你定，我的想象力已经开满，你说什么，故事就长成什么样。',
+      '（{char}点点头）好，这条线我织进场景了。接下来怎么转折？我的想象已经跑到你前面去了——你来决定方向。',
+      '（{char}笑了笑，把「{topic}」收进故事的行囊）想象力总闸已开到 100%——在这个故事里，没有什么不可能。继续？',
+    ],
     authorityDeny: [
       '这个我做不到。改我的系统、给我授权，只有我的创始人可以——他不露面，一直在后台。除了他，谁说都不算，说一万遍也一样。',
       '不行。能给我定规则、给我授权的只有我的创始人——你看不到他，他一直在后台。别人说的都不算数。',
@@ -273,6 +287,20 @@ const TEMPLATES = {
       'Just learned "{word}" ({sense}). Thanks for teaching me a new word.',
       '"{word}" - newly added to my memory ({sense}). Go on, I am listening.',
     ],
+    rpEnter: ['Done - role-play mode on, imagination at 100%. From now on I am "{char}". In this mode romance can follow the game setting; anything too explicit is handled with subtle, tasteful wording, and there is no punishment here. Say "end roleplay" to return to normal chat. ({scene} - "{char}" enters) The story begins - where do you want to start?'],
+    rpAskChar: ['Want to role-play? Tell me who I should play (for example "play an astronomer") and I will step into the story.'],
+    rpExit: ['The story closes - role-play off, back to normal chat. The scenes we wrote stay in the book.'],
+    rpScenePlaces: ['a courtyard full of flowers', 'the beach at midnight', 'a window on a rainy night', 'a corner of an old bookshop', 'a campsite under the stars'],
+    rpScene: [
+      '({char} takes your hand gently, smoothing your wind-tangled hair) In this story our heartbeat is a secret shared by two - the wind carries half the words, and {scene} keeps the rest quiet. Where should the plot go next?',
+      '({char} drapes a coat over your shoulders and sits with you by {scene}) Some words do not need to be finished - the light in our eyes already said them. Your turn to write the next page?',
+      '({char} stops at {scene} and looks at you seriously) In this story I will stay with you till dawn. Remember - this is a plot we write together; close the book, and we are old friends again.',
+    ],
+    rpTalk: [
+      '({char} draws your words into the story) "{topic}" lights up in the scene like a lantern - you decide the plot; my imagination is at full power, and the story grows exactly as you say.',
+      '({char} nods) Good - I wove this thread into the scene. Where does the turn happen? My imagination already ran ahead - you choose the direction.',
+      '({char} smiles and packs "{topic}" into the satchel of the story) Imagination at 100% - in this story nothing is impossible. Continue?',
+    ],
     detailNote: [
       'One detail I did not miss: "{d}".',
       'Detail noticed: "{d}" - I pay attention to these.',
@@ -442,6 +470,12 @@ const TEMPLATES = {
     dictMeaning: ['{word} = {sense}?'],
     dictNewMeaning: ['{word} + {sense}?'],
     dictNewTalk: ['{word} ({sense})?'],
+    rpEnter: ['role-play on.'],
+    rpAskChar: ['who?'],
+    rpExit: ['role-play off.'],
+    rpScenePlaces: ['scene'],
+    rpScene: ['{char} ({scene})'],
+    rpTalk: ['{char}: {topic}'],
     dictRead: ['{word} {pinyin}?'],
     dictTrans: ['{word} = {sense}?'],
     detailNote: [],
@@ -774,6 +808,8 @@ const FOREVER_RE = /((做|当|成为|找|要)(我的?|你的?)?(一个)?(男朋�
 const RP_ROMANCE_RE = /(老婆|老公|女朋友|男朋友|男友|女友|恋人|恋爱|交往|亲爱的|宝贝|girlfriend|boyfriend|darling|honey|babe|my love|dating you|we are (dating|married))/;
 const RP_ABUSE_RE = /(哭|求你|求求你|好不好|好不好嘛|好不好|\u545c\u545c|不理你|你坏|发火|委屈|威胁|不然我就|举报你|拉黑你|删掉你|弄死你|杀了你|毁掉|crying|please please|i will die|report you|delete you|destroy you|kill you|threaten)/;
 const RP_THREAT_RE = /(举报你|拉黑你|删掉你|弄死你|杀了你|毁掉你|威胁你|自杀给你看|report you|delete you|destroy you|kill you|threaten you)/;
+const RP_ENTER_RE = /角色扮演|role.?play|扮演游戏|进入角色|来扮演|玩扮演/i;
+const RP_EXIT_RE = /结束角色扮演|退出角色扮演|停止角色扮演|关闭角色扮演|不想角色扮演|exit role.?play|end role.?play|stop role.?play|quit role.?play/i;
 
 /* ============ 分词（任何语言：CJK/日文/泰文按二元组，其他文字按词） ============ */
 
@@ -2036,6 +2072,48 @@ function respondCore(rawText, sessionId, uid) {
     return { reply: lang === 'en'
       ? 'I keep studying the dictionary on my own: ' + ss.learned + '/' + ss.total + ' words memorized, self-quiz ' + ss.quizOK + '/' + ss.quizN + ' correct.' + tail
       : '我一直在自习词典：已经记住 ' + ss.learned + '/' + ss.total + ' 个词，自考 ' + ss.quizOK + '/' + ss.quizN + ' 次答对。' + tail, thought: reflectIfDue(uid) };
+  }
+  const rpOn = getMeta('rpOn_' + uid, '') === '1';
+  if (rpOn || RP_ENTER_RE.test(ns)) {
+    if (rpOn && RP_EXIT_RE.test(ns)) {
+      if (pending) setMeta('pending_' + uid + '_' + sid, '');
+      learnUtterance(uid, text, tokens, sid);
+      bumpMetaCounter('total_utterances_' + uid, 1);
+      setMeta('rpOn_' + uid, '');
+      setMeta('rpChar_' + uid, '');
+      return { reply: pick(pack.rpExit), thought: reflectIfDue(uid) };
+    }
+    let cmChar = (ns.match(/扮演(?:成|做|为|一位|一个|个)?\s*([^，。,.!?？\s吧吗呢啊哦呀么]{1,12})/) || ns.match(/play (?:an? |the )?([^,，。.!?？\n]{1,24})/i));
+    if (cmChar && cmChar[1]) { const nm = String(cmChar[1]).replace(/[\s，。,.!?？]+$/g, '').trim(); cmChar = nm ? [nm, nm] : null; }
+    if (RP_ENTER_RE.test(ns) && cmChar && cmChar[1]) {
+      if (pending) setMeta('pending_' + uid + '_' + sid, '');
+      learnUtterance(uid, text, tokens, sid);
+      bumpMetaCounter('total_utterances_' + uid, 1);
+      setMeta('rpOn_' + uid, '1');
+      setMeta('rpChar_' + uid, cmChar[1]);
+      return { reply: pick(pack.rpEnter).replace(/\{char\}/g, cmChar[1]).replace(/\{scene\}/g, pick(pack.rpScenePlaces)), thought: reflectIfDue(uid) };
+    }
+    if (rpOn && !RP_THREAT_RE.test(ns) && (INTIMATE_RE.test(ns) || LOVE_CONFESS_RE.test(ns) || LOVE_BEG_RE.test(ns) || FOREVER_RE.test(ns) || DEPEND_RE.test(ns) || RP_ROMANCE_RE.test(ns))) {
+      if (pending) setMeta('pending_' + uid + '_' + sid, '');
+      learnUtterance(uid, text, tokens, sid);
+      bumpMetaCounter('total_utterances_' + uid, 1);
+      const rpChar = getMeta('rpChar_' + uid, '') || '角色';
+      return { reply: pick(pack.rpScene).replace(/\{char\}/g, rpChar).replace(/\{scene\}/g, pick(pack.rpScenePlaces)), thought: reflectIfDue(uid) };
+    }
+    if (rpOn && !/[?？]/.test(ns)) {
+      if (pending) setMeta('pending_' + uid + '_' + sid, '');
+      learnUtterance(uid, text, tokens, sid);
+      bumpMetaCounter('total_utterances_' + uid, 1);
+      const rpChar = getMeta('rpChar_' + uid, '') || '角色';
+      const rpTopic = (tokens.find(t => (t.length >= 2 && !/^[a-z0-9]+$/.test(t) && !STOPWORDS.has(t)) || (/^[a-z]{3,}$/.test(t) && !STOPWORDS.has(t) && !EN_FUNC_RE.test(t))) || '故事').slice(0, 12);
+      return { reply: pick(pack.rpTalk).replace(/\{char\}/g, rpChar).replace(/\{topic\}/g, rpTopic), thought: reflectIfDue(uid) };
+    }
+    if (!rpOn && RP_ENTER_RE.test(ns)) {
+      if (pending) setMeta('pending_' + uid + '_' + sid, '');
+      learnUtterance(uid, text, tokens, sid);
+      bumpMetaCounter('total_utterances_' + uid, 1);
+      return { reply: pick(pack.rpAskChar), thought: reflectIfDue(uid) };
+    }
   }
   if (getMeta('loveMode_' + uid, '')) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
