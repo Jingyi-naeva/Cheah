@@ -20,14 +20,22 @@ mind.respond('今天天气真好，我很开心', 's1', 0);
 
 const HONEST_RE = /(不会|不知道|答不上来|空白|不太确定|不确定|编)/;
 const r4 = mind.respond('1加1等于几？', 's1', 0);
-assert(HONEST_RE.test(r4.reply), '未知问题应诚实承认不编造, got: ' + r4.reply);
+assert(r4.reply.includes('2'), '1加1应算出2（第68阶段升级：旧未知样本现在会算了）, got: ' + r4.reply);
 
-const r5 = mind.respond('1加1等于2', 's1', 0);
-assert(r5.reply.includes('学会'), '紧随其后的答案应被学会, got: ' + r5.reply);
-assert(r5.reply.includes('1加1等于几'), '学会提示应引用原问句而非拆散的词, got: ' + r5.reply);
+// 第68阶段修复：全角问号算式 + 教学语句不被算术通道劫持
+const r4b = mind.respond('1+1=？', 's1m', 68001);
+assert(r4b.reply.includes('2'), '全角问号「1+1=？」应算出2（第68阶段修复）, got: ' + r4b.reply);
+const r4c = mind.respond('1加1等于2', 's1t', 0);
+assert(!r4c.reply.includes('直接算好'), '教学语句「X等于Y」不应被算术通道劫持, got: ' + r4c.reply);
 
-const r6 = mind.respond('1加1等于几？', 's2', 0);
-assert(r6.reply === '1加1等于2', '别的会话也应能问到, got: ' + r6.reply);
+const r5 = mind.respond('回声是怎么产生的？', 's1', 0);
+assert(HONEST_RE.test(r5.reply), '未知问题应诚实承认不会, got: ' + r5.reply);
+const r5b = mind.respond('是声音遇到障碍物反射回来的', 's1', 0);
+assert(r5b.reply.includes('学会'), '紧随其后的答案应被学会, got: ' + r5b.reply);
+assert(r5b.reply.includes('回声是怎么产生的'), '学会提示应引用原问句而非拆散的词, got: ' + r5b.reply);
+
+const r6 = mind.respond('回声是怎么产生的？', 's2', 0);
+assert(r6.reply === '是声音遇到障碍物反射回来的', '别的会话也应能问到, got: ' + r6.reply);
 
 mind.respond('我很难过很伤心', 's2', 0);
 
@@ -672,6 +680,8 @@ const m68i = mind.respond('你数学学了多少', 'm68i', 68009).reply;
 assert(m68i.includes('数学') && /\d+/.test(m68i), '应报告数学自习进度, got: ' + m68i);
 const m68j = mind.respond('sqrt(144)等于多少', 'm68j', 68010).reply;
 assert(m68j.includes('12'), 'sqrt(144) 应算出 12, got: ' + m68j);
+const m68k = mind.respond('1+1=？', 'm68k', 68011).reply;
+assert(m68k.includes('2') && !m68k.includes('？') || /1\+1/.test(m68k), '1+1=？ 应算出 2, got: ' + m68k);
 const s68 = mind.stats(68009);
 assert(s68.math && s68.math.total >= 200, 'stats 应含数学课程库(>=200课), got: ' + JSON.stringify(s68.math));
 

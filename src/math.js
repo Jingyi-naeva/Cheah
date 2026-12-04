@@ -131,6 +131,7 @@ function evaluate(expr) {
 function calcQuery(ns) {
   let s = String(ns || '').trim();
   if (!s) return null;
+  s = s.replace(/？/g, '?').replace(/！/g, '!').replace(/？/g, '?').replace(/！/g, '!');
   const hasFn = /的平方|的立方|的平方根|的立方根|的阶乘|开平方|开方|平方根|立方根|sqrt|√|阶乘|factorial|\b(log|ln|exp|sin|cos|tan)\b/i.test(s);
   if (!/[0-9]/.test(s) && !hasFn) return null;
 
@@ -148,10 +149,11 @@ function calcQuery(ns) {
   s = s.replace(/([0-9.]+)\s*%\s*(?:of\s*)?(?:的)?\s*([0-9.]+)/gi, '($1/100)*$2');
   const opBetween = /([0-9)%!])\s*[+\-*/^%]\s*[0-9(]/.test(s);
   if (!opBetween && !/(sqrt|cbrt|pi|log|ln|exp|sin|cos|tan|abs|min|max|round|floor|ceil)/i.test(s) && !/\d\s*!/.test(s)) return null;
-  const askCue = /等于几|等于多少|是多少|等于几多|结果|=?\s*\?|what|calculate|compute|solve|answer|求|算/i.test(s);
+  const askCue = /等于几|等于多少|等于啥|是多少|结果|=?\s*\?|what|calculate|compute|solve|answer|求|算/i.test(s);
+  if (!askCue && /等于|是/.test(s)) return null;
   if (!askCue && s.length > 16) return null;
   s = s.replace(/(求|算|计算)(?=[0-9\(（√s])/g, ' ');
-  s = s.replace(/(等于几|等于多少|是多少|等于几多|等于啥|结果是多少|结果|=?\s*\?|what is|what's|whats|calculate|compute|solve|answer|tell me|什么是|啥是|什么叫做|解释一下|介绍一下|please)/gi, ' ');
+  s = s.replace(/(等于几|等于多少|等于|是多少|等于几多|等于啥|结果是多少|结果|=?\s*\?|what is|what's|whats|calculate|compute|solve|answer|tell me|什么是|啥是|什么叫做|解释一下|介绍一下|please)/gi, ' ');
   s = s.replace(/=\s*$/g, '').replace(/^[\s=:，,]+/, '').trim();
   if (!s) return null;
   if (!/^[\s0-9a-z+\-*/^%().,!]+$/i.test(s)) return null;
