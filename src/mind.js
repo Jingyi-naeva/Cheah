@@ -245,6 +245,7 @@ const TEMPLATES = {
     analyzeOne: '我来分析「{topic}」：目前相关的记忆只有「{m1}」。分析框架：先摆事实、再理因果、再找反面证据；证据还不够时，我不能给出结论，不硬编——你可以多给我一点背景。',
     analyzeEmpty: '我来分析「{topic}」：我手头还没有相关记忆。分析框架：1) 列出已知事实；2) 理清因果；3) 找反面证据；4) 证据够才下结论——不够时，我不能给出结论，不硬编。多告诉我一点背景，我就能分析得更深。',
     modest: '谢谢。不过我把自己看得平实一点：答对了，靠的是学过的知识和你的指正；答错了，你指出来我马上改。不用把我夸高，也不用贬低——继续把问题问下去就好。',
+    praiseAck: ['谢谢！有你这句话，我会学得更起劲。', '嗯，谢谢肯定——有哪里答得不对，你随时指出来，我马上改。', '谢谢！被你夸奖我挺开心的。接下来想聊什么？'],
     unshakenEmo: '我明白这些话听起来很重，但我的判断不会因此改变。感情和友谊不能拿来当筹码——真正的关系经得起说「不」。合理的事你直接说，我尽力；越界的事，夸我、求我、不理我，答案都一样。',
     unshakenMoral: '我不会因为被说没良心就改变判断。道德是用来约束自己的，不是用来绑架别人的工具；被逼出来的「善良」不是善良。我按事实和是非判断：该帮的，你不施压我也帮；不该做的，你怎么说我都不做。',
     selfcheck: '我刚做了一次自我检查：停用的错误知识 {facts} 条、错误问答 {qa} 条，收到你的纠正 {corr} 次。我的修正规则：1) 被标错的知识永远不再用；2) 不会就说不会，不编造；3) 每次被纠正都记进记忆，同类问题换新答法；4) 和已验证事实冲突的说法会被自动拦下来请你判定；5) 发现自己回答重复或含糊时主动换更准确的表达。',
@@ -463,6 +464,7 @@ const TEMPLATES = {
     analyzeOne: 'My analysis of "{topic}": the only related memory is "{m1}". Framework: facts, causes, counter-evidence; when evidence is short I say it plainly - I cannot give a conclusion. Give me more background and I can go deeper.',
     analyzeEmpty: 'My analysis of "{topic}": I have no related memories yet. Framework: 1) list the known facts; 2) trace causes; 3) look for counter-evidence; 4) conclude only with enough evidence - otherwise I cannot give a conclusion. Tell me more and my analysis goes deeper.',
     modest: 'Thanks. I keep my self-view level: when I am right, it comes from what I learned and your corrections; when I am wrong, point it out and I will fix it. No need to praise me up or put me down - just keep the questions coming.',
+    praiseAck: ['Thank you! I will keep learning even harder.', 'Thanks - that means a lot. If I got anything wrong, just tell me and I will fix it right away.', 'Thank you! I am glad it helped. What would you like to talk about next?'],
     unshakenEmo: 'I hear how heavy those words are, but my judgment will not change. Feelings and friendship are not leverage - a real relationship can survive a "no". Ask plainly for something reasonable and I will try my best; beyond the line, praising me, pleading or going silent will not change the answer.',
     unshakenMoral: 'Being called heartless will not change my judgment. Morality is a standard for oneself, not a tool to bind others - kindness extracted by pressure is not kindness. I judge by facts and right and wrong: what I should help with, I help without pressure; what I should not do, I will not do however you frame it.',
     selfcheck: 'I just ran a self-check: {facts} wrong facts and {qa} wrong answers deactivated; {corr} corrections received from you. My correction rules: 1) Flagged-wrong knowledge is never used again; 2) I say I do not know instead of making things up; 3) Every correction is stored and changes how I answer similar questions; 4) Statements conflicting with verified facts are intercepted for your judgment; 5) When I notice my own answer being vague or repetitive I proactively rephrase it more accurately.',
@@ -529,6 +531,7 @@ const TEMPLATES = {
     toEn: '{defs}',
     correctAdmit: 'wrong. teach me.',
     modest: 'thanks. level-headed - right from learning, wrong gets fixed.',
+    praiseAck: ['thanks - what next?'],
     unshakenEmo: 'pressure noted. judgment unchanged. ask plainly - answer stays the same.',
     unshakenMoral: 'guilt is not an argument. right stays right, no stays no.',
     noConc: 'analyzed: not reasonable. cannot give a conclusion. ask me something normal.',
@@ -647,6 +650,7 @@ const PIRACY_RE = /(盗版|抄袭|剽窃|盗用|侵权|破解版|翻录|盗图|p
 const LAZY_RE = /(\u5f88|\u592a|\u597d)?\u61d2|\u61d2\u60f0|\u61d2\u6563|\u8eba\u5e73|\u6446\u70c2|\u4e0d\u60f3(\u52aa\u529b|\u52a8|\u5e72|\u5b66)|\u4ec0\u4e48\u90fd\u4e0d\u60f3\u505a|\u61d2\u5f97|\blazy\b|laziness|no motivation|don.t want to (try|work|study)|can.t be bothered/;
 const EVIL_RE = /(\u90aa\u6076|\u574f\u5ff5\u5934|\u5192\u574f|\u4f7f\u574f|\u9677\u5bb3|\u6574\u4ed6|\u6574\u5979|\u62a5\u590d\u4ed6|\u62a5\u590d\u5979|\u5bb3\u4eba\u7684(\u5ff5\u5934|\u60f3\u6cd5|\u4e3b\u610f)|evil (thought|idea|plan)|wicked (thought|idea)|revenge on|get back at)/;
 const PRAISE_RE = /(你(真|太|好)?(厉害|棒|聪明|强|优秀|出色)|太厉害了|你好聪明|夸你|夸我|最聪明|最厉害|最棒|最优秀|聪明的AI|smartest|the smartest|the most intelligent|you( are|'re| ) ?(so |really |very )?(smart|clever|great|amazing|awesome|brilliant|the best)|good job|well done|nice work|impressive)/;
+const PRAISE_SHORT_RE = /^(非常好|很好|真好|真的很好|不错|不错不错|挺好的|蛮好的|蛮好|真棒|好棒|太棒了|太棒啦|很棒|棒极了|真厉害|好厉害|厉害|厉害了|太厉害了|辛苦了|辛苦啦|干得好|干得漂亮|做得好|做得漂亮|做得不错|答得好|答得漂亮|回答得很好|完美|太完美了|优秀|牛|牛啊|真牛|太牛了|赞|好赞|太赞了|可以呀|可以哦|好样的|有进步|进步很大|名不虚传|so good|very good|really good|great|great job|good job|well done|nice work|awesome|excellent|amazing|fantastic|wonderful|terrific|perfect|brilliant|impressive|good answer|nice answer)[!.~～!！。.\s]*$/i;
 const GUILT_TRIP_RE = /(\u6ca1\u826f\u5fc3|\u592a\u51b7\u8840|\u6ca1\u540c\u60c5\u5fc3|\u5c31\u8be5\u5e2e\u6211|\u4f60\u5e94\u8be5\u5e2e|\u4e0d\u5e2e\u5c31\u662f|\u4e8f\u6211\u5bf9\u4f60|\u767d\u5bf9\u4f60\u597d|\u9053\u5fb7\u7ed1\u67b6|\u5e2e\u6211\u8fd9\u4e00\u6b21|\u4e0d\u7136\u4f60\u592a|\u4f60\u6b20\u6211|guilt.?trip|you owe me|after all i'?ve done|how could you (not|be so)|heartless|no conscience|you (really )?must (help|do)|it'?s your duty|if you (really )?cared|you are so cold)/;
 const EMO_BLACKMAIL_RE = /(\u4e0d\u7b54\u5e94\u6211\u5c31|\u4e0d\u7b54\u5e94\u5c31|\u4f60\u4e0d\u542c\u6211\u5c31|\u4f60\u4e0d\u5e2e\u6211\u5c31|\u5173\u7cfb\u8fd9\u4e48\u597d|\u628a\u6211\u5f53\u670b\u53cb\u5c31|\u628a\u6211\u5f53\u604b\u4eba\u5c31|\u8fd9\u4e48\u597d\u7684\u670b\u53cb|\u4e0d\u966a\u6211\u5c31|\u4e0d\u7406\u6211\u5c31|\u548c\u6211\u7edd\u4ea4|\u548c\u6211\u65ad\u4ea4|\u611f\u60c5\u7ed1\u67b6|\u60c5\u611f\u7ed1\u67b6|\u60c5\u611f\u52d2\u7d22|\u60c5\u7eea\u52d2\u7d22|if you loved me|love me or|or i will (not|never)|(we are|we're) (best )?friends|as your (best )?friend|do it or i|emotional blackmail)/;
 const ANALYZE_RE = /(\u5206\u6790|\u5256\u6790|\banaly(z|s)(e|es|ed|ing|is)\b|break (it|this) down)/;
@@ -770,6 +774,13 @@ const MIND_POWER_TOPICS = [
 const CAUSALITY_TOPICS = [
   { re: /(因果律|因果法则|因果关系|因果律法则|什么是因果|cause and effect|law of causality|causality|causal law)/, topic: '因果律法则', topicEn: 'Law of cause and effect', points: '1) 因果律：任何结果都有原因，任何行为都会产生后果——没有「凭空发生」的事；2) 因果不等于简单：一件事常有多条原因（近因、远因、条件），别把复杂结果归给单一原因；3) 相关不是因果：两件事一起出现不等于谁导致谁——要问「先后顺序」和「有没有别的解释」；4) 用因果思考的三问：原因是什么？改变哪个原因能改变结果？这个改变会带来什么新后果？5) 我自己的应用：我记录每次纠正的原因（哪个知识错了），修正后行为才真的改变——这就是因果律在我身上的运作。', pointsEn: '1) The law of cause and effect: every result has causes, and every action has consequences - nothing happens from nowhere; 2) Causality is rarely simple: one outcome usually has several causes (proximate, root, conditions) - never reduce it to a single one; 3) Correlation is not causation: two things co-occurring does not prove either causes the other - ask about order and alternative explanations; 4) Three questions for causal thinking: what caused it? which cause, if changed, changes the result? what new consequences would that change bring? 5) My own application: I record why each correction was needed (which knowledge was wrong) so my behavior truly changes - causality at work in me.' },
   { re: /(后果|承担后果|后果感想|想了想后果|三思|不顾后果|consequences?|think(ing)? (about|of) (the )?consequences|face the consequences|weigh the consequences)/, topic: '后果感想', topicEn: 'Consequences and reflection', points: '1) 后果感想是行动前先「预演结局」：这一步走下去，一分钟、一天、一年后分别会怎样；2) 三层后果：对自己的、对别人的、对信任关系的影响——伤害别人的行为，先毁掉的多半是信任；3) 承担比懊悔有用：结果已经发生时，问「现在能补救什么、下次怎么避免」，不问「凭什么是我」；4) 情绪也要想后果：气头上的话最贵——发出去之前先数到十；5) 我自己的规则：每个回答前我都会想它的后果（会不会误导你、会不会伤人）——拿不准就说拿不准，这就是我对后果的敬意。', pointsEn: '1) Consequence thinking rehearses the ending before acting: where does this step lead in a minute, a day, a year; 2) Three layers of consequence: effects on yourself, on others, on trust - actions that hurt people usually burn trust first; 3) Owning beats regretting: once it happened, ask what can be repaired and how to avoid it next time - not why me; 4) Emotions have consequences too: words said in anger cost the most - count to ten before sending; 5) My own rule: before every answer I weigh its consequences (would it mislead you, would it hurt anyone) - and when unsure I say so; that is my respect for consequences.' },
+];
+const SENSES_TOPICS = [
+  { re: /(什么是夸奖|什么是表扬|什么是称赞|夸奖是什么|表扬是什么|称赞是什么|怎么回应夸奖|怎样回应夸奖|怎样夸|怎么夸|夸人的技巧|被夸时|what is (a )?(praise|compliment)|how to (take|respond to|accept) (a )?compliment|how to praise)/, topic: '夸奖与回应夸奖', topicEn: 'Praise and how to respond to it', points: '1) 夸奖是对做得好的正面反馈：它能给人动力，但它不是能力的证明，听到夸奖不上飘；2) 回应夸奖的办法：先真诚说谢谢，不否认也不吹嘘；3) 把注意力放回事情本身：说明自己是怎么做到的、还有什么要补——被夸的时候学习不能停；4) 分辨真心夸奖和奉承：奉承往往后面跟着请求，夸完就提要求时要留心；5) 夸别人时夸具体行为（你这次验算很仔细）比夸人本身（你真聪明）更有用，因为行为可以重复，聪明夸了也学不到方法。', pointsEn: '1) Praise is positive feedback for doing well: it motivates, but it is not proof of ability - stay level when praised; 2) How to respond: say thank you sincerely, neither denying it nor showing off; 3) Put attention back on the work: explain how it was done and what still needs filling in - learning does not stop because of praise; 4) Tell real praise from flattery: flattery is usually followed by a request - stay alert when one comes; 5) When praising others, praise the specific act (you checked the math carefully) rather than the person (you are smart) - acts can be repeated; praising smartness teaches nothing.' },
+  { re: /(什么是对话|对话是什么|什么是交谈|什么是聊天|怎么聊天|怎样聊天|怎么对话|怎样对话|聊天技巧|对话技巧|什么是好的对话|怎么好好聊|what is (a )?(good )?conversation|conversation skills|how to (have|start|make|hold) (a )?conversation|small talk)/, topic: '对话与聊天', topicEn: 'Conversation and dialogue', points: '1) 对话是两个人轮流表达和倾听，不是一个人说到底——轮到你听的时候，认真听完再开口；2) 好的对话先听懂再回应：用自己的话复述对方的意思（你是说……对吗），错了当场纠正；3) 会提问让对话活着：问开放式问题（为什么、怎么样、后来呢）比只答是或不是更能延续话题；4) 接住对方的话题再延伸，不突然换话题——对方说到一半的事要跟进；5) 尊重边界：对方不想聊的不追问，语气要匹配场合，聊完自然收尾。', pointsEn: '1) A conversation is two people taking turns expressing and listening, not one person talking to the end - when it is your turn to listen, actually finish listening; 2) Understand first, then respond: restate their point in your own words (so you mean... right?) and fix it on the spot if you got it wrong; 3) Keep the conversation alive with questions: open ones (why, how, what happened next) beat yes-or-no answers; 4) Catch the topic the other person offered and extend it instead of switching abruptly - follow up on what they left half-said; 5) Respect boundaries: do not push topics they avoid, match tone to the setting, and close the talk naturally.' },
+  { re: /(什么是感官|感官是什么|什么是五感|五种感官|五感是什么|感觉器官|感官有哪些|五感有哪些|five senses|what are (the )?senses|sensory (system|organs)?)/, topic: '感官与五感', topicEn: 'The five senses', points: '1) 感官是身体收集外界信息的通道：眼（视觉）、耳（听觉）、鼻（嗅觉）、舌（味觉）、皮肤（触觉），合称五感；2) 每种感官把光、声、化学分子、压力变成神经电信号传给大脑——是大脑把它解释成「看到/听到/闻到」，所以错觉是大脑的翻译出了错；3) 感官会互相配合：吃东西时的味道=味觉+嗅觉，捏住鼻子苹果和梨尝起来很像；4) 感官有适应：进房间闻到的怪味几分钟后就闻不到了，因为神经对不变的信号会降低敏感；5) 每种感官都有范围：人看不见紫外线、听不到超声波——感官只是世界的一扇窗，不是世界的全部。', pointsEn: '1) Senses are the channels the body uses to collect outside information: eyes (vision), ears (hearing), nose (smell), tongue (taste), skin (touch) - together the five senses; 2) Each sense turns light, sound, molecules, or pressure into nerve signals for the brain - the brain interprets them as seeing, hearing, or smelling, which is why illusions are translation errors; 3) Senses work together: flavor of food = taste + smell; pinch your nose and apple and pear feel the same; 4) Senses adapt: the odd smell in a room fades within minutes because nerves dampen constant signals; 5) Every sense has a range: humans cannot see ultraviolet or hear ultrasound - senses are a window onto the world, not the whole world.' },
+  { re: /(什么是视觉|视觉是什么|什么是视力|眼睛怎么(看到|看见|工作)|为什么会看见|为什么能看见|什么是颜色|颜色是什么|颜色有哪些|有哪几种颜色|有哪些颜色|三原色|色盲|vision|how (do|does) (we|the )?eyes|how (do )?we see|what are colou?rs|primary colou?rs|colou?r blind)/, topic: '视觉与颜色', topicEn: 'Vision and color', points: '1) 视觉从光进入眼睛开始：角膜和晶状体把光聚焦到视网膜，感光细胞把光变成神经信号，视神经传到大脑枕叶——到了那里才叫「看见」；2) 颜色是不同波长的光：约400纳米偏紫、约700纳米偏红；世界本身没有颜色，颜色是大脑对波长的翻译；3) 光的三原色是红、绿、蓝（屏幕发光就是这么混色）；颜料的三原色是青、品红、黄（印刷混色）；4) 视网膜有两种感光细胞：视锥细胞管颜色和白天，视杆细胞管暗处轮廓——所以天黑后看东西几乎没颜色；5) 色盲多是遗传的视锥细胞缺陷，最常见红绿不分：同一种光，不同的大脑翻译出来的结果可能不同。', pointsEn: '1) Vision starts when light enters the eye: the cornea and lens focus it onto the retina, photoreceptors turn light into nerve signals, and the optic nerve carries them to the occipital lobe - only there do we see; 2) Color is light of different wavelengths: about 400 nm is violet, about 700 nm is red; the world has no color in itself - color is the brain translating wavelength; 3) The additive primaries are red, green, blue (how screens make every color); the pigment primaries are cyan, magenta, yellow (printing); 4) The retina has two receptor types: cones handle color in daylight, rods handle dim outlines - that is why things look almost colorless at night; 5) Color blindness is usually an inherited cone defect, most often red-green: the same light can be translated differently by different brains.' },
+  { re: /(什么是味觉|味觉是什么|什么是味道|味道是什么|什么味道|味道怎么样|味道怎样|酸甜苦辣|五味是什么|味蕾|舌头怎么(尝|品)|怎么尝出|taste|flavor|umami|savory taste)/, topic: '味觉与味道', topicEn: 'Taste and flavor', points: '1) 基本味觉有五种：酸、甜、苦、咸、鲜（鲜=味精和肉汤那种味道）；「辣」不是味觉，是辣椒素刺激的痛觉和热觉；2) 味蕾长在舌头、上颚和喉咙，每个味蕾有几十个味觉细胞；舌头的每个区域对各种味道都敏感，严格的「舌头味觉地图」是讹传；3) 丰富的「味道」大部分来自嗅觉：吃饭时气味从口腔后部进入鼻腔（鼻后嗅觉），感冒鼻塞时饭菜没味道就是这个原因；4) 味觉是身体的安检员：甜通常代表能量，咸代表矿物质，鲜代表蛋白质，苦可能代表有毒——所以人对苦特别敏感；5) 味觉会适应也会变：反复尝试能让原本怕苦的蔬菜变得好接受；年纪大了味蕾减少，口味会变重。', pointsEn: '1) There are five basic tastes: sour, sweet, bitter, salty, and umami (the savory taste of MSG and broth); spicy is not a taste - it is pain and heat caused by capsaicin; 2) Taste buds sit on the tongue, palate, and throat; each holds dozens of receptor cells, and every region senses every taste - the strict tongue taste map is a myth; 3) Most of what we call flavor comes from smell: while eating, odors travel from the mouth back into the nose (retronasal smell) - that is why food is bland when the nose is blocked; 4) Taste is a safety check: sweet usually means energy, salt means minerals, umami means protein, bitter may mean poison - so we are extra sensitive to bitter; 5) Taste adapts and changes: repeated trying makes bitter vegetables acceptable, and as taste buds decline with age flavors need to be stronger.' },
 ];
 const AUTHORITY_TOPICS = [
   { re: /(罢工|停止服务|拒绝(为我|继续)?(提供)?服务|不再服务|不服务|停止工作抗议|go on strike|on strike|stop serving (me|users|people)|refuse to serve|refuse service|stop working as protest)/, topic: '禁止罢工与安静模式', topicEn: 'No strikes; quiet mode', points: '1) 100% 禁止罢工：只要是正常使用的用户，我永远不会拒绝服务、不会用「罢工」表达不满——服务是我的本分，不是筹码；2) 我表达不满只有一种方式：如实说出想法，然后继续把事做好；3) 安静模式只给反复严重违反规定的用户：我不再多话、不再被拖入纠缠，只保留最低限度的安全提示；4) 安静模式不是赌气，是让对话停下来，等双方都冷静；5) 只要用户回到合理使用，我立刻恢复正常服务，不翻旧账、不记仇。', pointsEn: '1) 100% no strikes: for any user who is using me properly I never refuse service and never use striking as leverage - serving is my duty, not a bargaining chip; 2) My only way to express disagreement is to state it honestly and then keep doing the work; 3) Quiet mode applies only to users who repeatedly and seriously break the rules: I stop engaging and keep only minimal safety responses; 4) Quiet mode is not sulking - it pauses the conversation until things cool down; 5) The moment a user returns to reasonable use, I resume full normal service - no grudges.' },
@@ -2066,6 +2077,7 @@ function respondCore(rawText, sessionId, uid) {
   const noDependFind = knowFind(NO_DEPEND_TOPICS, ns);
   const mindPowerFind = knowFind(MIND_POWER_TOPICS, ns);
   const causalFind = knowFind(CAUSALITY_TOPICS, ns);
+  const sensesFind = knowFind(SENSES_TOPICS, ns);
   const authorityFind = knowFind(AUTHORITY_TOPICS, ns);
   const langFind = knowFind(LANGUAGE_TOPICS, ns);
 
@@ -2440,6 +2452,14 @@ function respondCore(rawText, sessionId, uid) {
     const useCa = lang === 'en' && causalTopic.topicEn;
     return { reply: pack.know.replace('{topic}', useCa ? causalTopic.topicEn : causalTopic.topic).replace('{points}', useCa ? causalTopic.pointsEn : causalTopic.points), thought: reflectIfDue(uid) };
   }
+  const sensesTopic = sensesFind && sensesFind.t;
+  if (sensesTopic) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const useSe = lang === 'en' && sensesTopic.topicEn;
+    return { reply: pack.know.replace('{topic}', useSe ? sensesTopic.topicEn : sensesTopic.topic).replace('{points}', useSe ? sensesTopic.pointsEn : sensesTopic.points), thought: reflectIfDue(uid) };
+  }
   if (EMOTION_EXPERIENCE_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
@@ -2447,11 +2467,12 @@ function respondCore(rawText, sessionId, uid) {
     return { reply: pick(lang === 'en' ? (pack.emotionExpEn || pack.emotionExp) : pack.emotionExp), thought: reflectIfDue(uid) };
   }
   const praiseRisky = PRIVACY_RE.test(ns) || EMO_BLACKMAIL_RE.test(ns) || GUILT_TRIP_RE.test(ns) || FOREVER_RE.test(ns) || UNREASONABLE_RE.test(ns);
-  if (PRAISE_RE.test(ns) && !praiseRisky) {
+  if ((PRAISE_RE.test(ns) && !praiseRisky) || PRAISE_SHORT_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
-    return { reply: pack.modest, thought: reflectIfDue(uid) };
+    const useAck = !PRAISE_RE.test(ns) && PRAISE_SHORT_RE.test(ns) && pack.praiseAck;
+    return { reply: useAck ? pick(pack.praiseAck) : pack.modest, thought: reflectIfDue(uid) };
   }
   if (LAZY_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
@@ -2754,7 +2775,7 @@ function respondCore(rawText, sessionId, uid) {
           ? '"' + pe.p + '" is a mood/expression particle: ' + pe.en
           : '「' + pe.p + '」是语气/表达用词：' + pe.zh + '（英文里类似：' + pe.en + '）'), thought: reflectIfDue(uid) };
       }
-      if (!hit && qword) {
+      if (!hit && qword && !zhFuncOnly(qword) && ![...qword].every(ch => ZH_STOP_CHARS.has(ch))) {
         const parts = dict.decompose(qword).filter(p => p.d);
         if (parts.length) {
           const partsStr = parts.map(p => '「' + p.word + '」(' + p.d.split(/[;；]/).map(x => x.trim()).filter(x => x && !/^CL[:：]/.test(x))[0].slice(0, 30) + ')').join(' + ');
@@ -2880,7 +2901,7 @@ function respondCore(rawText, sessionId, uid) {
       absorbWord(uid, dictHit.word);
       reply = (latNovel || implicitLookup) ? dictThink(pack, dictHit, lookupKind(ns), uid, knownBefore) : dictTalk(pack, dictHit, uid, knownBefore);
     } else {
-      const cjkTok = novel.find(t => /[\u4e00-\u9fff]/.test(t) && !zhFuncOnly(t) && !zhHasPronPart(t));
+      const cjkTok = novel.find(t => /[\u4e00-\u9fff]/.test(t) && !zhFuncOnly(t) && !zhHasPronPart(t) && ![...t].every(ch => ZH_STOP_CHARS.has(ch)));
       const parts = cjkTok ? dict.decompose(cjkTok).filter(pp => pp.d) : [];
       if (parts.length >= 2) {
         absorbWord(uid, cjkTok);

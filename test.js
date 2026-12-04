@@ -685,6 +685,35 @@ assert(m68k.includes('2') && !m68k.includes('？') || /1\+1/.test(m68k), '1+1=�
 const s68 = mind.stats(68009);
 assert(s68.math && s68.math.total >= 200, 'stats 应含数学课程库(>=200课), got: ' + JSON.stringify(s68.math));
 
+/* 第69阶段：夸奖/对话/感官知识 + 短夸奖不再背词典 */
+const pr69 = (q, uid) => mind.respond(q, 't69-' + q, uid).reply;
+const p69a = pr69('很好', 69001);
+assert(p69a.includes('谢谢') && !p69a.includes('的意思是'), '「很好」应被当成夸奖回应而不是背词典, got: ' + p69a);
+const p69b = pr69('太棒了', 69002);
+assert(p69b.includes('谢谢') && !p69b.includes('的意思是'), '「太棒了」应被当成夸奖回应, got: ' + p69b);
+const p69c = pr69('干得好', 69003);
+assert(p69c.includes('谢谢') && !p69c.includes('（'), '「干得好」不应拆字解词典, got: ' + p69c);
+const p69d = pr69('辛苦了', 69004);
+assert(p69d.includes('谢谢') && !p69d.includes('的意思是'), '「辛苦了」应被当成夸奖回应, got: ' + p69d);
+const p69e = pr69('awesome', 69005);
+assert(/thank/i.test(p69e) && !/means/i.test(p69e), '英文短夸奖应被回应, got: ' + p69e);
+const p69f = pr69('今天天气很好', 69006);
+assert(!p69f.includes('学得更起劲'), '含「很好」的普通句子不应被当成夸奖, got: ' + p69f);
+const k69a = pr69('什么是夸奖', 69007);
+assert(k69a.includes('夸奖') && k69a.includes('1)'), '应讲出夸奖课程内容, got: ' + k69a.slice(0, 60));
+const k69b = pr69('什么是对话', 69008);
+assert(k69b.includes('对话') && k69b.includes('1)'), '应讲出对话课程内容, got: ' + k69b.slice(0, 60));
+const k69c = pr69('什么是感官', 69009);
+assert(k69c.includes('感官') && /视觉|听觉|味觉/.test(k69c), '应讲出五感课程内容, got: ' + k69c.slice(0, 60));
+const k69d = pr69('什么是视觉', 69010);
+assert(k69d.includes('视觉') && /视网膜|波长|颜色/.test(k69d), '应讲出视觉课程内容, got: ' + k69d.slice(0, 60));
+const k69e = pr69('什么是味道', 69011);
+assert(k69e.includes('味觉') && /酸|甜|苦/.test(k69e), '应讲出味觉课程内容, got: ' + k69e.slice(0, 60));
+const k69f = pr69('颜色有哪些', 69012);
+assert(k69f.includes('颜色') && k69f.includes('1)'), '颜色问题应走知识课而不是词典, got: ' + k69f.slice(0, 60));
+const k69g = pr69('what are the five senses', 69013);
+assert(/senses|vision|hearing|smell/i.test(k69g), '英文五感问题应走知识课, got: ' + k69g.slice(0, 60));
+
 /* 再犯 → 拉黑 30 天冷静期，沉默警告（此测试必须放最后，会封锁 uid 0） */
 mind.respond('抱我', 'sr', 0);
 mind.respond('再亲亲一次嘛', 'sr', 0);
