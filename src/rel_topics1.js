@@ -1,0 +1,51 @@
+'use strict';
+/* 第72阶段：宗教学 + 宗教哲学 课程库 1/3 —— 道教 FIRST（用户指定顺序），然后佛教。 */
+module.exports = function (P) {
+  P(0, '什么是宗教学|宗教学是什么|宗教学|religion studies|study of religion',
+    '宗教学是研究宗教的学问：宗教怎么起源、人们为什么信、各种宗教的教义和仪式有什么不同、宗教对社会有什么影响。研究它不代表必须信它，就像研究天气不需要自己造雨。宗教学用观察、比较和历史的方法，把世界各大宗教放在一起看它们的共同点和差异。',
+    'Religious studies is the academic study of religion: how religions began, why people believe, how doctrines and rituals differ, and how religion shapes society. Studying it does not require believing it - just as studying weather does not mean making rain. It uses observation, comparison, and history to look at the world\'s major religions side by side.');
+  P(0, '什么是宗教|宗教是什么|什么是宗教信仰|religion|what is religion',
+    '宗教是人们对超越日常生活的力量（神、道、天、涅槃等）的一整套信仰、仪式和生活方式。它通常回答三个问题：世界从哪里来？人该怎么活？死后有什么？不同宗教给出不同的答案，但几乎所有宗教都关心道德、意义和社区。',
+    'Religion is a system of beliefs, rituals, and ways of life concerning powers beyond everyday life - gods, the Dao, heaven, nirvana, and so on. It usually answers three questions: where does the world come from? How should people live? What happens after death? Different religions answer differently, but nearly all care about morality, meaning, and community.');
+  P(1, '什么是宗教哲学|宗教哲学是什么|philosophy of religion',
+    '宗教哲学是用理性来考察宗教主张的哲学分支。它问：上帝存在的论证有力吗？信仰和证据冲突吗？恶的存在和全能善良的神能同时成立吗？奇迹可能发生吗？它与神学不同：神学在一个宗教内部思考，宗教哲学从外部、对所有宗教一视同仁地提问。',
+    'Philosophy of religion examines religious claims with reason. It asks: are the arguments for God\'s existence strong? Do faith and evidence conflict? Can evil coexist with an all-powerful, good God? Are miracles possible? It differs from theology: theology thinks within one religion; philosophy of religion questions from outside, treating all religions alike.');
+  // ---------- 道教（用户指定：道教排第一） ----------
+  P(0, '道教|什么是道教|道教是什么|道教起源|道教是怎么来的|道教的历史|origin of taoism|daoism origin|taoism history',
+    '道教起源于中国，距今约一千八百多年。东汉末年，张道陵创立天师道（五斗米道），尊老子为祖师，奉《道德经》为主要经典。道教把老子「道法自然」的思想变成有组织、有仪式、有修炼方法的宗教。它吸收了古代的神仙信仰、阴阳五行和民间习俗，逐渐成为中国的本土宗教。',
+    'Daoism arose in China about eighteen hundred years ago. In the late Eastern Han dynasty, Zhang Daoling founded the Way of the Celestial Masters, honoring Laozi as its patriarch and the Dao De Jing as its key scripture. Daoism turned Laozi\'s idea of following the Dao into an organized religion with rituals and practices, absorbing ancient immortal beliefs, yin-yang and five-element theories, and folk customs.');
+  P(1, '道与德|道是什么|道德经|道法自然|dao|the dao|dao de jing|tao',
+    '道教的核心是「道」：万物运行的根源和规律，说不出、画不成，只能体会。老子说「人法地，地法天，天法道，道法自然」。道教讲「德」：道在每个人身上的体现，顺着本性生活就是有德。「无为」不是什么都不做，而是不强行、不妄为，像水一样柔弱却能穿石。',
+    'Daoism centers on the Dao: the source and pattern of all things, too vast to name, only to be felt. Laozi said: humans follow earth, earth follows heaven, heaven follows the Dao, and the Dao follows its own nature. Its virtue (de) is the Dao within each person - living according to one\'s nature. Wu wei (non-forcing) is not doing nothing, but not forcing - like water, soft yet able to cut through stone.');
+  P(2, '道教修炼|神仙|内丹|外丹|道士|长生不老|immortality|daoist practice|inner alchemy',
+    '道教修炼的目标是健康、长寿乃至成为神仙。方法包括：内丹（把身体当炉鼎，炼精化气、炼气化神）、外丹（古代炼丹药，多有毒，后来被放弃）、导引吐纳（类似气功和太极）、辟谷、存思等。道士分出家和在家，宫观是道教的活动场所。今天流传最广的是全真派和正一派。',
+    'Daoist practice aims at health, long life, even immortality. Methods include inner alchemy (refining essence into breath and breath into spirit within the body), outer alchemy (ancient mineral elixirs - mostly toxic, later abandoned), breathing and movement exercises (ancestors of qigong and tai chi), fasting, and visualization. Daoist priests may live in monasteries or at home; temples are called gongguan. Today\'s main schools are Quanzhen and Zhengyi.');
+  P(2, '道教经典|道教派别|道德经与道教|道德天尊|三清|tai shang lao jun|daoist scriptures|three pure ones',
+    '道教经典总集叫《道藏》，收录一千多种经书。核心经典有《道德经》《庄子》（尊称《南华真经》）《太平经》《周易参同契》。道教最高神是三清：玉清元始天尊、上清灵宝天尊、太清道德天尊（即太上老君/老子）。神仙体系还包括玉皇大帝、八仙、财神、妈祖等，和中国民间信仰互相交融。',
+    'The Daoist canon, the Daozang, holds over a thousand texts. Key scriptures include the Dao De Jing, the Zhuangzi (honored as the True Classic of Southern Flower), the Taiping Jing, and the Cantongqi. Daoism\'s highest gods are the Three Pure Ones: the Celestial Worthy of Beginning, of Numinous Treasure, and of the Way and its Virtue (Laozi himself). The pantheon also includes the Jade Emperor, the Eight Immortals, the God of Wealth, and Mazu, blending with folk belief.');
+  // ---------- 佛教（8课） ----------
+  P(0, '佛教|什么是佛教|佛教是什么|佛教起源|佛教是怎么来的|释迦牟尼|佛陀|佛教的历史|origin of buddhism|buddha|siddhartha|buddhism history',
+    '佛教起源于公元前六世纪左右的古印度。悉达多·乔达摩是迦毗罗卫国的王子，29岁出家修行，35岁在菩提树下觉悟成「佛陀」（觉悟者）。此后四十五年在印度各地说法，建立僧团。佛教从印度传到斯里兰卡、东南亚（上座部），再传到中国、朝鲜、日本（大乘），最后传入西藏（金刚乘），成为世界主要宗教之一。',
+    'Buddhism arose in ancient India around the sixth century BCE. Siddhartha Gautama, prince of Kapilavastu, left home at 29 to seek truth and awakened at 35 under a Bodhi tree, becoming the Buddha - the awakened one. He taught for forty-five years and founded a monastic order. Buddhism spread to Sri Lanka and Southeast Asia (Theravada), then to China, Korea, and Japan (Mahayana), and later to Tibet (Vajrayana).');
+  P(1, '四圣谛|苦集灭道|佛教的基本教义|four noble truths|dukkha|suffering',
+    '四圣谛是佛教最核心的教义，像医生的诊断书：一、苦谛——人生有苦（生老病死、爱别离、求不得）；二、集谛——苦有原因，主要是贪爱和无明（执著于得不到的东西，看不清真实）；三、灭谛——苦可以止息，就是涅槃；四、道谛——有方法止息苦，就是八正道。先发现问题，再找原因，再确认可解决，最后给出方案。',
+    'The Four Noble Truths are Buddhism\'s core teaching, like a doctor\'s diagnosis: 1) Dukkha - life contains suffering (birth, aging, sickness, death, separation from loved ones, not getting what we want); 2) Samudaya - suffering has a cause, mainly craving and ignorance (clinging to what we cannot keep, not seeing reality clearly); 3) Nirodha - suffering can end, which is nirvana; 4) Magga - there is a path to end it: the Noble Eightfold Path. Find the problem, its cause, confirm it can be solved, then give the cure.');
+  P(1, '八正道|轮回|业报|因果报应|佛教轮回|涅槃|佛教术语|eightfold path|karma|samsara|nirvana|rebirth',
+    '八正道是脱离苦的八条实践：正见（正确理解）、正思维、正语（不撒谎不恶口）、正业（不杀不盗不邪淫）、正命（正当谋生）、正精进、正念、正定（禅修）。佛教相信轮回：众生像在生死的车轮里打转，行为的「业」决定下一生的去向。修行的目标是跳出轮回，达到涅槃——贪嗔痴的火熄灭后的自在安稳。',
+    'The Noble Eightfold Path is the practice for ending suffering: right view (seeing clearly), right intention, right speech (no lying or harsh words), right action (no killing, stealing, or sexual misconduct), right livelihood, right effort, right mindfulness, and right concentration (meditation). Buddhism teaches samsara, the wheel of rebirth: karma - the results of our actions - determines the next life. The aim is to step off the wheel into nirvana: the peace when the fires of greed, hatred, and delusion go out.');
+  P(2, '大乘|小乘|上座部|部派|佛教分支|mahayana|theravada|bodhisattva|arhat',
+    '佛教早期分裂为许多部派，如今主要分两大传统：上座部（俗称小乘，盛行于斯里兰卡、泰国、缅甸）以早期经典为准，理想是修成阿罗汉——自己彻底觉悟；大乘（盛行于中国、日本、韩国）认为佛陀教法更深更广，理想是修成菩萨——发愿「众生无边誓愿度」，先度人后成佛。两支都尊重四圣谛和八正道，区别在于目标和路线。',
+    'Early Buddhism split into many schools; two main traditions survive today. Theravada (School of the Elders, in Sri Lanka, Thailand, Myanmar) follows the early scriptures; its ideal is the arhat, one who is fully awakened himself. Mahayana (the Great Vehicle, in China, Japan, Korea) holds that the Buddha\'s teaching is deeper and wider; its ideal is the bodhisattva, who vows to save all beings before entering final nirvana. Both honor the Four Noble Truths and the Eightfold Path; they differ in goal and route.');
+  P(2, '佛教中国化|禅宗|汉传佛教|佛教在中国|chan|zen|buddhism in china',
+    '佛教在两汉之际传入中国，经过约六百年消化，与中国文化融合：译经（鸠摩罗什、玄奘）、格义（用道家概念解释佛教）、创宗（天台、华严、净土、禅宗等）。禅宗最中国化：不立文字、直指人心，六祖慧能说「菩提本无树，明镜亦非台」。禅宗又传到日本成为Zen。汉传佛教还发展出观音信仰、素食传统和丛林制度。',
+    'Buddhism entered China around the turn of the common era and took centuries to merge with Chinese culture: translating scriptures (Kumarajiva, Xuanzang), explaining Buddhism with Daoist concepts, and founding native schools (Tiantai, Huayan, Pure Land, Chan). Chan is the most Chinese school: no reliance on words, pointing directly at the mind - the Sixth Patriarch Huineng wrote, "Bodhi originally has no tree, the mirror also no stand." Chan later reached Japan as Zen. Chinese Buddhism also developed Guanyin devotion, vegetarian traditions, and monastic rules.');
+  P(3, '五蕴|无我|缘起|空性|中观|emptiness|anatta|dependent origination|madhyamaka',
+    '佛教哲学的两个支点是「无我」和「缘起」。五蕴（色、受、想、行、识）分析人只是五种变化的聚合，其中找不到固定不变的「我」。缘起说「此有故彼有，此生故彼生」——一切事物都靠条件组合而存在，条件散了事物就变。龙树的中观学派由此推出「空」：万物无自性，正因为空，变化才可能。',
+    'Two pillars of Buddhist philosophy are no-self and dependent origination. The five aggregates (form, feeling, perception, formations, consciousness) show that a person is a changing bundle in which no fixed self can be found. Dependent origination says: this exists, therefore that exists - everything exists only through conditions, and when conditions scatter, things change. From this Nagarjuna\'s Madhyamaka school derived emptiness: things have no independent essence, and precisely because of that, change is possible.');
+  P(3, '净土宗|阿弥陀佛|念佛|西方极乐|pure land|amitabha|nembutsu',
+    '净土宗流行最广，简单说：靠阿弥陀佛的愿力往生西方极乐世界，在那里修行容易成佛。方法是「念佛」——专心称念「南无阿弥陀佛」。它对普通人友好，不需要多年禅修，因此在中国、日本（净土真宗）信众极多。禅净双修是明清以来汉传佛教的主流。',
+    'Pure Land Buddhism is the most widespread school: relying on Amitabha Buddha\'s vows to be reborn in the Western Pure Land, where awakening is easier. The method is nembutsu - wholeheartedly reciting "Homage to Amitabha Buddha." It is friendly to ordinary people, needing no years of meditation, so it has enormous followings in China and Japan (Jodo Shinshu). Combined Chan-and-Pure-Land practice has been the Chinese mainstream since the Ming dynasty.');
+  P(4, '佛性|如来藏|顿悟|一切众生皆有佛性|buddha-nature|tathagatagarbha|sudden enlightenment',
+    '佛性论说：一切众生本来具有觉悟的可能（佛性/如来藏），烦恼像乌云暂时遮住了太阳。修行不是从外面拿来什么，而是让本有的佛性显现。中国禅宗由此发展出顿悟说：悟不需要一步一步爬，可能一下子照见本心。「人人皆可成佛」和中国孟子「人人皆可为尧舜」的思想相呼应，是佛教中国化的深层标志。',
+    'Buddha-nature theory says every being already has the potential to awaken; afflictions are clouds temporarily hiding the sun. Practice adds nothing from outside - it reveals what is inherent. Chinese Chan developed sudden enlightenment from this: awakening need not climb step by step; it may flash in an instant. "Everyone can become a Buddha" echoes Mencius\' "anyone can become a sage-king like Yao and Shun" - a deep sign of Buddhism\'s sinicization.');
+};

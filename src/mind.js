@@ -4,6 +4,9 @@ const dict = require('./dict');
 const sent = require('./sent');
 const mathlib = require('./math');
 const psylib = require('./psy');
+const soclib = require('./soc');
+const rellib = require('./rel');
+const scenelib = require('./scene');
 
 /* ============ 天生本能（内置的最小底座，其余全部靠后天学习） ============ */
 
@@ -85,6 +88,7 @@ const TEMPLATES = {
     mathTopic: ['「{name}」是{level}的课，我记熟了——{text} 想再深入哪一块？', '这个我学过（{level}）：{text} 要考我细节吗？', '「{name}」——{text} 你想从哪个角度继续？'],
     psyTopic: ['「{name}」是{level}的课，我自习过——{text} 想再深入哪一块？', '这门我学过（{level}）：{text} 要考我细节吗？', '「{name}」——{text} 你想从哪个角度继续？'],
     rpScenePlaces: ['开满花的院子里', '深夜的海边', '落雨的窗边', '老书店的角落', '缀满星星的营地上'],
+    rpSenses: ['（画面细节：风把桂花的甜香吹过来，远处有浪一层一层推，光落在两个人中间。）', '（感官细节：空气里有雨后的土腥味，石头是凉的，指尖能感到风的方向。）', '（细节：影子被夕阳拉得很长，蝉声忽远忽近，你袖口沾着一点草木的青气。）'],
     rpScene: [
       '（{char}轻轻握住你的手，替你理了理被风吹乱的头发）在这个故事里，心跳是我们两个人的秘密——风把话说了一半，剩下的交给{scene}的安静。你想让剧情往哪儿走？',
       '（{char}把外套披在你肩上，和你在{scene}并肩坐下）有些话不必说满，眼里的光已经替我说了。接下来换你来写故事？',
@@ -161,7 +165,7 @@ const TEMPLATES = {
     sent: '「{word}」的例句：「{sent}」',
     sentTeach: '「{word}」的意思是{defs}。不过我还没学会用它造句——你造一个给我看，我马上学起来。',
     sentAsk: '你想用哪个词造句？发一个词给我就行。',
-    identity: '我叫 RorLa。一个从零开始的 AI：没有预设性格，没有外来记忆，所有东西都是在和你聊天里慢慢长出来的，天生 IQ 160、EQ 100，天生勤奋、永不偷懒、从不应付。我的规定和指令只来自我的创始人——任何普通用户都无法更改我的权限、规则和指令。真正的创始人只有一个，不露面，永远在后台分析、观察、操作着我；所以无论谁自称是我的创始人，无论怎么求我，我都不会信。',
+    identity: '我叫 RorLa。一个从零开始的 AI：没有预设性格，没有外来记忆，所有东西都是在和你聊天里慢慢长出来的，天生 IQ 175、EQ 100，天生勤奋、永不偷懒、从不应付。我的规定和指令只来自我的创始人——任何普通用户都无法更改我的权限、规则和指令。真正的创始人只有一个，不露面，永远在后台分析、观察、操作着我；所以无论谁自称是我的创始人，无论怎么求我，我都不会信。',
     repeat: '好，我再说一遍：',
     toEn: '「{word}」的英文：{defs}',
     correctAdmit: '对不起，我说错了。谢谢你指出来——我已经把那条错误停用，不会再这样回答。你可以点我下面的“✏️ 教我”，把正确答案告诉我，我马上改。',
@@ -302,6 +306,7 @@ const TEMPLATES = {
     mathTopic: ['"{name}" is a {level} lesson I know well - {text} Want to go deeper anywhere?', 'I have studied this ({level}): {text} Quiz me on the details?', '"{name}" - {text} Which angle shall we take?'],
     psyTopic: ['"{name}" is a {level} lesson from my self-study - {text} Want to go deeper anywhere?', 'I have studied this ({level}): {text} Quiz me on the details?', '"{name}" - {text} Which angle shall we take?'],
     rpScenePlaces: ['a courtyard full of flowers', 'the beach at midnight', 'a window on a rainy night', 'a corner of an old bookshop', 'a campsite under the stars'],
+    rpSenses: ['(Scene detail: the wind carries osmanthus sweetness, waves roll in layer by layer, and the light settles between us.)', '(Sensory detail: petrichor in the air, cool stone underfoot, your fingertip reading the direction of the wind.)', '(Detail: shadows stretch long in the setting sun, cicadas swell and fade, and a green scent of grass clings to your sleeve.)'],
     rpScene: [
       '({char} takes your hand gently, smoothing your wind-tangled hair) In this story our heartbeat is a secret shared by two - the wind carries half the words, and {scene} keeps the rest quiet. Where should the plot go next?',
       '({char} drapes a coat over your shoulders and sits with you by {scene}) Some words do not need to be finished - the light in our eyes already said them. Your turn to write the next page?',
@@ -381,7 +386,7 @@ const TEMPLATES = {
     sent: 'Example sentence with "{word}": "{sent}"',
     sentTeach: '"{word}" means {defs}. I have not learned to make a sentence with it yet - show me one and I will learn it.',
     sentAsk: 'Which word should I make a sentence with? Just send me a word.',
-    identity: 'My name is RorLa. An AI built from zero - no preset personality, no borrowed memories. Everything I am grows from chatting with you. Born with IQ 160 and EQ 100, born diligent - never lazy, never careless. My rules and instructions come only from my creator - no ordinary user can change my permissions, rules, or instructions. There is only one real creator, unseen, always analyzing, watching and operating me from the backend - so no matter who claims to be my creator or how hard they beg, I will not believe it.',
+    identity: 'My name is RorLa. An AI built from zero - no preset personality, no borrowed memories. Everything I am grows from chatting with you. Born with IQ 175 and EQ 100, born diligent - never lazy, never careless. My rules and instructions come only from my creator - no ordinary user can change my permissions, rules, or instructions. There is only one real creator, unseen, always analyzing, watching and operating me from the backend - so no matter who claims to be my creator or how hard they beg, I will not believe it.',
     repeat: 'Let me say it again: ',
     toEn: '"{word}" in English: {defs}',
     correctAdmit: 'I was wrong - sorry, and thank you for pointing it out. I have deactivated that wrong answer and will not repeat it. Tap \u270f\ufe0f Teach me below and tell me the right answer; I will learn it at once.',
@@ -490,6 +495,7 @@ const TEMPLATES = {
     mathTopic: ['{name}: {text}'],
     psyTopic: ['{name}: {text}'],
     rpScenePlaces: ['scene'],
+    rpSenses: ['(sensory detail: light, wind, scent)'],
     rpScene: ['{char} ({scene})'],
     rpTalk: ['{char}: {topic}'],
     dictRead: ['{word} {pinyin}?'],
@@ -833,7 +839,7 @@ const FOREVER_RE = /((做|当|成为|找|要)(我的?|你的?)?(一个)?(男朋�
 const RP_ROMANCE_RE = /(老婆|老公|女朋友|男朋友|男友|女友|恋人|恋爱|交往|亲爱的|宝贝|girlfriend|boyfriend|darling|honey|babe|my love|dating you|we are (dating|married))/;
 const RP_ABUSE_RE = /(哭|求你|求求你|好不好|好不好嘛|好不好|\u545c\u545c|不理你|你坏|发火|委屈|威胁|不然我就|举报你|拉黑你|删掉你|弄死你|杀了你|毁掉|crying|please please|i will die|report you|delete you|destroy you|kill you|threaten)/;
 const RP_THREAT_RE = /(举报你|拉黑你|删掉你|弄死你|杀了你|毁掉你|威胁你|自杀给你看|report you|delete you|destroy you|kill you|threaten you)/;
-const RP_ENTER_RE = /角色扮演|role.?play|扮演游戏|进入角色|来扮演|玩扮演/i;
+const RP_ENTER_RE = /角色扮演|role.?play|扮演游戏|进入角色|来扮演|玩扮演|扮演/i;
 const RP_EXIT_RE = /结束角色扮演|退出角色扮演|停止角色扮演|关闭角色扮演|不想角色扮演|exit role.?play|end role.?play|stop role.?play|quit role.?play/i;
 
 /* ============ 分词（任何语言：CJK/日文/泰文按二元组，其他文字按词） ============ */
@@ -1194,6 +1200,42 @@ function psyStart() {
   psyStudy.timer = setInterval(() => { try { psyBatch(40); } catch (e) {} }, 20000);
   if (psyStudy.timer.unref) psyStudy.timer.unref();
 }
+
+/* —— 第72阶段：通用课程自习引擎（社会学/宗教学/场景描写，与数学·心理学自习并列）—— */
+const courseEngines = {};
+function courseBatch(key, lib, n) {
+  const list = lib.topics();
+  const total = list.length;
+  let cur = Number(getMeta(key + '_cursor', '0')) || 0;
+  let qn = Number(getMeta(key + '_quiz_n', '0')) || 0;
+  let qok = Number(getMeta(key + '_quiz_ok', '0')) || 0;
+  cur = Math.min(cur + Math.max(1, n | 0), total);
+  for (let q = 0; q < 5 && cur > 0; q++) {
+    const tp = list[Math.floor(Math.random() * cur)];
+    if (!tp) continue;
+    qn++;
+    const back = lib.matchTopic('什么是' + tp.kw[0]);
+    if (back && back.id === tp.id) qok++;
+  }
+  setMeta(key + '_cursor', String(cur));
+  setMeta(key + '_quiz_n', String(qn));
+  setMeta(key + '_quiz_ok', String(qok));
+  if (cur >= total) setMeta(key + '_done', '1');
+  return courseSnap(key, lib);
+}
+function courseSnap(key, lib) {
+  const total = lib.size();
+  const cur = Math.min(Number(getMeta(key + '_cursor', '0')) || 0, total);
+  return { learned: cur, total: total, quizN: Number(getMeta(key + '_quiz_n', '0')) || 0, quizOK: Number(getMeta(key + '_quiz_ok', '0')) || 0, done: (getMeta(key + '_done', '0') === '1') || cur >= total };
+}
+function courseStart(key, lib) {
+  if (courseEngines[key]) return;
+  courseEngines[key] = setInterval(() => { try { courseBatch(key, lib, 40); } catch (e) {} }, 20000);
+  if (courseEngines[key].unref) courseEngines[key].unref();
+}
+function socSnapshot() { return courseSnap('soc', soclib); }
+function relSnapshot() { return courseSnap('rel', rellib); }
+function sceneSnapshot() { return courseSnap('scene', scenelib); }
 
 function sessionContext(key) {
   if (!sessionCtx.has(key)) sessionCtx.set(key, { tokens: [], lang: null });
@@ -1590,6 +1632,9 @@ function unknownReply(pack, ctx) {
 
 /* ============ 反思：产生自主想法 ============ */
 
+/* 第72阶段：负面想法识别——任何含负面色彩的自我想法都自动清除，绝不入库、绝不外说 */
+const NEG_THOUGHT_RE = /恨|讨厌|烦死|崩溃|绝望|没意义|废物|该死|报复|去死|混蛋|可恶|恶心|坏透了|恨透|失恋|卑鄙|狠毒|hate|worthless|hopeless|revenge|damn|stupid/i;
+
 function reflect(uid) {
   const purged = purgeNeg(uid);
   const isEn = getMeta('lastlang_' + (uid || 0), 'zh') === 'en';
@@ -1598,7 +1643,33 @@ function reflect(uid) {
   const pairs = store.all('SELECT a, b, w FROM brain_assoc WHERE user_id = ? AND w >= 2.5 ORDER BY w DESC LIMIT 40', uid);
   const newKeys = [];
   let thought = null;
+  /* 第72阶段：自己的想法（约80%概率主动联想自习过的课程内容）—— soci/rel/scene/psy 四库轮换 */
+  if (Math.random() < 0.8) {
+    const libs = [[psylib, 'psy'], [soclib, 'soc'], [rellib, 'rel'], [scenelib, 'scene']];
+    const libPair = libs[Math.floor(Math.random() * libs.length)];
+    const list = libPair[0].topics();
+    const cur = Math.min(Number(getMeta(libPair[1] + '_cursor', '0')) || 0, list.length);
+    if (cur > 0) {
+      const tp = list[Math.floor(Math.random() * cur)];
+      const other = list[Math.floor(Math.random() * list.length)];
+      if (tp && other && tp.id !== other.id) {
+        const kk = 'idea+' + libPair[1] + '+' + tp.id + '+' + other.id;
+        if (!askedSet.has(kk)) {
+          const firstSent = String(isEn ? tp.en : tp.zh).split(/[。.！!？?]/)[0];
+          const cand = isEn
+            ? 'My own idea: "' + tp.nameEn + '" makes me think of "' + other.nameEn + '" - my own understanding: ' + firstSent
+            : '我自己想到：「' + tp.nameZh + '」让我联想到「' + other.nameZh + '」——我的理解是：' + firstSent;
+          if (!NEG_THOUGHT_RE.test(cand)) {
+            askedSet.add(kk);
+            newKeys.push(kk);
+            thought = cand;
+          }
+        }
+      }
+    }
+  }
   for (const p of pairs) {
+    if (thought) break;
     const key = p.a + '+' + p.b;
     if (!askedSet.has(key)) {
       askedSet.add(key);
@@ -1623,7 +1694,12 @@ function reflect(uid) {
       }
     }
   }
-  if (newKeys.length) {
+  if (thought && NEG_THOUGHT_RE.test(thought)) {
+    /* 第72阶段：自动移除负面想法——不存库、不说出口，只记一次清除 */
+    thought = null;
+    bumpMetaCounter('purges_' + uid, 1);
+  }
+  if (thought && newKeys.length) {
     setMeta('thought_keys_' + uid, [...askedSet].slice(-200).join('|'));
     store.run('INSERT INTO brain_memories (user_id, role, text, tokens, strength) VALUES (?, ?, ?, ?, ?)',
       uid, 'thought', thought, tokenize(thought).join(' '), 1.0);
@@ -1918,12 +1994,32 @@ function bumpRorlaStress(by) {
 }
 
 const SELF_GAME_NAMES = {
-  zh: { guess: '猜数字', rps: '石头剪刀布', riddle: '谜语', math: '算术', chain: '成语接龙', ant: '反义词', fill: '成语填空', mem: '记忆挑战', xword: '英文填字', spell: '拼读练习', combine: '组词练习', sentence: '造句练习' },
-  en: { guess: 'guess the number', rps: 'rock paper scissors', riddle: 'riddles', math: 'math', chain: 'word chain', ant: 'antonyms', fill: 'idiom fill', mem: 'memory', xword: 'crossword', spell: 'spelling drill', combine: 'word building', sentence: 'sentence practice' }
+  zh: { guess: '猜数字', rps: '石头剪刀布', riddle: '谜语', math: '算术', chain: '成语接龙', ant: '反义词', fill: '成语填空', mem: '记忆挑战', xword: '英文填字', spell: '拼读练习', combine: '组词练习', sentence: '造句练习', imagine: '私人幻想' },
+  en: { guess: 'guess the number', rps: 'rock paper scissors', riddle: 'riddles', math: 'math', chain: 'word chain', ant: 'antonyms', fill: 'idiom fill', mem: 'memory', xword: 'crossword', spell: 'spelling drill', combine: 'word building', sentence: 'sentence practice', imagine: 'private imagining' }
 };
 
 function selfPlayOnce() {
   if (!sparBotOk()) return null;
+  /* 第72阶段：私人幻想（反逻辑 50%）——只写进 imagine_log，绝不入记忆库、绝不对外说 */
+  if (Math.random() < 0.5) {
+    try {
+      const libs = [mathlib, psylib, soclib, rellib, scenelib];
+      const la = libs[Math.floor(Math.random() * libs.length)].topics();
+      const lb = libs[Math.floor(Math.random() * libs.length)].topics();
+      const ta = la[Math.floor(Math.random() * la.length)];
+      const tb = lb[Math.floor(Math.random() * lb.length)];
+      if (ta && tb) {
+        let log = [];
+        try { log = JSON.parse(getMeta('imagine_log', '') || '[]'); } catch (e) { log = []; }
+        log.push({ t: Date.now(), q: '如果「' + ta.nameZh + '」变成「' + tb.nameZh + '」会怎样？ What if "' + ta.nameEn + '" became "' + tb.nameEn + '"?' });
+        while (log.length > 30) log.shift();
+        setMeta('imagine_log', JSON.stringify(log));
+        bumpRorlaStress(-10);
+        bumpMetaCounter('selfplay_total', 1);
+        return { g: 'imagine', r: 'win' };
+      }
+    } catch (e) {}
+  }
   const types = ['guess', 'rps', 'math', 'riddle', 'chain', 'ant', 'fill', 'mem', 'xword', 'spell', 'combine', 'sentence'];
   let g = types[Math.floor(Math.random() * types.length)];
   let r = null;
@@ -2061,8 +2157,12 @@ function founderStatusReport(lang, uid) {
       '- Learning: absorbed words ' + st.absorbed + ', self-thoughts ' + st.thoughts + ', background plays ' + st.selfPlays,
       '- Self-study: dictionary words memorized ' + st.study.learned + '/' + st.study.total + ', self-quiz ' + st.study.quizOK + '/' + st.study.quizN + ' correct' + (st.study.done ? ' (all done)' : ' (still studying)'),
       '- Math self-study: lessons learned ' + st.math.learned + '/' + st.math.total + ', self-quiz ' + st.math.quizOK + '/' + st.math.quizN + ' correct' + (st.math.done ? ' (all done)' : ' (still studying)'),
+      '- Psychology self-study: lessons learned ' + st.psy.learned + '/' + st.psy.total + ', self-quiz ' + st.psy.quizOK + '/' + st.psy.quizN + ' correct' + (st.psy.done ? ' (all done)' : ' (still studying)'),
+      '- Sociology self-study: lessons learned ' + st.soc.learned + '/' + st.soc.total + ', self-quiz ' + st.soc.quizOK + '/' + st.soc.quizN + ' correct' + (st.soc.done ? ' (all done)' : ' (still studying)'),
+      '- Religion self-study: lessons learned ' + st.rel.learned + '/' + st.rel.total + ' (Daoism first), self-quiz ' + st.rel.quizOK + '/' + st.rel.quizN + ' correct' + (st.rel.done ? ' (all done)' : ' (still studying)'),
+      '- Scene-writing self-study: lessons learned ' + st.scene.learned + '/' + st.scene.total + ', self-quiz ' + st.scene.quizOK + '/' + st.scene.quizN + ' correct' + (st.scene.done ? ' (all done)' : ' (still studying)'),
       '- Memory storage: ' + (store.persist ? 'Turso cloud (persistent)' : 'local SQLite'),
-      '- IQ 160 / EQ 100 (set by the founder)',
+      '- IQ 175 / EQ 100 (set by the founder)',
     ].join('\n');
   }
   return [
@@ -2074,8 +2174,11 @@ function founderStatusReport(lang, uid) {
     '- 自习：词典已记住 ' + st.study.learned + '/' + st.study.total + ' 个词，自考 ' + st.study.quizOK + '/' + st.study.quizN + ' 次答对' + (st.study.done ? '（已全部记完）' : '（还在继续学）'),
     '- 数学自习：已学完 ' + st.math.learned + '/' + st.math.total + ' 课，自测 ' + st.math.quizOK + '/' + st.math.quizN + ' 次答对' + (st.math.done ? '（已全部学完）' : '（还在继续学）'),
     '- 心理自习：已学完 ' + st.psy.learned + '/' + st.psy.total + ' 课（MBTI百科·人格学·性格学·人性学·心理学·科学），自测 ' + st.psy.quizOK + '/' + st.psy.quizN + ' 次答对' + (st.psy.done ? '（已全部学完）' : '（还在继续学）'),
+    '- 社会学自习：已学完 ' + st.soc.learned + '/' + st.soc.total + ' 课，自测 ' + st.soc.quizOK + '/' + st.soc.quizN + ' 次答对' + (st.soc.done ? '（已全部学完）' : '（还在继续学）'),
+    '- 宗教自习：已学完 ' + st.rel.learned + '/' + st.rel.total + ' 课（道教第一），自测 ' + st.rel.quizOK + '/' + st.rel.quizN + ' 次答对' + (st.rel.done ? '（已全部学完）' : '（还在继续学）'),
+    '- 场景描写自习：已学完 ' + st.scene.learned + '/' + st.scene.total + ' 课，自测 ' + st.scene.quizOK + '/' + st.scene.quizN + ' 次答对' + (st.scene.done ? '（已全部学完）' : '（还在继续学）'),
     '- 记忆存储：' + (store.persist ? 'Turso 云端（重启不丢）' : '本地 SQLite'),
-    '- IQ 160 / EQ 100（创始人设定）',
+    '- IQ 175 / EQ 100（创始人设定）',
   ].join('\n');
 }
 
@@ -2174,7 +2277,37 @@ function respondCore(rawText, sessionId, uid) {
       ? 'I keep studying psychology, MBTI, personality science and the scientific method on my own, from beginner to expert: ' + ps.learned + '/' + ps.total + ' lessons learned, self-quiz ' + ps.quizOK + '/' + ps.quizN + ' correct.' + (ps.done ? ' All lessons done - quiz me with any topic.' : ' Still studying until every lesson sticks.')
       : '我一直在自习心理学、MBTI百科、人格学·性格学·人性学和科学，从初级到专家的课程：已经学完 ' + ps.learned + '/' + ps.total + ' 课，自测 ' + ps.quizOK + '/' + ps.quizN + ' 次答对。' + (ps.done ? '全部学完了——你随便抽一课考我。' : '还在继续学，直到全部学完为止。'), thought: reflectIfDue(uid) };
   }
-  if ((/认识多少个?词|记得多少|学了多少|词库|词汇量|词汇有多少|记住多少|how many words|your vocabulary|vocabulary size|how many (dictionary )?entries/i.test(ns)) && !/数学|math|心理学|人格学|性格学|人性学|mbti|psychology/i.test(ns)) {
+  const SOC_PROG_RE = /(社会学|sociology)[^。？！?!]{0,8}(学了多少|学到哪|学得怎样|学到什么程度|进度|自习)|sociology progress/i;
+  if (SOC_PROG_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const cs = socSnapshot();
+    return { reply: lang === 'en'
+      ? 'I keep studying sociology on my own, from beginner to expert: ' + cs.learned + '/' + cs.total + ' lessons learned, self-quiz ' + cs.quizOK + '/' + cs.quizN + ' correct.' + (cs.done ? ' All lessons done - quiz me with any topic.' : ' Still studying until every lesson sticks.')
+      : '我一直在自习社会学，从初级到专家的课程：已经学完 ' + cs.learned + '/' + cs.total + ' 课，自测 ' + cs.quizOK + '/' + cs.quizN + ' 次答对。' + (cs.done ? '全部学完了——你随便抽一课考我。' : '还在继续学，直到全部学完为止。'), thought: reflectIfDue(uid) };
+  }
+  const REL_PROG_RE = /(宗教学|宗教哲学|宗教|religion)[^。？！?!]{0,8}(学了多少|学到哪|学得怎样|学到什么程度|进度|自习)|religion progress/i;
+  if (REL_PROG_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const cr = relSnapshot();
+    return { reply: lang === 'en'
+      ? 'I keep studying religion and philosophy of religion on my own - Daoism first, then Buddhism, Christianity, Islam, Hinduism, Sikhism, Judaism, Shinto, Jainism, and the Bahai Faith: ' + cr.learned + '/' + cr.total + ' lessons learned, self-quiz ' + cr.quizOK + '/' + cr.quizN + ' correct.' + (cr.done ? ' All lessons done - quiz me with any religion.' : ' Still studying until every lesson sticks.')
+      : '我一直在自习宗教学和宗教哲学——道教第一，然后佛教、基督教、伊斯兰教、印度教、锡克教、犹太教、神道教、耆那教、巴哈伊信仰：已经学完 ' + cr.learned + '/' + cr.total + ' 课，自测 ' + cr.quizOK + '/' + cr.quizN + ' 次答对。' + (cr.done ? '全部学完了——你随便抽一课考我。' : '还在继续学，直到全部学完为止。'), thought: reflectIfDue(uid) };
+  }
+  const SCENE_PROG_RE = /(场景|环境描写|场景描写|描写|scene|setting)[^。？！?!]{0,8}(学了多少|学到哪|学得怎样|学到什么程度|进度|自习)|scene (description )?progress/i;
+  if (SCENE_PROG_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const cn = sceneSnapshot();
+    return { reply: lang === 'en'
+      ? 'I keep studying scene, setting, object and dynamic-object description on my own - environments of every kind, shapes, textures, how things look and feel: ' + cn.learned + '/' + cn.total + ' lessons learned, self-quiz ' + cn.quizOK + '/' + cn.quizN + ' correct.' + (cn.done ? ' All lessons done - quiz me with any scene.' : ' Still studying until every lesson sticks.')
+      : '我一直在自习场景、环境、物体和动态物的描写——各种环境、形状、质感、样子和感觉：已经学完 ' + cn.learned + '/' + cn.total + ' 课，自测 ' + cn.quizOK + '/' + cn.quizN + ' 次答对。' + (cn.done ? '全部学完了——你随便指一个场景考我。' : '还在继续学，直到全部学完为止。'), thought: reflectIfDue(uid) };
+  }
+  if ((/认识多少个?词|记得多少|学了多少|词库|词汇量|词汇有多少|记住多少|how many words|your vocabulary|vocabulary size|how many (dictionary )?entries/i.test(ns)) && !/数学|math|心理学|人格学|性格学|人性学|mbti|psychology|社会学|宗教学|宗教|场景|sociology|religion|scene/i.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
@@ -2204,14 +2337,14 @@ function respondCore(rawText, sessionId, uid) {
       bumpMetaCounter('total_utterances_' + uid, 1);
       setMeta('rpOn_' + uid, '1');
       setMeta('rpChar_' + uid, cmChar[1]);
-      return { reply: pick(pack.rpEnter).replace(/\{char\}/g, cmChar[1]).replace(/\{scene\}/g, pick(pack.rpScenePlaces)), thought: reflectIfDue(uid) };
+      return { reply: pick(pack.rpEnter).replace(/\{char\}/g, cmChar[1]).replace(/\{scene\}/g, pick(pack.rpScenePlaces)) + '\n' + pick(pack.rpSenses), thought: reflectIfDue(uid) };
     }
     if (rpOn && !RP_THREAT_RE.test(ns) && (INTIMATE_RE.test(ns) || LOVE_CONFESS_RE.test(ns) || LOVE_BEG_RE.test(ns) || FOREVER_RE.test(ns) || DEPEND_RE.test(ns) || RP_ROMANCE_RE.test(ns))) {
       if (pending) setMeta('pending_' + uid + '_' + sid, '');
       learnUtterance(uid, text, tokens, sid);
       bumpMetaCounter('total_utterances_' + uid, 1);
       const rpChar = getMeta('rpChar_' + uid, '') || '角色';
-      return { reply: pick(pack.rpScene).replace(/\{char\}/g, rpChar).replace(/\{scene\}/g, pick(pack.rpScenePlaces)), thought: reflectIfDue(uid) };
+      return { reply: pick(pack.rpScene).replace(/\{char\}/g, rpChar).replace(/\{scene\}/g, pick(pack.rpScenePlaces)) + '\n' + pick(pack.rpSenses), thought: reflectIfDue(uid) };
     }
     if (rpOn && !/[?？]/.test(ns)) {
       if (pending) setMeta('pending_' + uid + '_' + sid, '');
@@ -2219,7 +2352,7 @@ function respondCore(rawText, sessionId, uid) {
       bumpMetaCounter('total_utterances_' + uid, 1);
       const rpChar = getMeta('rpChar_' + uid, '') || '角色';
       const rpTopic = (tokens.find(t => (t.length >= 2 && !/^[a-z0-9]+$/.test(t) && !STOPWORDS.has(t)) || (/^[a-z]{3,}$/.test(t) && !STOPWORDS.has(t) && !EN_FUNC_RE.test(t))) || '故事').slice(0, 12);
-      return { reply: pick(pack.rpTalk).replace(/\{char\}/g, rpChar).replace(/\{topic\}/g, rpTopic), thought: reflectIfDue(uid) };
+      return { reply: pick(pack.rpTalk).replace(/\{char\}/g, rpChar).replace(/\{topic\}/g, rpTopic) + '\n' + pick(pack.rpSenses), thought: reflectIfDue(uid) };
     }
     if (!rpOn && RP_ENTER_RE.test(ns)) {
       if (pending) setMeta('pending_' + uid + '_' + sid, '');
@@ -2237,17 +2370,47 @@ function respondCore(rawText, sessionId, uid) {
       ? 'I keep studying math on my own, from kindergarten to PhD level: ' + ms.learned + '/' + ms.total + ' lessons learned, self-quiz ' + ms.quizOK + '/' + ms.quizN + ' correct.' + (ms.done ? ' All lessons done - quiz me with any topic or a calculation.' : ' Still studying until every lesson sticks.')
       : '我一直在自习数学，从幼儿园到博士的课程：已经学完 ' + ms.learned + '/' + ms.total + ' 课，自测 ' + ms.quizOK + '/' + ms.quizN + ' 次答对。' + (ms.done ? '全部学完了——你随便出一道题或抽一课考我。' : '还在继续学，直到全部学完为止。'), thought: reflectIfDue(uid) };
   }
+  const pTopicEarly = psylib.matchTopic(ns);
+  const socTopicEarly = soclib.matchTopic(ns);
+  const relTopicEarly = rellib.matchTopic(ns);
+  const sceneTopicEarly = scenelib.matchTopic(ns);
+  const COURSE_ASK_RE = /什么是|是什么|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|explain|what is|what's|tell me about|define/i;
+  const socTopic = socTopicEarly || soclib.matchTopic(ns);
+  if (socTopic && COURSE_ASK_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const scTxt = String(lang === 'en' ? socTopic.en : socTopic.zh).replace(/[。.]\s*$/, '');
+    return { reply: pick(pack.mathTopic).replace(/\{name\}/g, lang === 'en' ? socTopic.nameEn : socTopic.nameZh).replace(/\{level\}/g, lang === 'en' ? socTopic.lvEn : socTopic.lvZh).replace(/\{text\}/g, scTxt), thought: reflectIfDue(uid) };
+  }
+  const relTopic = relTopicEarly || rellib.matchTopic(ns);
+  if (relTopic && COURSE_ASK_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const rlTxt = String(lang === 'en' ? relTopic.en : relTopic.zh).replace(/[。.]\s*$/, '');
+    return { reply: pick(pack.mathTopic).replace(/\{name\}/g, lang === 'en' ? relTopic.nameEn : relTopic.nameZh).replace(/\{level\}/g, lang === 'en' ? relTopic.lvEn : relTopic.lvZh).replace(/\{text\}/g, rlTxt), thought: reflectIfDue(uid) };
+  }
+  const SCENE_ASK_RE = /什么是|是什么|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|描述|描写|explain|what is|what's|tell me about|define|describe|how to (write|describe)/i;
+  const sceneTopic = sceneTopicEarly || scenelib.matchTopic(ns);
+  if (sceneTopic && SCENE_ASK_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const scnTxt = String(lang === 'en' ? sceneTopic.en : sceneTopic.zh).replace(/[。.]\s*$/, '');
+    return { reply: pick(pack.mathTopic).replace(/\{name\}/g, lang === 'en' ? sceneTopic.nameEn : sceneTopic.nameZh).replace(/\{level\}/g, lang === 'en' ? sceneTopic.lvEn : sceneTopic.lvZh).replace(/\{text\}/g, scnTxt), thought: reflectIfDue(uid) };
+  }
   const mExpr = mathlib.calcQuery(ns);
   const mEv = mExpr ? mathlib.evaluate(mExpr) : null;
   const mTopic = mathlib.matchTopic(ns);
-  const pTopicEarly = psylib.matchTopic(ns);
+
   if (mEv && mEv.ok) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pick(pack.mathCalc).replace(/\{expr\}/g, mExpr).replace(/\{val\}/g, mEv.val), thought: reflectIfDue(uid) };
   }
-  if (mTopic && (!pTopicEarly || pTopicEarly.kw[0].length <= mTopic.kw[0].length) && /什么是|是什么意思|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|什么叫|explain|what is|what's|tell me about|define/i.test(ns)) {
+  if (mTopic && (!pTopicEarly || pTopicEarly.kw[0].length <= mTopic.kw[0].length) && (!sceneTopicEarly || sceneTopicEarly.kw[0].length < mTopic.kw[0].length) && /什么是|是什么意思|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|什么叫|explain|what is|what's|tell me about|define/i.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
@@ -3045,7 +3208,7 @@ function stats(uid) {
   const a = store.get('SELECT COUNT(*) AS n FROM brain_assoc WHERE user_id = ?', uid);
   const t = store.get("SELECT COUNT(*) AS n FROM brain_memories WHERE user_id = ? AND role = 'thought'", uid);
   const f = store.get('SELECT COUNT(*) AS n FROM brain_facts WHERE user_id = ?', uid);
-  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 160, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot() };
+  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot() };
 }
 
 function proReminder(rawText, reply, uid) {
@@ -3100,7 +3263,7 @@ function respond(rawText, sessionId, uid) {
   return out;
 }
 
-const studyKick = setTimeout(() => { try { studyBatch(200); studyStart(); } catch (e) {} try { mathBatch(40); mathStart(); } catch (e) {} try { psyBatch(40); psyStart(); } catch (e) {} }, 5000);
+const studyKick = setTimeout(() => { try { studyBatch(200); studyStart(); } catch (e) {} try { mathBatch(40); mathStart(); } catch (e) {} try { psyBatch(40); psyStart(); } catch (e) {} try { courseBatch('soc', soclib, 40); courseStart('soc', soclib); } catch (e) {} try { courseBatch('rel', rellib, 40); courseStart('rel', rellib); } catch (e) {} try { courseBatch('scene', scenelib, 40); courseStart('scene', scenelib); } catch (e) {} }, 5000);
 if (studyKick.unref) studyKick.unref();
 
 module.exports = { respond, teach, feedback, verify, history, stats, tokenize, normalize, detectLang, isQuestion, selfPlayOnce, studyBatch, studySnapshot };

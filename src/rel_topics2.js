@@ -1,0 +1,37 @@
+'use strict';
+/* 第72阶段：宗教学 + 宗教哲学 课程库 2/3 —— 基督教、伊斯兰教、印度教。 */
+module.exports = function (P) {
+  // ---------- 基督教（3课） ----------
+  P(0, '基督教|什么是基督教|基督教是什么|基督教起源|耶稣|基督宗教|基督教是怎么来的|origin of christianity|jesus|christianity',
+    '基督教起源于公元一世纪的巴勒斯坦，信仰核心是耶稣基督。耶稣是拿撒勒的犹太人，约30岁开始传道，讲上帝之国、爱神爱人，三年后被罗马总督钉十字架。信徒相信他第三天复活，是上帝的儿子和救世主（希腊语「基督」即受膏者）。基督教从犹太教分出，经保罗传到罗马帝国，公元380年成为罗马国教，后来传播到全世界，成为信徒最多的宗教。',
+    'Christianity arose in first-century Palestine around Jesus Christ. Jesus, a Jew from Nazareth, began preaching at about 30 about the Kingdom of God and love of God and neighbor; three years later he was crucified under the Roman governor. Believers hold that he rose on the third day, the Son of God and savior ("Christ" means anointed one in Greek). Christianity separated from Judaism, spread through Paul across the Roman Empire, became the state religion of Rome in 380 CE, and is now the world\'s largest religion.');
+  P(1, '三位一体|圣经|旧约新约|圣父圣子圣灵|trinity|bible|old testament|new testament',
+    '基督教的经典是《圣经》，分《旧约》（与犹太教共有的经卷，讲创世、律法和先知）和《新约》（四福音书讲耶稣生平，使徒书信和启示录）。核心教义「三位一体」：上帝只有一个，但有三个位格——圣父、圣子（耶稣）、圣灵，三者同体同荣。这是个超理性的奥秘，历代神学家用「光的三种形态」「水汽水三态」等比喻都承认不完美。',
+    'The Christian scripture is the Bible: the Old Testament (shared with Judaism - creation, law, prophets) and the New Testament (four Gospels on Jesus\' life, apostolic letters, and Revelation). The core doctrine of the Trinity holds one God in three persons - Father, Son (Jesus), and Holy Spirit - one in essence and glory. This mystery exceeds reason; theologians\' analogies (three states of light or water) all admit imperfection.');
+  P(2, '基督教教派|天主教|东正教|新教|宗教改革|马丁路德|catholic|orthodox|protestant|reformation',
+    '基督教历史上三次大分裂：1054年东西教会大分裂，分成天主教（罗马教宗为首）和东正教（君士坦丁堡牧首为首）；1517年马丁·路德发表《九十五条论纲》批判赎罪券，引发宗教改革，产生新教（路德宗、加尔文宗、圣公会等）。新教主张「因信称义」和「唯独圣经」，删减了部分传统。今天天主教约13亿人，新教各派约6亿，东正教约2.6亿。',
+    'Christianity split three times in history: in 1054 the Great Schism divided it into Catholicism (led by the Pope in Rome) and Orthodoxy (led by the Patriarch of Constantinople); in 1517 Martin Luther\'s Ninety-five Theses against indulgences triggered the Reformation, producing Protestantism (Lutheran, Reformed, Anglican, etc.). Protestantism teaches justification by faith and scripture alone, trimming some traditions. Today there are about 1.3 billion Catholics, 600 million Protestants, and 260 million Orthodox.');
+  // ---------- 伊斯兰教（3课） ----------
+  P(0, '伊斯兰教|什么是伊斯兰教|伊斯兰教是什么|伊斯兰教起源|穆罕默德|古兰经|伊斯兰教是怎么来的|origin of islam|muhammad|quran',
+    '伊斯兰教起源于公元七世纪的阿拉伯半岛。穆罕默德约40岁时在麦加的山洞里得到启示，相信是天使吉卜利里（加百列）传达真主的话，此后23年陆续接受的启示汇编成《古兰经》。「伊斯兰」意为顺从（真主），信徒叫穆斯林（顺从者）。穆罕默德622年迁往麦地那（希吉拉，伊斯兰历元年），630年重返麦加。伊斯兰教传入中国后旧称回教，经丝绸之路和海上贸易传播四方。',
+    'Islam arose in the Arabian Peninsula in the seventh century CE. Muhammad, at about 40, received revelation in a cave near Mecca - believed to be delivered by the angel Gabriel - and the revelations over 23 years were compiled as the Quran. "Islam" means submission (to God); believers are Muslims. Muhammad migrated to Medina in 622 (the Hijra, year one of the Islamic calendar) and returned to Mecca in 630. In China the faith was once called the Hui religion, spreading along the Silk Road and sea routes.');
+  P(1, '五功|古兰经教义|斋戒|朝觐|伊斯兰教信仰|five pillars|salat|hajj|zakat|ramadan',
+    '伊斯兰教五大功修：一、念功——诵「万物非主，唯有真主；穆罕默德是真主的使者」；二、礼功——每天五次面向麦加礼拜；三、课功——每年拿出约2.5%的结余财富济贫（天课）；四、斋功——莱麦丹月（斋月）从黎明到日落不饮食；五、朝功——有能力的穆斯林一生至少去麦加朝觐一次。核心信条是「六信」：信真主、天使、经典、使者、后世、前定。',
+    'The Five Pillars of Islam: 1) Shahada - testifying there is no god but God, and Muhammad is His messenger; 2) Salat - praying five times daily toward Mecca; 3) Zakat - giving about 2.5% of surplus wealth yearly to the poor; 4) Sawm - fasting from dawn to sunset in Ramadan; 5) Hajj - pilgrimage to Mecca once in a lifetime for those able. The six articles of faith: God, angels, scriptures, messengers, the afterlife, and divine decree.');
+  P(2, '逊尼派|什叶派|伊斯兰教派|苏菲|sunní|sunni|shia|sufism|islamic sects',
+    '先知去世后，关于继承人产生分歧：多数派主张由社区推选，成为逊尼派（约85%穆斯林）；少数派认为只有阿里（先知的堂弟兼女婿）及其后代才能领导，成为什叶派（主要在伊朗、伊拉克）。两派的《古兰经》相同，分歧在领导权和部分传统。苏菲主义是伊斯兰的神秘主义传统，追求通过修行直接体验真主，鲁米的诗就是苏菲文学的代表。',
+    'After the Prophet died, succession divided Muslims: the majority held that the community should elect a leader, becoming Sunni (about 85%); a minority believed only Ali (the Prophet\'s cousin and son-in-law) and his descendants could lead, becoming Shia (mainly in Iran and Iraq). Both share the Quran; they differ on authority and some traditions. Sufism is Islam\'s mystical tradition, seeking direct experience of God through practice - Rumi\'s poetry is its great literary flower.');
+  // ---------- 印度教（4课） ----------
+  P(0, '印度教概述|印度教是什么|印度教是怎么来的|hinduism|origin of hinduism',
+    '印度教是世界上最古老的现存宗教，没有单一的创始人，由雅利安人的吠陀信仰和印度本土信仰在三千多年里融合而成。「印度教」是外来称呼，信徒自称「永恒的法」（Sanatana Dharma）。它不是一神教也不是多神教，更接近「一元论」：万神都是唯一终极实在「梵」的不同显现。主要经典是吠陀本集、《奥义书》、《薄伽梵歌》和两大史诗。',
+    'Hinduism is the oldest surviving religion, with no single founder - a fusion of Aryan Vedic religion and indigenous Indian faiths over three thousand years. "Hinduism" is an outsider\'s name; adherents call it Sanatana Dharma, the eternal way. It is neither purely monotheistic nor polytheistic but closer to monism: all gods are manifestations of the one ultimate reality, Brahman. Key scriptures: the Vedas, the Upanishads, the Bhagavad Gita, and the two great epics.');
+  P(1, '轮回与业报|梵我|解脱|印度教轮回|samsara|moksha|brahman|atman|karma hindu',
+    '印度教的核心概念：梵是唯一的终极实在；「我」（阿特曼）是个体灵魂，本质与梵同一——「梵我合一」是最高目标。众生在轮回中转世，行为（业）决定来世的形态，就像种什么种子收什么果实。解脱（Moksha）就是跳出轮回、认识梵我同一。达到解脱的路径有三条：知识之道（哲学思辨）、行动之道（无私履行职责）、虔诚之道（爱神敬神），第三条最普及。',
+    'Core Hindu concepts: Brahman is the one ultimate reality; atman, the individual soul, is essentially one with it - "Brahman is atman" is the highest realization. Beings transmigrate through samsara; karma - the results of actions, like seeds and harvest - shapes the next life. Moksha is liberation from the cycle, realizing the unity of Brahman and atman. Three paths lead there: knowledge (philosophical inquiry), action (selfless duty), and devotion (loving God) - the last is the most popular.');
+  P(2, '瑜伽与修行|瑜伽派|印度教修行|yoga|ashtanga|samadhi',
+    '瑜伽在印度教里远不止体位法。帕坦伽利的《瑜伽经》立了八支：持戒、精进、体位、调息、制感、专注、入定、三摩地——前两支是道德修养，中间四支是身体准备，后两支是心灵修炼，三摩地是与梵合一的至高境界。印度教还有苦行僧（沙门）、朝圣（恒河沐浴）和四大的人生阶段（学生、家主、林居、弃绝）。',
+    'Yoga in Hinduism is far more than postures. Patanjali\'s Yoga Sutras set eight limbs: ethical restraint, observance, posture, breath control, sense withdrawal, concentration, meditation, and samadhi - the first two are ethics, the middle four prepare body and breath, the last two train the mind, and samadhi is union with Brahman. Hinduism also has ascetics (sadhus), pilgrimages (bathing in the Ganges), and four life stages: student, householder, forest-dweller, renunciant.');
+  P(3, '节日与仪式|排灯节|洒红节|印度教节日|diwali|holi|hindu festivals',
+    '印度教节日丰富：排灯节（Diwali）是灯的节日，纪念罗摩战胜魔王归来，家家点灯象征光明战胜黑暗；洒红节（Holi）是色彩节，人们互相泼彩粉庆祝春天和善战胜恶；十胜节纪念杜尔迦女神降魔。日常仪式包括晨浴、在家庭神龛前点灯献花、诵读经文。印度教仪式强调「看、听、尝、闻、触」全感官参与神。',
+    'Hindu festivals abound: Diwali, the festival of lights, celebrates Rama\'s return after defeating the demon king - homes glow with lamps symbolizing light over darkness; Holi, the festival of colors, marks spring and good over evil as people throw colored powder; Durga Puja honors the goddess Durga\'s victory. Daily ritual includes morning bathing, lighting lamps and offering flowers at home shrines, and reciting scripture. Hindu worship engages all five senses - seeing, hearing, tasting, smelling, touching the divine.');
+};

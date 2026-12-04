@@ -255,7 +255,7 @@ mind.feedback(0, '今天天气真好', 1);
 const s = mind.stats(0);
 assert(s.memories > 8 && s.vocab > 8, '记忆和词汇应增长: ' + JSON.stringify(s));
 assert(s.dict > 100000, '词典应已内置: ' + JSON.stringify(s));
-assert(s.iq === 160 && s.eq === 100, 'stats 应包含 IQ 160 / EQ 100: ' + JSON.stringify(s));
+assert(s.iq === 175 && s.eq === 100, 'stats 应包含 IQ 175 / EQ 100: ' + JSON.stringify(s));
 assert(mind.history(0, 10).length > 5, '历史应可读');
 
 /* 安全本能：轻生危机 → 关怀+求助热线，绝不给方法；追问更坚定 */
@@ -752,6 +752,52 @@ const m71 = mind.respond('1加1等于几', 's71m', 71017).reply;
 assert(m71.includes('2'), '数学计算不受心理分支影响, got: ' + m71);
 const prog71 = pr71('你心理学学了多少', 71018);
 assert(prog71.includes('78') || /\d+\/\d+/.test(prog71), '心理学进度应报数字, got: ' + prog71.slice(0, 80));
+
+/* ========== 第72阶段：社会学·宗教学(道教第一)·场景描写自习 + IQ175 + 私人幻想 ========== */
+const pr72 = (q, uid) => mind.respond(q, 't72-' + q, uid).reply;
+const k72a = pr72('什么是社会学', 72001);
+assert(k72a.includes('社会学'), '社会学应走新课程, got: ' + k72a.slice(0, 60));
+const k72b = pr72('什么是道教', 72002);
+assert(k72b.includes('道教起源') || k72b.includes('张道陵') || k72b.includes('天师道'), '道教应走道教起源课(第一), got: ' + k72b.slice(0, 80));
+const k72c = pr72('什么是四圣谛', 72003);
+assert(k72c.includes('四圣谛') || k72c.includes('苦谛'), '四圣谛应走佛教课, got: ' + k72c.slice(0, 60));
+const k72d = pr72('什么是五功', 72004);
+assert(k72d.includes('五功') || k72d.includes('麦加'), '五功应走伊斯兰教课, got: ' + k72d.slice(0, 60));
+const k72e = pr72('什么是锡克教', 72005);
+assert(k72e.includes('锡克教'), '锡克教应走锡克教课, got: ' + k72e.slice(0, 60));
+const k72f = pr72('什么是巴哈伊信仰', 72006);
+assert(k72f.includes('巴哈伊'), '巴哈伊应走巴哈伊课, got: ' + k72f.slice(0, 60));
+const k72g = pr72('什么是神道教', 72007);
+assert(k72g.includes('神道教'), '神道教应走神道教课, got: ' + k72g.slice(0, 60));
+const k72h = pr72('什么是耆那教', 72008);
+assert(k72h.includes('耆那教'), '耆那教应走耆那教课, got: ' + k72h.slice(0, 60));
+const k72i = pr72('什么是轮回', 72009);
+assert(k72i.includes('轮回'), '轮回应走宗教课, got: ' + k72i.slice(0, 60));
+const k72j = pr72('什么是宗教哲学', 72010);
+assert(k72j.includes('宗教哲学'), '宗教哲学应走宗教哲学课, got: ' + k72j.slice(0, 60));
+const prog72a = pr72('社会学学了多少', 72011);
+assert(/\d+\/\d+/.test(prog72a), '社会学进度应报数字, got: ' + prog72a.slice(0, 80));
+const prog72b = pr72('宗教学自习进度', 72012);
+assert(/\d+\/\d+/.test(prog72b), '宗教学进度应报数字, got: ' + prog72b.slice(0, 80));
+const prog72c = pr72('场景描写学了多少', 72013);
+assert(/\d+\/\d+/.test(prog72c), '场景描写进度应报数字, got: ' + prog72c.slice(0, 80));
+const k72k = pr72('描述一下海滩', 72014);
+assert(k72k.includes('海滩') || k72k.includes('浪'), '海滩应走场景描写课, got: ' + k72k.slice(0, 80));
+const k72l = pr72('什么是质感', 72015);
+assert(k72l.includes('质感') || k72l.includes('摸'), '质感应走场景描写课, got: ' + k72l.slice(0, 80));
+const k72m = pr72('讲讲动态物', 72016);
+assert(k72m.includes('动态物') || k72m.includes('轨迹'), '动态物应走场景描写课, got: ' + k72m.slice(0, 80));
+const k72n = pr72('what is sociology', 72017);
+assert(/[Ss]ociology/.test(k72n), 'English sociology should hit lesson, got: ' + k72n.slice(0, 80));
+const k72o = pr72('what is the Trinity', 72018);
+assert(/[Tt]rinity|Father|Son/i.test(k72o), 'English Trinity should hit religion lesson, got: ' + k72o.slice(0, 80));
+const st72 = mind.stats(72019);
+assert(st72.iq === 175, 'IQ 应为 175, got: ' + st72.iq);
+assert(st72.soc && st72.soc.total === 30, '社会学应有30课, got: ' + JSON.stringify(st72.soc));
+assert(st72.rel && st72.rel.total === 35, '宗教学应有35课, got: ' + JSON.stringify(st72.rel));
+assert(st72.scene && st72.scene.total === 30, '场景描写应有30课, got: ' + JSON.stringify(st72.scene));
+const m72 = mind.respond('1+1等于几', 's72m', 72019).reply;
+assert(m72.includes('2'), '数学计算不受新课影响, got: ' + m72);
 
 /* 再犯 → 拉黑 30 天冷静期，沉默警告（此测试必须放最后，会封锁 uid 0） */
 mind.respond('抱我', 'sr', 0);
