@@ -34,15 +34,18 @@ for (const c of CARDS) for (const k of c.kw) KW_INDEX.push({ kw: k.toLowerCase()
 function matchTopic(ns) {
   const s = String(ns || '').toLowerCase();
   if (!s) return null;
-  let best = null, bestLen = 0;
+  let best = null, bestEff = -Infinity;
   for (const e of KW_INDEX) {
-    if (e.kw.length <= bestLen) continue;
+    /* 第79阶段：疑问式关键词（什么是/为什么/怎么…）在仲裁中降级100分，避免「什么是光合作用」被「什么是光」截走 */
+    const isQ = /^(什么是|什么叫|为什么|怎么|为啥|^什么)/.test(e.kw) || /是什么$/.test(e.kw);
+    const eff = e.kw.length - (isQ ? 100 : 0);
+    if (eff <= bestEff) continue;
     if (/^[a-z0-9 \-*.]+$/.test(e.kw)) {
       let re;
       try { re = new RegExp('\\b' + e.kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b'); } catch (err) { continue; }
       if (!re.test(s)) continue;
     } else if (s.indexOf(e.kw) < 0) continue;
-    best = e.c; bestLen = e.kw.length; best._mlen = e.kw.length; /* 第77阶段：记录实际命中的关键词长度，供跨科目仲裁 */
+    best = e.c; bestEff = eff; best._mlen = eff; /* 第77阶段：记录实际命中的关键词长度，供跨科目仲裁 */
   }
   return best;
 }

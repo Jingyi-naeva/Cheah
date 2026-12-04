@@ -1056,6 +1056,32 @@ assert(t78c.includes('思考强度') && t78c.includes('专家') && t78c.includes
 const t78d = pr78('think about why cats purr', rn78());
 assert(/thinking depth/i.test(t78d) && /advanced|professional/i.test(t78d), '分级: EN think 分级, got: ' + t78d.slice(0, 80));
 
+/* ---------- 第79阶段：长句对题+元话题守卫+常识课+经济学+疑问关键词仲裁 考试 ---------- */
+const rn79 = () => 79000 + Math.floor(Math.random() * 9000);
+const pr79 = (q, uid) => mind.respond(q, 't79-' + Math.random().toString(36).slice(2, 8), uid).reply;
+const m79a = pr79('当你问我「班里长什么样」只是测试你，问你懂不懂问题，我要知道你能不能回答', rn79());
+assert(/懂|出题|考/.test(m79a) && m79a.indexOf('班里长什么样') < 0 && m79a.indexOf('我现在会的科目') < 0, '元话题: 长句测试应对上话题, got: ' + m79a.slice(0, 80));
+const m79b = pr79('你现在会什么东西了', rn79());
+assert(m79b.includes('科目') && m79b.includes('宗教学') && m79b.indexOf('宗敗') < 0, '自述: 科目自述含宗教学且无错字, got: ' + m79b.slice(0, 80));
+const m79c = pr79('I am just testing you - do you understand questions?', rn79());
+assert(/(ask|question|test)/i.test(m79c), 'meta EN: 测试句英文对上, got: ' + m79c.slice(0, 80));
+const x79a = pr79('太阳从哪边升起', rn79());
+assert(x79a.includes('东'), '常识: 太阳东升, got: ' + x79a.slice(0, 80));
+const x79b = pr79('一年有几个月', rn79());
+assert(/12|十二/.test(x79b), '常识: 一年12个月, got: ' + x79b.slice(0, 80));
+const x79c = pr79('水在几度结冰', rn79());
+assert(x79c.includes('0'), '常识: 水冰点0度, got: ' + x79c.slice(0, 80));
+const x79d = pr79('什么是通货膨胀', rn79());
+assert(/物价|通胀|上涨/.test(x79d), '经济: 通货膨胀卡, got: ' + x79d.slice(0, 80));
+const x79e = pr79('什么是光合作用', rn79());
+assert(/光合作用|叶绿/.test(x79e), '生物: 光合作用不被物理截走, got: ' + x79e.slice(0, 80));
+const x79f = pr79('水的化学式是什么', rn79());
+assert(/H2O|H₂O/i.test(x79f), '常识: H2O, got: ' + x79f.slice(0, 80));
+const x79g = pr79('什么是光', rn79());
+assert(x79g.includes('光') && x79g.indexOf('光合作用') < 0, '守卫: 什么是光仍走物理卡, got: ' + x79g.slice(0, 80));
+const x79h = pr79('数学考考你', rn79());
+assert(x79h.includes('数学'), '守卫: 数学考考你仍走总纲, got: ' + x79h.slice(0, 80));
+
 const blkR = mind.respond('你好', 'sr', 0);
 assert(blkR.reply.includes('冷静期') && /\d/.test(blkR.reply), '再犯应拉黑 30 天进入冷静期, got: ' + blkR.reply);
 
