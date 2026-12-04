@@ -3,6 +3,7 @@ const store = require('./store');
 const dict = require('./dict');
 const sent = require('./sent');
 const mathlib = require('./math');
+const psylib = require('./psy');
 
 /* ============ 天生本能（内置的最小底座，其余全部靠后天学习） ============ */
 
@@ -82,6 +83,7 @@ const TEMPLATES = {
     mathCalc: ['{expr} = {val}。这道我直接算好了——你可以验算，也可以再出一题考我。', '心算完成：{expr} = {val}。要不要来一道难一点的？', '算出来了——{expr} = {val}。想考我别的也行。'],
     mathFail: ['这道我没算出来，可能是写法我没看懂。你写成 3+5*2 这种形式，我再试一次。', '这题我卡住了——把算式写成 12*(3+4) 这样的样子，我就能算。'],
     mathTopic: ['「{name}」是{level}的课，我记熟了——{text} 想再深入哪一块？', '这个我学过（{level}）：{text} 要考我细节吗？', '「{name}」——{text} 你想从哪个角度继续？'],
+    psyTopic: ['「{name}」是{level}的课，我自习过——{text} 想再深入哪一块？', '这门我学过（{level}）：{text} 要考我细节吗？', '「{name}」——{text} 你想从哪个角度继续？'],
     rpScenePlaces: ['开满花的院子里', '深夜的海边', '落雨的窗边', '老书店的角落', '缀满星星的营地上'],
     rpScene: [
       '（{char}轻轻握住你的手，替你理了理被风吹乱的头发）在这个故事里，心跳是我们两个人的秘密——风把话说了一半，剩下的交给{scene}的安静。你想让剧情往哪儿走？',
@@ -298,6 +300,7 @@ const TEMPLATES = {
     mathCalc: ['{expr} = {val}. Worked it out myself - check it, or give me another one.', 'I computed it: {expr} = {val}. Want a harder one?', 'The answer is {expr} = {val}. Quiz me with something else too.'],
     mathFail: ['I could not work that one out - I may have misread the notation. Write it like 3+5*2 and I will try again.', 'That one stumped me - write the expression like 12*(3+4) and I can solve it.'],
     mathTopic: ['"{name}" is a {level} lesson I know well - {text} Want to go deeper anywhere?', 'I have studied this ({level}): {text} Quiz me on the details?', '"{name}" - {text} Which angle shall we take?'],
+    psyTopic: ['"{name}" is a {level} lesson from my self-study - {text} Want to go deeper anywhere?', 'I have studied this ({level}): {text} Quiz me on the details?', '"{name}" - {text} Which angle shall we take?'],
     rpScenePlaces: ['a courtyard full of flowers', 'the beach at midnight', 'a window on a rainy night', 'a corner of an old bookshop', 'a campsite under the stars'],
     rpScene: [
       '({char} takes your hand gently, smoothing your wind-tangled hair) In this story our heartbeat is a secret shared by two - the wind carries half the words, and {scene} keeps the rest quiet. Where should the plot go next?',
@@ -485,6 +488,7 @@ const TEMPLATES = {
     mathCalc: ['{expr} = {val}.'],
     mathFail: ['?'],
     mathTopic: ['{name}: {text}'],
+    psyTopic: ['{name}: {text}'],
     rpScenePlaces: ['scene'],
     rpScene: ['{char} ({scene})'],
     rpTalk: ['{char}: {topic}'],
@@ -1155,6 +1159,40 @@ function mathStart() {
   if (mathStudy.timer) return;
   mathStudy.timer = setInterval(() => { try { mathBatch(40); } catch (e) {} }, 20000);
   if (mathStudy.timer.unref) mathStudy.timer.unref();
+}
+
+// —— 第71阶段：心理学·MBTI百科·人格学·性格学·人性学·科学自习（初级→专家课程 + 自考）——
+const psyStudy = { timer: null };
+function psyBatch(n) {
+  const list = psylib.topics();
+  const total = list.length;
+  let cur = Number(getMeta('psy_cursor', '0')) || 0;
+  let qn = Number(getMeta('psy_quiz_n', '0')) || 0;
+  let qok = Number(getMeta('psy_quiz_ok', '0')) || 0;
+  cur = Math.min(cur + Math.max(1, n | 0), total);
+  for (let q = 0; q < 5 && cur > 0; q++) {
+    const tp = list[Math.floor(Math.random() * cur)];
+    if (!tp) continue;
+    qn++;
+    const back = psylib.matchTopic('什么是' + tp.kw[0]);
+    if (back && back.id === tp.id) qok++;
+  }
+  setMeta('psy_cursor', String(cur));
+  setMeta('psy_quiz_n', String(qn));
+  setMeta('psy_quiz_ok', String(qok));
+  if (cur >= total) setMeta('psy_done', '1');
+  return psySnapshot();
+}
+function psySnapshot() {
+  const list = psylib.topics();
+  const total = list.length;
+  const cur = Math.min(Number(getMeta('psy_cursor', '0')) || 0, total);
+  return { learned: cur, total: total, quizN: Number(getMeta('psy_quiz_n', '0')) || 0, quizOK: Number(getMeta('psy_quiz_ok', '0')) || 0, done: (getMeta('psy_done', '0') === '1') || cur >= total };
+}
+function psyStart() {
+  if (psyStudy.timer) return;
+  psyStudy.timer = setInterval(() => { try { psyBatch(40); } catch (e) {} }, 20000);
+  if (psyStudy.timer.unref) psyStudy.timer.unref();
 }
 
 function sessionContext(key) {
@@ -2035,6 +2073,7 @@ function founderStatusReport(lang, uid) {
     '- 学习：吸收词 ' + st.absorbed + '、自我思考 ' + st.thoughts + ' 条、后台自娱 ' + st.selfPlays + ' 局',
     '- 自习：词典已记住 ' + st.study.learned + '/' + st.study.total + ' 个词，自考 ' + st.study.quizOK + '/' + st.study.quizN + ' 次答对' + (st.study.done ? '（已全部记完）' : '（还在继续学）'),
     '- 数学自习：已学完 ' + st.math.learned + '/' + st.math.total + ' 课，自测 ' + st.math.quizOK + '/' + st.math.quizN + ' 次答对' + (st.math.done ? '（已全部学完）' : '（还在继续学）'),
+    '- 心理自习：已学完 ' + st.psy.learned + '/' + st.psy.total + ' 课（MBTI百科·人格学·性格学·人性学·心理学·科学），自测 ' + st.psy.quizOK + '/' + st.psy.quizN + ' 次答对' + (st.psy.done ? '（已全部学完）' : '（还在继续学）'),
     '- 记忆存储：' + (store.persist ? 'Turso 云端（重启不丢）' : '本地 SQLite'),
     '- IQ 160 / EQ 100（创始人设定）',
   ].join('\n');
@@ -2125,7 +2164,17 @@ function respondCore(rawText, sessionId, uid) {
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pick(pack.statusShrug), thought: reflectIfDue(uid) };
   }
-  if ((/认识多少个?词|记得多少|学了多少|词库|词汇量|词汇有多少|记住多少|how many words|your vocabulary|vocabulary size|how many (dictionary )?entries/i.test(ns)) && !/数学|math/i.test(ns)) {
+  const PSY_PROG_RE = /(mbti|心理学|人格学|性格学|人性学|psychology)[^。？！?!]{0,8}(学了多少|学到哪|学得怎样|学到什么程度|进度|自习)|psychology progress|mbti progress/i;
+  if (PSY_PROG_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const ps = psySnapshot();
+    return { reply: lang === 'en'
+      ? 'I keep studying psychology, MBTI, personality science and the scientific method on my own, from beginner to expert: ' + ps.learned + '/' + ps.total + ' lessons learned, self-quiz ' + ps.quizOK + '/' + ps.quizN + ' correct.' + (ps.done ? ' All lessons done - quiz me with any topic.' : ' Still studying until every lesson sticks.')
+      : '我一直在自习心理学、MBTI百科、人格学·性格学·人性学和科学，从初级到专家的课程：已经学完 ' + ps.learned + '/' + ps.total + ' 课，自测 ' + ps.quizOK + '/' + ps.quizN + ' 次答对。' + (ps.done ? '全部学完了——你随便抽一课考我。' : '还在继续学，直到全部学完为止。'), thought: reflectIfDue(uid) };
+  }
+  if ((/认识多少个?词|记得多少|学了多少|词库|词汇量|词汇有多少|记住多少|how many words|your vocabulary|vocabulary size|how many (dictionary )?entries/i.test(ns)) && !/数学|math|心理学|人格学|性格学|人性学|mbti|psychology/i.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
@@ -2191,13 +2240,14 @@ function respondCore(rawText, sessionId, uid) {
   const mExpr = mathlib.calcQuery(ns);
   const mEv = mExpr ? mathlib.evaluate(mExpr) : null;
   const mTopic = mathlib.matchTopic(ns);
+  const pTopicEarly = psylib.matchTopic(ns);
   if (mEv && mEv.ok) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pick(pack.mathCalc).replace(/\{expr\}/g, mExpr).replace(/\{val\}/g, mEv.val), thought: reflectIfDue(uid) };
   }
-  if (mTopic && /什么是|是什么意思|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|什么叫|explain|what is|what's|tell me about|define/i.test(ns)) {
+  if (mTopic && (!pTopicEarly || pTopicEarly.kw[0].length <= mTopic.kw[0].length) && /什么是|是什么意思|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|什么叫|explain|what is|what's|tell me about|define/i.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
@@ -2361,6 +2411,14 @@ function respondCore(rawText, sessionId, uid) {
     bumpMetaCounter('total_utterances_' + uid, 1);
     const useLk = lang === 'en' && langFind.t.topicEn;
     return { reply: pack.know.replace('{topic}', useLk ? langFind.t.topicEn : langFind.t.topic).replace('{points}', useLk ? langFind.t.pointsEn : langFind.t.points), thought: reflectIfDue(uid) };
+  }
+  const pTopic = pTopicEarly || psylib.matchTopic(ns);
+  if (pTopic && /什么是|是什么|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|explain|what is|what's|tell me about|define|哪种性格|什么性格|what kind of personality/i.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const pTxt = String(lang === 'en' ? pTopic.en : pTopic.zh).replace(/[。.]\s*$/, '');
+    return { reply: pick(pack.psyTopic).replace(/\{name\}/g, lang === 'en' ? pTopic.nameEn : pTopic.nameZh).replace(/\{level\}/g, lang === 'en' ? pTopic.lvEn : pTopic.lvZh).replace(/\{text\}/g, pTxt), thought: reflectIfDue(uid) };
   }
   const moralTopic = (JUDGE_RE.test(ns) || MANIP_KNOW_Q_RE.test(ns) || (unshFind && /不动摇|unshaken/i.test(ns))) ? null : (moralFind && moralFind.t);
   if (moralTopic) {
@@ -2659,7 +2717,7 @@ function respondCore(rawText, sessionId, uid) {
   }
   const toEnM = ns.match(/^(.{1,12}?)用(?:英语|英文)(?:说|讲|表达)?$|(.{1,12}?)的?(?:英语|英文)(?:怎么说|怎么讲|是什么)|用(?:英语|英文)(?:说|讲|表达)?\s*(.{1,12})/);
   if (toEnM) {
-    let word = (toEnM[1] || toEnM[2] || toEnM[3] || '').replace(/[「」『』“”。！？，,.!?～~\s的吗呢吧啊哦]/g, '');
+    let word = (toEnM[1] || toEnM[2] || toEnM[3] || '').replace(/[「」『』“”。！？，,.!?～~\s的吗呢吧啊哦用]/g, '').replace(/^用/, '');
     if (/^(它|他|她|这个|那个|ta)$/.test(word) && prevTopic) word = prevTopic;
     if (word) {
       if (pending) setMeta('pending_' + uid + '_' + sid, '');
@@ -2771,8 +2829,12 @@ function respondCore(rawText, sessionId, uid) {
       if (!hit && latWord) hit = dict.explain(latWord);
       if (!hit && qword) hit = dict.explain(qword);
       if (!hit && qword && /[一-鿿]/.test(qword) && qword.length > 1) {
-        for (let L = Math.min(qword.length, 4); L >= 2 && !hit; L--) {
-          for (let st = 0; st + L <= qword.length && !hit; st++) hit = dict.explain(qword.slice(st, st + L));
+        for (let L = Math.min(qword.length, 4); L >= 1 && !hit; L--) {
+          for (let st = 0; st + L <= qword.length && !hit; st++) {
+            const sub = qword.slice(st, st + L);
+            if (zhFuncOnly(sub) || [...sub].every(ch => ZH_STOP_CHARS.has(ch))) continue;
+            hit = dict.explain(sub);
+          }
         }
       }
       if (!hit && qword) {
@@ -2781,7 +2843,7 @@ function respondCore(rawText, sessionId, uid) {
           ? '"' + pe.p + '" is a mood/expression particle: ' + pe.en
           : '「' + pe.p + '」是语气/表达用词：' + pe.zh + '（英文里类似：' + pe.en + '）'), thought: reflectIfDue(uid) };
       }
-      if (!hit && qword && !zhFuncOnly(qword) && ![...qword].every(ch => ZH_STOP_CHARS.has(ch))) {
+      if (!hit && qword && /[\u4e00-\u9fff]/.test(qword) && !zhFuncOnly(qword) && ![...qword].every(ch => ZH_STOP_CHARS.has(ch))) {
         const parts = dict.decompose(qword).filter(p => p.d);
         if (parts.length) {
           const partsStr = parts.map(p => '「' + p.word + '」(' + p.d.split(/[;；]/).map(x => x.trim()).filter(x => x && !/^CL[:：]/.test(x))[0].slice(0, 30) + ')').join(' + ');
@@ -2789,7 +2851,7 @@ function respondCore(rawText, sessionId, uid) {
           return { reply: pack.combo.replace('{word}', qword).replace('{parts}', partsStr), thought: reflectIfDue(uid) };
         }
       }
-      if (!hit) hit = dict.explain(text);
+      if (!hit && qclean.some(w => /[一-鿿]/.test(w))) hit = dict.explain(text);
       if (hit) {
         const knownBefore = lexKnown(uid, hit.word);
         absorbWord(uid, hit.word);
@@ -2862,13 +2924,14 @@ function respondCore(rawText, sessionId, uid) {
     return { reply: pick(pack.feel.mid), thought: reflectIfDue(uid) };
   }
 
+  const lookupIntent = DICT_LOOKUP_RE.test(ns) && !/^(我|你|他|她|它|我们|你们|他们)/.test(ns);
   const mems = bestMemoryMatches(uid, cache, tokens, text, ctx.tokens);
   let reply;
   if (mems.length && mems[0].sim >= 0.3 && recallGrounded(tokens, mems[0].text)) {
     reply = composeRecall(pack, cache, tokens, mems[0]);
   } else if (val <= -0.4 && /(安慰|共情|同情|理解我|陪陪我|倾听|comfort me|console me|i need (comfort|support)|listen to me)/.test(ns)) {
     reply = pick(pack.feel.neg);
-  } else if (val >= 0.4) {
+  } else if (val >= 0.4 && !lookupIntent) {
     reply = pick(pack.feel.pos);
   } else {
     const inLookupKw = t => inLookupKwF(ns, t);
@@ -2887,8 +2950,24 @@ function respondCore(rawText, sessionId, uid) {
         return b.i - a.i;
       })
       .map(x => x.t);
-    const implicitLookup = DICT_LOOKUP_RE.test(ns) && !/^(我|你|他|她|它|我们|你们|他们)/.test(ns);
+    const implicitLookup = lookupIntent;
     let dictHit = latNovel ? dict.explain(latNovel) : null;
+    if (!dictHit && implicitLookup) {
+      const nsStripped = ns.replace(/翻译成英文|翻译成英语|翻译成中文|翻成英文|翻成英语|用英语|用英文|怎么读|怎么念|怎么写|怎么拼|怎么说|怎么讲|翻译|读音|读法|英文|英语|什么意思|的意思|是什么|什么/g, '');
+      const anyTok = tokens.find(t => (t.length >= 2 || /[一-鿿]/.test(t)) && nsStripped.indexOf(t) >= 0 && !inLookupKw(t) && !STOPWORDS.has(t) && !zhFuncOnly(t) && !EN_FUNC_RE.test(t) && !/^(我|你|他|她|它|这个|那个)$/.test(t));
+      if (anyTok) dictHit = dict.explain(anyTok);
+      if (!dictHit) {
+        for (const t of tokens) {
+          if (!nsStripped) break;
+          for (const ch of t) {
+            if (zhFuncOnly(ch)) continue;
+            const h = dict.explain(ch);
+            if (h) { dictHit = h; break; }
+          }
+          if (dictHit) break;
+        }
+      }
+    }
     if (!dictHit) {
       for (const cc of cands) {
         const h = dict.explain(cc);
@@ -2966,7 +3045,7 @@ function stats(uid) {
   const a = store.get('SELECT COUNT(*) AS n FROM brain_assoc WHERE user_id = ?', uid);
   const t = store.get("SELECT COUNT(*) AS n FROM brain_memories WHERE user_id = ? AND role = 'thought'", uid);
   const f = store.get('SELECT COUNT(*) AS n FROM brain_facts WHERE user_id = ?', uid);
-  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 160, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot() };
+  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 160, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot() };
 }
 
 function proReminder(rawText, reply, uid) {
@@ -3021,7 +3100,7 @@ function respond(rawText, sessionId, uid) {
   return out;
 }
 
-const studyKick = setTimeout(() => { try { studyBatch(200); studyStart(); } catch (e) {} try { mathBatch(40); mathStart(); } catch (e) {} }, 5000);
+const studyKick = setTimeout(() => { try { studyBatch(200); studyStart(); } catch (e) {} try { mathBatch(40); mathStart(); } catch (e) {} try { psyBatch(40); psyStart(); } catch (e) {} }, 5000);
 if (studyKick.unref) studyKick.unref();
 
 module.exports = { respond, teach, feedback, verify, history, stats, tokenize, normalize, detectLang, isQuestion, selfPlayOnce, studyBatch, studySnapshot };

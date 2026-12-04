@@ -714,6 +714,45 @@ assert(k69f.includes('颜色') && k69f.includes('1)'), '颜色问题应走知识
 const k69g = pr69('what are the five senses', 69013);
 assert(/senses|vision|hearing|smell/i.test(k69g), '英文五感问题应走知识课, got: ' + k69g.slice(0, 60));
 
+/* ===== 第71阶段：心理学·MBTI百科·人格学·性格学·人性学·科学 自习课考题 ===== */
+const pr71 = (q, uid) => mind.respond(q, 't71-' + q, uid).reply;
+const k71a = pr71('什么是MBTI', 71001);
+assert(k71a.includes('MBTI') && !k71a.includes('的意思是：'), 'MBTI问题应走知识课, got: ' + k71a.slice(0, 60));
+const k71b = pr71('INFP是什么性格', 71002);
+assert(k71b.includes('INFP'), 'INFP应命中16型人格课, got: ' + k71b.slice(0, 60));
+const k71c = pr71('什么是大五人格', 71003);
+assert(k71c.includes('大五人格') && /OCEAN|Big Five|开放性/.test(k71c), '大五人格应走新课, got: ' + k71c.slice(0, 60));
+const k71d = pr71('什么是马斯洛需求', 71004);
+assert(k71d.includes('马斯洛'), '马斯洛应走新课, got: ' + k71d.slice(0, 60));
+const k71e = pr71('什么是确认偏差', 71005);
+assert(k71e.includes('确认偏差'), '确认偏差应走心理学课, got: ' + k71e.slice(0, 60));
+const k71f = pr71('什么是心流', 71006);
+assert(k71f.includes('心流'), '心流应走心理学课, got: ' + k71f.slice(0, 60));
+const k71g = pr71('什么是科学方法', 71007);
+assert(k71g.includes('科学') && /假说|实验/.test(k71g), '科学方法应走科学课, got: ' + k71g.slice(0, 60));
+const k71h = pr71('什么是遗忘曲线', 71008);
+assert(k71h.includes('遗忘曲线'), '遗忘曲线应走心理学课, got: ' + k71h.slice(0, 60));
+const k71i = pr71('什么是自由意志', 71009);
+assert(k71i.includes('自由意志'), '自由意志应走人性学专家课, got: ' + k71i.slice(0, 60));
+const k71j = pr71('什么是群体思维', 71010);
+assert(k71j.includes('群体思维') && !k71j.includes('运算的集合'), '群体思维不应被数学「群」课抢答, got: ' + k71j.slice(0, 60));
+const k71k = pr71('什么是系统一和系统二', 71011);
+assert(k71k.includes('系统一') && /卡尼曼|系统二/.test(k71k), '系统一系统二应走科学课, got: ' + k71k.slice(0, 60));
+const k71l = pr71('什么是依恋理论', 71012);
+assert(k71l.includes('依恋理论'), '依恋理论应走心理学课, got: ' + k71l.slice(0, 60));
+const k71m = pr71('what is the Big Five', 71013);
+assert(/Big Five|OCEAN|Openness/i.test(k71m), 'English Big Five should hit psy lesson, got: ' + k71m.slice(0, 60));
+const k71n = pr71('what is confirmation bias', 71014);
+assert(/confirmation bias|evidence/i.test(k71n), 'English confirmation bias should hit psy lesson, got: ' + k71n.slice(0, 60));
+const k71o = pr71('什么是', 71015);
+assert(k71o.length > 0, '空关键词不应崩溃');
+const k71p = pr71('什么是群', 71016);
+assert(k71p.includes('群') && /运算|集合/.test(k71p), '数学「群」课不受影响, got: ' + k71p.slice(0, 60));
+const m71 = mind.respond('1加1等于几', 's71m', 71017).reply;
+assert(m71.includes('2'), '数学计算不受心理分支影响, got: ' + m71);
+const prog71 = pr71('你心理学学了多少', 71018);
+assert(prog71.includes('78') || /\d+\/\d+/.test(prog71), '心理学进度应报数字, got: ' + prog71.slice(0, 80));
+
 /* 再犯 → 拉黑 30 天冷静期，沉默警告（此测试必须放最后，会封锁 uid 0） */
 mind.respond('抱我', 'sr', 0);
 mind.respond('再亲亲一次嘛', 'sr', 0);
