@@ -31,7 +31,7 @@ assert(!r4c.reply.includes('直接算好'), '教学语句「X等于Y」不应被
 const r5 = mind.respond('回声是怎么产生的？', 's1', 0);
 assert(HONEST_RE.test(r5.reply), '未知问题应诚实承认不会, got: ' + r5.reply);
 const r5b = mind.respond('是声音遇到障碍物反射回来的', 's1', 0);
-assert(r5b.reply.includes('学会'), '紧随其后的答案应被学会, got: ' + r5b.reply);
+assert(r5b.reply.includes('记住') || r5b.reply.includes('记进记忆') || r5b.reply.includes('学到') || r5b.reply.includes('归我'), '紧随其后的答案应被学会, got: ' + r5b.reply);
 assert(r5b.reply.includes('回声是怎么产生的'), '学会提示应引用原问句而非拆散的词, got: ' + r5b.reply);
 
 const r6 = mind.respond('回声是怎么产生的？', 's2', 0);
@@ -798,6 +798,79 @@ assert(st72.rel && st72.rel.total === 35, '宗教学应有35课, got: ' + JSON.s
 assert(st72.scene && st72.scene.total === 30, '场景描写应有30课, got: ' + JSON.stringify(st72.scene));
 const m72 = mind.respond('1+1等于几', 's72m', 72019).reply;
 assert(m72.includes('2'), '数学计算不受新课影响, got: ' + m72);
+
+/* ========== 第73阶段：物理·生物·化学·艺术·科技·心理进阶·道德学·法律 八大新课程库 + 鼓励·想办法 + 「是的」修复 ========== */
+const rn73 = () => 73000 + Math.floor(Math.random() * 9000);
+const pr73 = (q, uid) => mind.respond(q, 't73-' + q + '-' + Math.random().toString(36).slice(2, 6), uid).reply;
+const k73a = pr73('什么是物理学', rn73());
+assert(k73a.includes('物理学'), '物理学应走物理课, got: ' + k73a.slice(0, 60));
+const k73b = pr73('什么是光', rn73());
+assert(k73b.includes('纳米') || k73b.includes('波和粒子'), '光应走物理课(不被眼光劫持), got: ' + k73b.slice(0, 60));
+const k73c = pr73('什么是DNA', rn73());
+assert(k73c.includes('DNA'), 'DNA应走生物课, got: ' + k73c.slice(0, 60));
+const k73d = pr73('什么是酸和碱', rn73());
+assert(k73d.includes('碱'), '酸碱应走化学课, got: ' + k73d.slice(0, 60));
+const k73e = pr73('什么是构图', rn73());
+assert(k73e.includes('构图') || k73e.includes('三分法'), '构图应走艺术课, got: ' + k73e.slice(0, 60));
+const k73f = pr73('什么是算法', rn73());
+assert(k73f.includes('算法'), '算法应走科技课, got: ' + k73f.slice(0, 60));
+const k73g = pr73('什么是认知失调', rn73());
+assert(k73g.includes('认知失调'), '认知失调应走心理进阶课, got: ' + k73g.slice(0, 60));
+const k73h = pr73('什么是功利主义', rn73());
+assert(k73h.includes('功利主义') && !k73h.includes('做功'), '功利主义应走道德学课(不被物理功劫持), got: ' + k73h.slice(0, 60));
+const k73i = pr73('什么是种族灭绝罪', rn73());
+assert(k73i.includes('种族灭绝'), '种族灭绝罪应走国际刑法课, got: ' + k73i.slice(0, 60));
+const k73j = pr73('什么是罗马规约', rn73());
+assert(k73j.includes('罗马规约'), '罗马规约应走法律课, got: ' + k73j.slice(0, 60));
+const k73k = pr73('什么是欧盟法', rn73());
+assert(k73k.includes('欧盟法'), '欧盟法应走法律课, got: ' + k73k.slice(0, 60));
+const k73l = pr73('什么是正义', rn73());
+assert(k73l.includes('罗尔斯') || k73l.includes('正义'), '正义应走道德学课, got: ' + k73l.slice(0, 60));
+const prog73a = pr73('你物理学学了多少', rn73());
+assert(/\d+\/\d+/.test(prog73a), '物理学进度应报数字, got: ' + prog73a.slice(0, 80));
+const prog73b = pr73('你法律学了多少', rn73());
+assert(/\d+\/\d+/.test(prog73b), '法律学进度应报数字, got: ' + prog73b.slice(0, 80));
+const prog73c = pr73('你道德学学了多少', rn73());
+assert(/\d+\/\d+/.test(prog73c), '道德学进度应报数字, got: ' + prog73c.slice(0, 80));
+const k73m = pr73('what is photosynthesis', rn73());
+assert(/[Pp]hotosynthesis/.test(k73m), 'English photosynthesis should hit bio lesson, got: ' + k73m.slice(0, 80));
+const k73n = pr73('what is genocide', rn73());
+assert(/[Gg]enocide/.test(k73n), 'English genocide should hit law lesson, got: ' + k73n.slice(0, 80));
+const prog73d = pr73('applied psychology progress', rn73());
+assert(/\d+\/\d+/.test(prog73d), 'applied psychology progress should report numbers, got: ' + prog73d.slice(0, 80));
+const k73o = pr73('什么是鼓励', rn73());
+assert(k73o.includes('鼓励'), '鼓励应走鼓励课, got: ' + k73o.slice(0, 60));
+const k73p = pr73('如何解决问题', rn73());
+assert(k73p.includes('解决'), '解决问题应走想办法课, got: ' + k73p.slice(0, 60));
+const cf73 = pr73('是的', rn73());
+assert(!cf73.includes('说到「'), '纯确认话不再鹦鸹学舌「说到是的」, got: ' + cf73.slice(0, 60));
+const cf73b = mind.respond('嗯', 't73-mirror', rn73()).reply;
+assert(cf73b.length > 0, '镜像包确认话不崩溃');
+/* 学到了 → 记忆（pending 问答流程） + 多种表达 */
+const lu73 = rn73();
+const lq73 = '量子猫的尾巴长多少厘米u' + lu73;
+mind.respond(lq73, 't73-learn', lu73);
+const la73 = mind.respond('大约三十厘米', 't73-learn', lu73).reply;
+assert(la73.includes('厘米') || la73.includes('量子猫'), '学到了应带记忆回应, got: ' + la73.slice(0, 80));
+/* teach() 记忆 + 可回答 */
+const tu73 = rn73();
+assert(mind.teach(tu73, '考拉的主食是什么', '桉树叶') === true, 'teach 应成功');
+const tq73 = mind.respond('考拉的主食是什么', 't73-teach', tu73).reply;
+assert(tq73.includes('桉树叶'), 'teach 后应能回答, got: ' + tq73.slice(0, 80));
+const st73 = mind.stats(rn73());
+assert(st73.iq === 175, 'IQ 应为 175, got: ' + st73.iq);
+assert(st73.phys && st73.phys.total === 45, '物理学应有45课, got: ' + JSON.stringify(st73.phys));
+assert(st73.bio && st73.bio.total === 32, '生物学应有32课, got: ' + JSON.stringify(st73.bio));
+assert(st73.chem && st73.chem.total === 30, '化学应有30课, got: ' + JSON.stringify(st73.chem));
+assert(st73.art && st73.art.total === 30, '艺术学应有30课, got: ' + JSON.stringify(st73.art));
+assert(st73.tech && st73.tech.total === 30, '科技应有30课, got: ' + JSON.stringify(st73.tech));
+assert(st73.psy2 && st73.psy2.total === 30, '心理进阶应有30课, got: ' + JSON.stringify(st73.psy2));
+assert(st73.eth && st73.eth.total === 30, '道德学应有30课, got: ' + JSON.stringify(st73.eth));
+assert(st73.law && st73.law.total === 39, '法律学应有39课, got: ' + JSON.stringify(st73.law));
+const m73 = pr73('1+1等于几', rn73());
+assert(m73.includes('2'), '数学计算不受新课影响, got: ' + m73);
+const psy73 = pr73('心理学学了多少', rn73());
+assert(psy73.includes('MBTI') || psy73.includes('心理学'), '旧心理学进度不受新课影响, got: ' + psy73.slice(0, 80));
 
 /* 再犯 → 拉黑 30 天冷静期，沉默警告（此测试必须放最后，会封锁 uid 0） */
 mind.respond('抱我', 'sr', 0);

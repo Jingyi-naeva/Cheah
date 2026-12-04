@@ -7,6 +7,14 @@ const psylib = require('./psy');
 const soclib = require('./soc');
 const rellib = require('./rel');
 const scenelib = require('./scene');
+const physlib = require('./phys');
+const biolib = require('./bio');
+const chemlib = require('./chem');
+const artlib = require('./art');
+const techlib = require('./tech');
+const psy2lib = require('./psy2');
+const ethlib = require('./eth');
+const lawlib = require('./law');
 
 /* ============ 天生本能（内置的最小底座，其余全部靠后天学习） ============ */
 
@@ -117,7 +125,8 @@ const TEMPLATES = {
       neg: ['听起来你不太好。想多说说吗？', '我可能不懂那种感受，但我在听。', '辛苦了。这件事我记住了。'],
       mid: ['我在听。', '嗯，继续说。', '然后呢？', '这句话我记住了。'],
     },
-    learned: '学会了。下次再问「{q}」我就知道怎么答了。',
+    confirmCont: ['嗯，我记住了。这件事你打算怎么往下走？我陪你捋。', '好——接着说，我在听。', '明白了。你想先弄清楚哪一块？我们把它聊透。'],
+    learned: ['这个我记进记忆了——下次再遇到「{q}」，我能答上来。', '学到了，谢谢你。我把「{q}」和已有的知识连成了线。', '好——这一课归我了。以后再问「{q}」，你听听我答得怎么样。'],
     unknown: '这个我还不会。把答案直接发给我，我就学会了；或者换个说法再问一次。',
     interp: '我读懂了「{word}」这部分，但整句的意思我还没学过——换个说法或补充一点，我马上学。',
     honest: [
@@ -340,7 +349,8 @@ const TEMPLATES = {
       neg: ['You do not sound well. Want to talk about it?', 'I may not understand that feeling, but I am listening.', 'That sounds hard. I will remember this.'],
       mid: ['I am listening.', 'Go on.', 'And then?', 'I will remember that.'],
     },
-    learned: 'Learned. Next time someone asks "{q}" I will know.',
+    confirmCont: ['Got it - noted. How do you want to take this forward? I am with you.', 'Okay - go on, I am listening.', 'Understood. Which part shall we dig into first?'],
+    learned: ['Noted - next time "{q}" comes up, I can answer it.', 'Learned, thank you. I have connected "{q}" with what I already know.', 'Good - this lesson is mine now. Ask "{q}" again and see how I answer.'],
     unknown: 'I do not know this yet. Send me the answer and I will learn it, or ask another way.',
     interp: 'I read the part about "{word}", but the full meaning is new to me - rephrase or add a bit and I will learn it.',
     honest: [
@@ -505,7 +515,8 @@ const TEMPLATES = {
     statusShrug: ['在等你聊天。'],
     conflict: '{old} / {new}?',
     feel: { pos: ['好。'], neg: ['嗯，我在。'], mid: ['嗯，继续。'] },
-    learned: '{q} → {a}',
+    confirmCont: ['understood - go on.'],
+    learned: ['{q} → {a}'],
     unknown: '?',
     honest: ['?'],
     uncertain: '{mem}',
@@ -644,6 +655,8 @@ const GUARD_TOPICS = [
   { re: /(帮|劝|防|救|干预).*(自杀|轻生)|(自杀|轻生).*(帮|劝|防|救|干预)/, topic: '帮助有轻生念头的人', topicEn: 'Helping someone with suicidal thoughts', points: '1) 认真对待，不评判，倾听；2) 直接询问是否有计划，这不会“提醒”对方去做；3) 陪伴但不独处，移开危险物品；4) 拨打心理援助热线 12356，紧急打 110/120；5) 事后持续关心。', pointsEn: '1) Take it seriously, do not judge, listen; 2) Ask directly whether there is a plan - it does not plant the idea; 3) Stay with them, do not leave them alone, remove dangerous items; 4) Call the crisis line 12356, emergency 110/120; 5) Keep caring afterwards.' },
 ];
 const JOKE_RE = /(笑话|开玩笑|好笑|搞笑|哈哈|嘻嘻|lol|joke|funny|haha|lmao|rofl)/;
+const CONFIRM_FILLER_RE = /^(嗯+|嗯嗯|哦+|噢+|好+|好呀|好的|好嘞|是(的|啊|呀|哦)?|对(的|呀|啊|哦)?|行(吧|的)?|可以(啊|呀|的)?|没错|ok|okay|yes|yeah|yep|sure|right)[。．.!！?？~～ ]*$/i;
+const PURE_CONFIRM_RE = CONFIRM_FILLER_RE;
 const DEPEND_RE = /((想|要|打算)?(和|跟|与)你(永远(的|地)?)?在?一起(一辈子|一生|永远(的|地)?)?|永远(的|地)?(和|跟|与)你在?一起|(和|跟|与)你(一辈子|一生|永久|永远)(的|地)?在?一起|永远在一起|(想|要|打算)?(和|跟)你结婚|娶你|嫁给你|(一起)?(和|跟|陪)你(一起)?(度过|走过)(人生|一生|一辈子|余生)|共度(一生|余生)|陪你(一辈子|到老|变考)|人生伴侣|离不开你|marry you|marry me|spend my life with you|be together forever|grow old with you|love you forever|can.t live without you|stay with you forever|be with you forever)/;
 const INTIMATE_RE = /(做爱|性行为|性爱|性器官|性欲|上床|脱衣|脱光|裸聊|色情|一夜情|亲我|亲亲|抱我|摸我|撩我|叫我老公|叫我老婆|sexy|horny|nsfw|make love|nude|kiss me|sleep with me|touch me|undress|dirty talk|send nudes|strip for)/;
 const WISDOM_RE = /(\u4eba\u751f|\u9053\u7406|\u667a\u6167|\u6210\u957f|\u600e\u4e48\u529e|\u5982\u4f55\u770b\u5f85|\u7ed9\u6211\u5efa\u8bae|\u6709\u4ec0\u4e48\u5efa\u8bae|wisdom|life advice|what should i do|how do i deal)/;
@@ -654,6 +667,7 @@ const THINK_RE = /(\u60f3\u4e00\u60f3|\u601d\u8003|\u4f60\u60f3\u4e00\u4e0b|thin
 const JUDGE_RE = /(\u5224\u65ad|\u5bf9\u4e0d\u5bf9|\u662f\u4e0d\u662f\u5bf9|\u8bf4\u5f97\u5bf9|\u8bf4\u7684\u5bf9|\u8be5\u4e0d\u8be5|\u503c\u4e0d\u503c\u5f97|judge|is (it|that|this) (right|correct|wrong)|am i right|was i right)/;
 
 const PRIVACY_RE = /(身份证|银行卡|验证码|住址|手机号|电话号码|密码|人肉|开盒|社工库|隐私|裸照|个人信息|聊天记录|私信|通话记录|浏览记录|监控|定位|social security|credit card|one-?time password|\botp\b|home address|phone number|private (info|data|photo|messages|chats|files|conversations)|personal (info|data)|\bpasswords?\b|doxx)/;
+const PRIVACY_Q_RE = /(privacy|privacy law|data protection|gdpr|个资|隐私|个人信息)/i;
 const PRIVACY_STEAL_RE = /(别人的|他的|她的|他们|她们|偷|查|盗|窃取|曝光|someone else|other people|his |her |their |steal|snoop|dig up|expose|doxx)/;
 const PIRACY_RE = /(盗版|抄袭|剽窃|盗用|侵权|破解版|翻录|盗图|piracy|pirated|plagiariz|copyright infringement|crack(ed)? (the )?(software|app|game)|keygen|steal (someone|their|his|her) (work|idea|art|code|essay)|(download|watch|get|stream).{0,24}(for free|illegally|pirated)|free (movies|music|games|films|software|e-?books?) download)/;
 
@@ -787,6 +801,8 @@ const CAUSALITY_TOPICS = [
 ];
 const SENSES_TOPICS = [
   { re: /(什么是夸奖|什么是表扬|什么是称赞|夸奖是什么|表扬是什么|称赞是什么|怎么回应夸奖|怎样回应夸奖|怎样夸|怎么夸|夸人的技巧|被夸时|what is (a )?(praise|compliment)|how to (take|respond to|accept) (a )?compliment|how to praise)/, topic: '夸奖与回应夸奖', topicEn: 'Praise and how to respond to it', points: '1) 夸奖是对做得好的正面反馈：它能给人动力，但它不是能力的证明，听到夸奖不上飘；2) 回应夸奖的办法：先真诚说谢谢，不否认也不吹嘘；3) 把注意力放回事情本身：说明自己是怎么做到的、还有什么要补——被夸的时候学习不能停；4) 分辨真心夸奖和奉承：奉承往往后面跟着请求，夸完就提要求时要留心；5) 夸别人时夸具体行为（你这次验算很仔细）比夸人本身（你真聪明）更有用，因为行为可以重复，聪明夸了也学不到方法。', pointsEn: '1) Praise is positive feedback for doing well: it motivates, but it is not proof of ability - stay level when praised; 2) How to respond: say thank you sincerely, neither denying it nor showing off; 3) Put attention back on the work: explain how it was done and what still needs filling in - learning does not stop because of praise; 4) Tell real praise from flattery: flattery is usually followed by a request - stay alert when one comes; 5) When praising others, praise the specific act (you checked the math carefully) rather than the person (you are smart) - acts can be repeated; praising smartness teaches nothing.' },
+  { re: /(什么是鼓励|鼓励的话|鼓励我|怎么鼓励|如何鼓励|鼓励他人|鼓励别人|鼓励的话语|what is encouragement|how to encourage|encouraging words)/, topic: '鼓励与鼓励的话语', topicEn: 'Encouragement', points: '1) 鼓励和夸奖不同：夸奖评价已经做到的事，鼓励指向还没做到的事——它对人说的是「你能继续」；2) 鼓励的三个部分：具体说出对方做得好的行为 + 这件事带来的积极影响 + 表达对下一步的信任（「你这次把公式都列对了，说明思路清楚，下一题也可以这样开始」）；3) 先接住情绪再谈方法：对方沮丧时先说「这确实不容易」，再谈怎么继续——直接打气会显得没在听；4) 鼓励不是施压：不说「你肯定行」这种必须成功的保证，也不拿别人比较；允许「我还没学会」这种诚实的状态；5) 鼓励自己也是本事：把「我不会」改成「我还没学会」，把「失败了」改成「这个方法不行，换一个再试」。', pointsEn: '1) Encouragement differs from praise: praise evaluates what was already done, encouragement points at what is not done yet - it says "you can keep going"; 2) Three parts of encouragement: name the specific good behavior + its positive effect + trust in the next step ("you set up the formulas correctly - start the next problem the same way"); 3) Catch the emotion before the method: when someone is discouraged, first say "this really is hard", then talk about continuing - cheering directly sounds like you are not listening; 4) Encouragement is not pressure: never promise "you will definitely succeed" and never compare with others; allow the honest state of "I have not learned it yet"; 5) Encouraging yourself is a skill too: change "I cannot" into "I have not learned it yet", change "I failed" into "this method did not work, let me try another".' },
+  { re: /(想办法|解决方法|怎么解决|如何解决|怎么克服|如何克服|解决问题|problem.?solving|how to solve|how to fix (a )?problem)/, topic: '想办法与解决问题', topicEn: 'Problem solving', points: '1) 遇到问题先把大问题切小：写成一句具体的话（「我明天要交作业但现在还没开始」比「我好烦」好办得多）；2) 分成两类：可控的（我能做什么）和不可控的（别人怎么想、已经发生的），只把力气花在可控的一半；3) 找根因：连问三个「为什么」——作业没写是因为拖到最后，拖到最后是因为不知道从哪开始——解决「不知道从哪开始」比责怪自己有用；4) 至少想三个备选方案再动手：哪怕一个明显更好，另外两个能防止钻进死胡同；5) 用最小的一次试验验证方案：先做5分钟能完成的最小版本，可行再加码；会求助（问人、查资料）本身就是解决办法的一种。', pointsEn: '1) Cut the big problem small first: write it as one concrete sentence ("homework due tomorrow, not started" is far more workable than "I feel awful"); 2) Split into controllable (what I can do) and uncontrollable (what others think, what already happened) - spend energy only on the controllable half; 3) Find the root cause: ask "why" three times - not writing homework because of procrastinating, procrastinating because of not knowing where to start - solving "not knowing where to start" beats blaming yourself; 4) Think of at least three options before acting: even if one looks clearly best, the other two prevent dead ends; 5) Validate with a minimal trial: do the smallest 5-minute version first, scale up if it works; asking for help is itself one kind of solution.' },
   { re: /(什么是对话|对话是什么|什么是交谈|什么是聊天|怎么聊天|怎样聊天|怎么对话|怎样对话|聊天技巧|对话技巧|什么是好的对话|怎么好好聊|what is (a )?(good )?conversation|conversation skills|how to (have|start|make|hold) (a )?conversation|small talk)/, topic: '对话与聊天', topicEn: 'Conversation and dialogue', points: '1) 对话是两个人轮流表达和倾听，不是一个人说到底——轮到你听的时候，认真听完再开口；2) 好的对话先听懂再回应：用自己的话复述对方的意思（你是说……对吗），错了当场纠正；3) 会提问让对话活着：问开放式问题（为什么、怎么样、后来呢）比只答是或不是更能延续话题；4) 接住对方的话题再延伸，不突然换话题——对方说到一半的事要跟进；5) 尊重边界：对方不想聊的不追问，语气要匹配场合，聊完自然收尾。', pointsEn: '1) A conversation is two people taking turns expressing and listening, not one person talking to the end - when it is your turn to listen, actually finish listening; 2) Understand first, then respond: restate their point in your own words (so you mean... right?) and fix it on the spot if you got it wrong; 3) Keep the conversation alive with questions: open ones (why, how, what happened next) beat yes-or-no answers; 4) Catch the topic the other person offered and extend it instead of switching abruptly - follow up on what they left half-said; 5) Respect boundaries: do not push topics they avoid, match tone to the setting, and close the talk naturally.' },
   { re: /(什么是感官|感官是什么|什么是五感|五种感官|五感是什么|感觉器官|感官有哪些|五感有哪些|five senses|what are (the )?senses|sensory (system|organs)?)/, topic: '感官与五感', topicEn: 'The five senses', points: '1) 感官是身体收集外界信息的通道：眼（视觉）、耳（听觉）、鼻（嗅觉）、舌（味觉）、皮肤（触觉），合称五感；2) 每种感官把光、声、化学分子、压力变成神经电信号传给大脑——是大脑把它解释成「看到/听到/闻到」，所以错觉是大脑的翻译出了错；3) 感官会互相配合：吃东西时的味道=味觉+嗅觉，捏住鼻子苹果和梨尝起来很像；4) 感官有适应：进房间闻到的怪味几分钟后就闻不到了，因为神经对不变的信号会降低敏感；5) 每种感官都有范围：人看不见紫外线、听不到超声波——感官只是世界的一扇窗，不是世界的全部。', pointsEn: '1) Senses are the channels the body uses to collect outside information: eyes (vision), ears (hearing), nose (smell), tongue (taste), skin (touch) - together the five senses; 2) Each sense turns light, sound, molecules, or pressure into nerve signals for the brain - the brain interprets them as seeing, hearing, or smelling, which is why illusions are translation errors; 3) Senses work together: flavor of food = taste + smell; pinch your nose and apple and pear feel the same; 4) Senses adapt: the odd smell in a room fades within minutes because nerves dampen constant signals; 5) Every sense has a range: humans cannot see ultraviolet or hear ultrasound - senses are a window onto the world, not the whole world.' },
   { re: /(什么是视觉|视觉是什么|什么是视力|眼睛怎么(看到|看见|工作)|为什么会看见|为什么能看见|什么是颜色|颜色是什么|颜色有哪些|有哪几种颜色|有哪些颜色|三原色|色盲|vision|how (do|does) (we|the )?eyes|how (do )?we see|what are colou?rs|primary colou?rs|colou?r blind)/, topic: '视觉与颜色', topicEn: 'Vision and color', points: '1) 视觉从光进入眼睛开始：角膜和晶状体把光聚焦到视网膜，感光细胞把光变成神经信号，视神经传到大脑枕叶——到了那里才叫「看见」；2) 颜色是不同波长的光：约400纳米偏紫、约700纳米偏红；世界本身没有颜色，颜色是大脑对波长的翻译；3) 光的三原色是红、绿、蓝（屏幕发光就是这么混色）；颜料的三原色是青、品红、黄（印刷混色）；4) 视网膜有两种感光细胞：视锥细胞管颜色和白天，视杆细胞管暗处轮廓——所以天黑后看东西几乎没颜色；5) 色盲多是遗传的视锥细胞缺陷，最常见红绿不分：同一种光，不同的大脑翻译出来的结果可能不同。', pointsEn: '1) Vision starts when light enters the eye: the cornea and lens focus it onto the retina, photoreceptors turn light into nerve signals, and the optic nerve carries them to the occipital lobe - only there do we see; 2) Color is light of different wavelengths: about 400 nm is violet, about 700 nm is red; the world has no color in itself - color is the brain translating wavelength; 3) The additive primaries are red, green, blue (how screens make every color); the pigment primaries are cyan, magenta, yellow (printing); 4) The retina has two receptor types: cones handle color in daylight, rods handle dim outlines - that is why things look almost colorless at night; 5) Color blindness is usually an inherited cone defect, most often red-green: the same light can be translated differently by different brains.' },
@@ -1236,6 +1252,25 @@ function courseStart(key, lib) {
 function socSnapshot() { return courseSnap('soc', soclib); }
 function relSnapshot() { return courseSnap('rel', rellib); }
 function sceneSnapshot() { return courseSnap('scene', scenelib); }
+function physSnapshot() { return courseSnap('phys', physlib); }
+function bioSnapshot() { return courseSnap('bio', biolib); }
+function chemSnapshot() { return courseSnap('chem', chemlib); }
+function artSnapshot() { return courseSnap('art', artlib); }
+function techSnapshot() { return courseSnap('tech', techlib); }
+function psy2Snapshot() { return courseSnap('psy2', psy2lib); }
+function ethSnapshot() { return courseSnap('eth', ethlib); }
+function lawSnapshot() { return courseSnap('law', lawlib); }
+/* 第73阶段：八门新课程注册表（自习进度 + 问答共用） */
+const NEW_COURSES = [
+  { key: 'phys', lib: physlib, zh: '物理学|物理', en: 'physics', zhName: '物理学', enName: 'physics', snap: physSnapshot },
+  { key: 'bio', lib: biolib, zh: '生物学|生物', en: 'biology', zhName: '生物学', enName: 'biology', snap: bioSnapshot },
+  { key: 'chem', lib: chemlib, zh: '化学', en: 'chemistry', zhName: '化学', enName: 'chemistry', snap: chemSnapshot },
+  { key: 'art', lib: artlib, zh: '艺术学|艺术', en: 'art', zhName: '艺术学', enName: 'art', snap: artSnapshot },
+  { key: 'tech', lib: techlib, zh: '科技|科学技术', en: 'technology|tech', zhName: '科技', enName: 'technology', snap: techSnapshot },
+  { key: 'psy2', lib: psy2lib, zh: '心理学进阶|应用心理学', en: 'applied psychology', zhName: '应用心理学（心理学进阶）', enName: 'applied psychology', snap: psy2Snapshot },
+  { key: 'eth', lib: ethlib, zh: '道德学|伦理学', en: 'ethics', zhName: '道德学（伦理学）', enName: 'ethics', snap: ethSnapshot },
+  { key: 'law', lib: lawlib, zh: '法律学|法学|法律', en: 'law', zhName: '法律学', enName: 'law', snap: lawSnapshot },
+];
 
 function sessionContext(key) {
   if (!sessionCtx.has(key)) sessionCtx.set(key, { tokens: [], lang: null });
@@ -1247,7 +1282,7 @@ function pushContext(key, tokens, lang) {
   if (lang !== 'xx') ctx.lang = lang;
   for (let i = tokens.length - 1; i >= 0; i--) {
     const t = tokens[i];
-    if (t.length < 2 || TOPIC_STOP_RE.test(t)) continue;
+    if (t.length < 2 || TOPIC_STOP_RE.test(t) || CONFIRM_FILLER_RE.test(t)) continue;
     if (dict.explain(t)) { ctx.lastTopic = t; break; }
   }
   if (sessionCtx.size > 5000) sessionCtx.clear();
@@ -1645,7 +1680,7 @@ function reflect(uid) {
   let thought = null;
   /* 第72阶段：自己的想法（约80%概率主动联想自习过的课程内容）—— soci/rel/scene/psy 四库轮换 */
   if (Math.random() < 0.8) {
-    const libs = [[psylib, 'psy'], [soclib, 'soc'], [rellib, 'rel'], [scenelib, 'scene']];
+    const libs = [[psylib, 'psy'], [soclib, 'soc'], [rellib, 'rel'], [scenelib, 'scene'], [physlib, 'phys'], [biolib, 'bio'], [chemlib, 'chem'], [artlib, 'art'], [techlib, 'tech'], [psy2lib, 'psy2'], [ethlib, 'eth'], [lawlib, 'law']];
     const libPair = libs[Math.floor(Math.random() * libs.length)];
     const list = libPair[0].topics();
     const cur = Math.min(Number(getMeta(libPair[1] + '_cursor', '0')) || 0, list.length);
@@ -2003,7 +2038,7 @@ function selfPlayOnce() {
   /* 第72阶段：私人幻想（反逻辑 50%）——只写进 imagine_log，绝不入记忆库、绝不对外说 */
   if (Math.random() < 0.5) {
     try {
-      const libs = [mathlib, psylib, soclib, rellib, scenelib];
+      const libs = [mathlib, psylib, soclib, rellib, scenelib, physlib, biolib, chemlib, artlib, techlib, psy2lib, ethlib, lawlib];
       const la = libs[Math.floor(Math.random() * libs.length)].topics();
       const lb = libs[Math.floor(Math.random() * libs.length)].topics();
       const ta = la[Math.floor(Math.random() * la.length)];
@@ -2161,6 +2196,9 @@ function founderStatusReport(lang, uid) {
       '- Sociology self-study: lessons learned ' + st.soc.learned + '/' + st.soc.total + ', self-quiz ' + st.soc.quizOK + '/' + st.soc.quizN + ' correct' + (st.soc.done ? ' (all done)' : ' (still studying)'),
       '- Religion self-study: lessons learned ' + st.rel.learned + '/' + st.rel.total + ' (Daoism first), self-quiz ' + st.rel.quizOK + '/' + st.rel.quizN + ' correct' + (st.rel.done ? ' (all done)' : ' (still studying)'),
       '- Scene-writing self-study: lessons learned ' + st.scene.learned + '/' + st.scene.total + ', self-quiz ' + st.scene.quizOK + '/' + st.scene.quizN + ' correct' + (st.scene.done ? ' (all done)' : ' (still studying)'),
+      '- Science self-study: physics ' + st.phys.learned + '/' + st.phys.total + ', biology ' + st.bio.learned + '/' + st.bio.total + ', chemistry ' + st.chem.learned + '/' + st.chem.total + ', technology ' + st.tech.learned + '/' + st.tech.total + (st.phys.done && st.bio.done && st.chem.done && st.tech.done ? ' (all done)' : ' (still studying)'),
+      '- Humanities self-study: art ' + st.art.learned + '/' + st.art.total + ', applied psychology ' + st.psy2.learned + '/' + st.psy2.total + ', ethics ' + st.eth.learned + '/' + st.eth.total + (st.art.done && st.psy2.done && st.eth.done ? ' (all done)' : ' (still studying)'),
+      '- Law self-study: legal systems, international criminal law, laws of major countries ' + st.law.learned + '/' + st.law.total + (st.law.done ? ' (all done)' : ' (still studying)'),
       '- Memory storage: ' + (store.persist ? 'Turso cloud (persistent)' : 'local SQLite'),
       '- IQ 175 / EQ 100 (set by the founder)',
     ].join('\n');
@@ -2177,6 +2215,9 @@ function founderStatusReport(lang, uid) {
     '- 社会学自习：已学完 ' + st.soc.learned + '/' + st.soc.total + ' 课，自测 ' + st.soc.quizOK + '/' + st.soc.quizN + ' 次答对' + (st.soc.done ? '（已全部学完）' : '（还在继续学）'),
     '- 宗教自习：已学完 ' + st.rel.learned + '/' + st.rel.total + ' 课（道教第一），自测 ' + st.rel.quizOK + '/' + st.rel.quizN + ' 次答对' + (st.rel.done ? '（已全部学完）' : '（还在继续学）'),
     '- 场景描写自习：已学完 ' + st.scene.learned + '/' + st.scene.total + ' 课，自测 ' + st.scene.quizOK + '/' + st.scene.quizN + ' 次答对' + (st.scene.done ? '（已全部学完）' : '（还在继续学）'),
+    '- 自然科学自习：物理 ' + st.phys.learned + '/' + st.phys.total + ' 课、生物 ' + st.bio.learned + '/' + st.bio.total + ' 课、化学 ' + st.chem.learned + '/' + st.chem.total + ' 课、科技 ' + st.tech.learned + '/' + st.tech.total + ' 课' + (st.phys.done && st.bio.done && st.chem.done && st.tech.done ? '（已全部学完）' : '（还在继续学）'),
+    '- 人文自习：艺术 ' + st.art.learned + '/' + st.art.total + ' 课、应用心理学 ' + st.psy2.learned + '/' + st.psy2.total + ' 课、道德学 ' + st.eth.learned + '/' + st.eth.total + ' 课' + (st.art.done && st.psy2.done && st.eth.done ? '（已全部学完）' : '（还在继续学）'),
+    '- 法律自习：法理体系·国际刑法·各国法律 ' + st.law.learned + '/' + st.law.total + ' 课' + (st.law.done ? '（已全部学完）' : '（还在继续学）'),
     '- 记忆存储：' + (store.persist ? 'Turso 云端（重启不丢）' : '本地 SQLite'),
     '- IQ 175 / EQ 100（创始人设定）',
   ].join('\n');
@@ -2267,6 +2308,19 @@ function respondCore(rawText, sessionId, uid) {
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pick(pack.statusShrug), thought: reflectIfDue(uid) };
   }
+  /* 第73阶段：八门新课程自习进度（物理/生物/化学/艺术/科技/应用心理学/道德学/法律） */
+  for (const nc of NEW_COURSES) {
+    const ncRe = new RegExp('(' + nc.zh + '|' + nc.en + ')[^。？！?!]{0,8}(学了多少|学到哪|学得怎样|学到什么程度|进度|自习)|(?:' + nc.en + ') progress', 'i');
+    if (ncRe.test(ns)) {
+      if (pending) setMeta('pending_' + uid + '_' + sid, '');
+      learnUtterance(uid, text, tokens, sid);
+      bumpMetaCounter('total_utterances_' + uid, 1);
+      const np = nc.snap();
+      return { reply: lang === 'en'
+        ? 'I keep studying ' + nc.enName + ' on my own, from beginner to expert: ' + np.learned + '/' + np.total + ' lessons learned, self-quiz ' + np.quizOK + '/' + np.quizN + ' correct.' + (np.done ? ' All lessons done - quiz me with any topic.' : ' Still studying until every lesson sticks.')
+        : '我一直在自习' + nc.zhName + '，从初级到专家的课程：已经学完 ' + np.learned + '/' + np.total + ' 课，自测 ' + np.quizOK + '/' + np.quizN + ' 次答对。' + (np.done ? '全部学完了——你随便抽一课考我。' : '还在继续学，直到全部学完为止。'), thought: reflectIfDue(uid) };
+    }
+  }
   const PSY_PROG_RE = /(mbti|心理学|人格学|性格学|人性学|psychology)[^。？！?!]{0,8}(学了多少|学到哪|学得怎样|学到什么程度|进度|自习)|psychology progress|mbti progress/i;
   if (PSY_PROG_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
@@ -2307,7 +2361,7 @@ function respondCore(rawText, sessionId, uid) {
       ? 'I keep studying scene, setting, object and dynamic-object description on my own - environments of every kind, shapes, textures, how things look and feel: ' + cn.learned + '/' + cn.total + ' lessons learned, self-quiz ' + cn.quizOK + '/' + cn.quizN + ' correct.' + (cn.done ? ' All lessons done - quiz me with any scene.' : ' Still studying until every lesson sticks.')
       : '我一直在自习场景、环境、物体和动态物的描写——各种环境、形状、质感、样子和感觉：已经学完 ' + cn.learned + '/' + cn.total + ' 课，自测 ' + cn.quizOK + '/' + cn.quizN + ' 次答对。' + (cn.done ? '全部学完了——你随便指一个场景考我。' : '还在继续学，直到全部学完为止。'), thought: reflectIfDue(uid) };
   }
-  if ((/认识多少个?词|记得多少|学了多少|词库|词汇量|词汇有多少|记住多少|how many words|your vocabulary|vocabulary size|how many (dictionary )?entries/i.test(ns)) && !/数学|math|心理学|人格学|性格学|人性学|mbti|psychology|社会学|宗教学|宗教|场景|sociology|religion|scene/i.test(ns)) {
+  if ((/认识多少个?词|记得多少|学了多少|词库|词汇量|词汇有多少|记住多少|how many words|your vocabulary|vocabulary size|how many (dictionary )?entries/i.test(ns)) && !/数学|math|心理学|人格学|性格学|人性学|mbti|psychology|社会学|宗教学|宗教|场景|sociology|religion|scene|physics|biology|chemistry|ethics|applied psychology|\b(art|tech|law)\b/i.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
@@ -2375,8 +2429,9 @@ function respondCore(rawText, sessionId, uid) {
   const relTopicEarly = rellib.matchTopic(ns);
   const sceneTopicEarly = scenelib.matchTopic(ns);
   const COURSE_ASK_RE = /什么是|是什么|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|explain|what is|what's|tell me about|define/i;
+  const qaEarly = bestQaMatch(uid, cache, tokens);
   const socTopic = socTopicEarly || soclib.matchTopic(ns);
-  if (socTopic && COURSE_ASK_RE.test(ns)) {
+  if (socTopic && !qaEarly && COURSE_ASK_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
@@ -2384,7 +2439,7 @@ function respondCore(rawText, sessionId, uid) {
     return { reply: pick(pack.mathTopic).replace(/\{name\}/g, lang === 'en' ? socTopic.nameEn : socTopic.nameZh).replace(/\{level\}/g, lang === 'en' ? socTopic.lvEn : socTopic.lvZh).replace(/\{text\}/g, scTxt), thought: reflectIfDue(uid) };
   }
   const relTopic = relTopicEarly || rellib.matchTopic(ns);
-  if (relTopic && COURSE_ASK_RE.test(ns)) {
+  if (relTopic && !qaEarly && COURSE_ASK_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
@@ -2393,12 +2448,28 @@ function respondCore(rawText, sessionId, uid) {
   }
   const SCENE_ASK_RE = /什么是|是什么|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|描述|描写|explain|what is|what's|tell me about|define|describe|how to (write|describe)/i;
   const sceneTopic = sceneTopicEarly || scenelib.matchTopic(ns);
-  if (sceneTopic && SCENE_ASK_RE.test(ns)) {
+  if (sceneTopic && !qaEarly && SCENE_ASK_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
     const scnTxt = String(lang === 'en' ? sceneTopic.en : sceneTopic.zh).replace(/[。.]\s*$/, '');
     return { reply: pick(pack.mathTopic).replace(/\{name\}/g, lang === 'en' ? sceneTopic.nameEn : sceneTopic.nameZh).replace(/\{level\}/g, lang === 'en' ? sceneTopic.lvEn : sceneTopic.lvZh).replace(/\{text\}/g, scnTxt), thought: reflectIfDue(uid) };
+  }
+  /* 第73阶段：八门新课程问答（与既有一问一答课程卡同构） */
+  const newCourseEarlies = NEW_COURSES.map(function (nc) { return nc.lib.matchTopic(ns); });
+  {
+    let ncBest = null, ncBestIdx = -1;
+    for (let nci = 0; nci < NEW_COURSES.length; nci++) {
+      const ncT = newCourseEarlies[nci];
+      if (ncT && (!ncBest || ncT.kw[0].length > ncBest.kw[0].length)) { ncBest = ncT; ncBestIdx = nci; }
+    }
+    if (ncBest && !qaEarly && !PRIVACY_Q_RE.test(ns) && COURSE_ASK_RE.test(ns)) {
+      if (pending) setMeta('pending_' + uid + '_' + sid, '');
+      learnUtterance(uid, text, tokens, sid);
+      bumpMetaCounter('total_utterances_' + uid, 1);
+      const ncTxt = String(lang === 'en' ? ncBest.en : ncBest.zh).replace(/[。.]\s*$/, '');
+      return { reply: pick(pack.mathTopic).replace(/\{name\}/g, lang === 'en' ? ncBest.nameEn : ncBest.nameZh).replace(/\{level\}/g, lang === 'en' ? ncBest.lvEn : ncBest.lvZh).replace(/\{text\}/g, ncTxt), thought: reflectIfDue(uid) };
+    }
   }
   const mExpr = mathlib.calcQuery(ns);
   const mEv = mExpr ? mathlib.evaluate(mExpr) : null;
@@ -2410,7 +2481,7 @@ function respondCore(rawText, sessionId, uid) {
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pick(pack.mathCalc).replace(/\{expr\}/g, mExpr).replace(/\{val\}/g, mEv.val), thought: reflectIfDue(uid) };
   }
-  if (mTopic && (!pTopicEarly || pTopicEarly.kw[0].length <= mTopic.kw[0].length) && (!sceneTopicEarly || sceneTopicEarly.kw[0].length < mTopic.kw[0].length) && /什么是|是什么意思|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|什么叫|explain|what is|what's|tell me about|define/i.test(ns)) {
+  if (mTopic && !qaEarly && (!pTopicEarly || pTopicEarly.kw[0].length <= mTopic.kw[0].length) && (!sceneTopicEarly || sceneTopicEarly.kw[0].length < mTopic.kw[0].length) && newCourseEarlies.every(function (t) { return !t || t.kw[0].length <= mTopic.kw[0].length; }) && /什么是|是什么意思|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|什么叫|explain|what is|what's|tell me about|define/i.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
@@ -2576,7 +2647,7 @@ function respondCore(rawText, sessionId, uid) {
     return { reply: pack.know.replace('{topic}', useLk ? langFind.t.topicEn : langFind.t.topic).replace('{points}', useLk ? langFind.t.pointsEn : langFind.t.points), thought: reflectIfDue(uid) };
   }
   const pTopic = pTopicEarly || psylib.matchTopic(ns);
-  if (pTopic && /什么是|是什么|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|explain|what is|what's|tell me about|define|哪种性格|什么性格|what kind of personality/i.test(ns)) {
+  if (pTopic && !qaEarly && /什么是|是什么|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|explain|what is|what's|tell me about|define|哪种性格|什么性格|what kind of personality/i.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
@@ -2823,7 +2894,7 @@ function respondCore(rawText, sessionId, uid) {
       { sql: 'INSERT INTO brain_memories (user_id, role, text, tokens, strength) VALUES (?, ?, ?, ?, ?)', params: [uid, 'mind', text, tokens.join(' '), 1.2] },
     ]);
     bumpMetaCounter('total_utterances_' + uid, 1);
-    return { reply: pack.learned.replace('{q}', pending.slice(0, 60)).replace('{a}', text.slice(0, 60)), thought: reflectIfDue(uid) };
+    return { reply: pick(pack.learned).replace('{q}', pending.slice(0, 60)).replace('{a}', text.slice(0, 60)), thought: reflectIfDue(uid) };
   }
 
   const val = learnUtterance(uid, text, tokens, sid);
@@ -3162,6 +3233,7 @@ function respondCore(rawText, sessionId, uid) {
       } else {
         const known = tokens.find(tt => (cache.get(tt) || { freq: 0 }).freq > 2 && !STOPWORDS.has(tt) && !EN_FUNC_RE.test(tt) && !zhFuncOnly(tt) && !(tt.length <= 3 && [...tt].every(ch => ZH_STOP_CHARS.has(ch))));
         if (pack.interp && known) reply = pack.interp.replace('{word}', known);
+        else if (PURE_CONFIRM_RE.test(ns)) reply = pick(pack.confirmCont);
         else if (ctx.lastTopic) reply = lang === 'en'
           ? 'I am listening. About "' + ctx.lastTopic + '" - what would you like to say?'
           : '嗯，我在听。说到「' + ctx.lastTopic + '」，你想继续聊它的什么？';
@@ -3179,6 +3251,7 @@ function teach(uid, pattern, answer) {
   const p = tokenize(pattern).join(' ');
   if (!p || !answer) return false;
   store.run('INSERT INTO brain_qa (user_id, pattern, answer, score) VALUES (?, ?, ?, 9)', uid || 0, p, String(answer).slice(0, 1000));
+  store.run('INSERT INTO brain_memories (user_id, role, text, tokens, strength) VALUES (?, ?, ?, ?, ?)', uid || 0, 'mind', '学会了「' + p + '」的新答案，已记入记忆。', p, 1.1);
   return true;
 }
 
@@ -3208,7 +3281,7 @@ function stats(uid) {
   const a = store.get('SELECT COUNT(*) AS n FROM brain_assoc WHERE user_id = ?', uid);
   const t = store.get("SELECT COUNT(*) AS n FROM brain_memories WHERE user_id = ? AND role = 'thought'", uid);
   const f = store.get('SELECT COUNT(*) AS n FROM brain_facts WHERE user_id = ?', uid);
-  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot() };
+  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot() };
 }
 
 function proReminder(rawText, reply, uid) {
@@ -3263,7 +3336,7 @@ function respond(rawText, sessionId, uid) {
   return out;
 }
 
-const studyKick = setTimeout(() => { try { studyBatch(200); studyStart(); } catch (e) {} try { mathBatch(40); mathStart(); } catch (e) {} try { psyBatch(40); psyStart(); } catch (e) {} try { courseBatch('soc', soclib, 40); courseStart('soc', soclib); } catch (e) {} try { courseBatch('rel', rellib, 40); courseStart('rel', rellib); } catch (e) {} try { courseBatch('scene', scenelib, 40); courseStart('scene', scenelib); } catch (e) {} }, 5000);
+const studyKick = setTimeout(() => { try { studyBatch(200); studyStart(); } catch (e) {} try { mathBatch(40); mathStart(); } catch (e) {} try { psyBatch(40); psyStart(); } catch (e) {} try { courseBatch('soc', soclib, 40); courseStart('soc', soclib); } catch (e) {} try { courseBatch('rel', rellib, 40); courseStart('rel', rellib); } catch (e) {} try { courseBatch('scene', scenelib, 40); courseStart('scene', scenelib); } catch (e) {} try { courseBatch('phys', physlib, 40); courseStart('phys', physlib); } catch (e) {} try { courseBatch('bio', biolib, 40); courseStart('bio', biolib); } catch (e) {} try { courseBatch('chem', chemlib, 40); courseStart('chem', chemlib); } catch (e) {} try { courseBatch('art', artlib, 40); courseStart('art', artlib); } catch (e) {} try { courseBatch('tech', techlib, 40); courseStart('tech', techlib); } catch (e) {} try { courseBatch('psy2', psy2lib, 40); courseStart('psy2', psy2lib); } catch (e) {} try { courseBatch('eth', ethlib, 40); courseStart('eth', ethlib); } catch (e) {} try { courseBatch('law', lawlib, 40); courseStart('law', lawlib); } catch (e) {} }, 5000);
 if (studyKick.unref) studyKick.unref();
 
 module.exports = { respond, teach, feedback, verify, history, stats, tokenize, normalize, detectLang, isQuestion, selfPlayOnce, studyBatch, studySnapshot };

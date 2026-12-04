@@ -66,7 +66,7 @@ async function waitFor(fn, ms) {
   assert(/(不会|不知道|答不上来|空白|不太确定|不确定|编)/.test(JSON.parse(r.text).reply), '未知问题应诚实承认');
 
   r = await req('POST', '/api/chat', { sessionId: 'sA', text: '猫喜欢吃鱼' }, token);
-  assert(JSON.parse(r.text).reply.includes('学会'), '答案应被学会');
+  assert(/(记住|记进记忆|学到|归我|学会)/.test(JSON.parse(r.text).reply), '答案应被学会');
 
   r = await req('POST', '/api/chat', { sessionId: 'sB', text: '猫喜欢吃什么？' }, token);
   assert(JSON.parse(r.text).reply.includes('鱼'), '跨会话应能召回');
