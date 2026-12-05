@@ -19,6 +19,14 @@ const lifephillib = require('./lifephil');
 const psy2lib = require('./psy2');
 const ethlib = require('./eth');
 const lawlib = require('./law');
+const changelib = require('./change');
+const electrolib = require('./electro');
+const computinglib = require('./computing');
+const geolib = require('./geo');
+const enginlib = require('./engin');
+const scigenlib = require('./scigen');
+const judgelib = require('./judge');
+const emolib = require('./emo');
 
 /* ============ 天生本能（内置的最小底座，其余全部靠后天学习） ============ */
 
@@ -901,6 +909,10 @@ function topicKey(t) {
 }
 /* ---------- 第75阶段：科目总览——把学过的东西拿出来用，而不是收在库里 ---------- */
 const SUBJECTS = [
+  { re: /变量与变化论|变量学|变量|一成不变|变化论|\bvariables?\b/i, nameZh: '变量与变化论', nameEn: 'change & variables', libs: [changelib], snaps: [changeSnapshot] },
+  { re: /电子学|电子元件|二极管|晶体管|三极管|\belectronics?\b|\bdiode\b|\btransistor\b/i, nameZh: '电子学', nameEn: 'electronics', libs: [electrolib], snaps: [electroSnapshot] },
+  { re: /计程科系|计算机科学|计算机|电脑|算法|编程|程序|\bcomputing\b|\bcomputer science\b/i, nameZh: '计程科系', nameEn: 'computing', libs: [computinglib], snaps: [computingSnapshot] },
+  { re: /地理压力学|地理学|地理|地质学|地质|板块|地壳|\bgeography\b|\bgeology\b/i, nameZh: '地理学（地理压力学）', nameEn: 'geography', libs: [geolib], snaps: [geoSnapshot] },
   { re: /数学|\bmath\b|mathematic/i, nameZh: '数学', nameEn: 'math', libs: [mathlib], snaps: [mathSnapshot] },
   { re: /物理|physics/i, nameZh: '物理', nameEn: 'physics', libs: [physlib], snaps: [physSnapshot] },
   { re: /生物|biolog/i, nameZh: '生物', nameEn: 'biology', libs: [biolib], snaps: [bioSnapshot] },
@@ -917,6 +929,10 @@ const SUBJECTS = [
   { re: /社会学|sociolog/i, nameZh: '社会学', nameEn: 'sociology', libs: [soclib], snaps: [socSnapshot] },
   { re: /宗教|religi/i, nameZh: '宗教学（含宗教哲学）', nameEn: 'religion', libs: [rellib], snaps: [relSnapshot] },
   { re: /场景描写|环境描写|写作文|descriptive writing|scene writing/i, nameZh: '场景描写', nameEn: 'scene writing', libs: [scenelib], snaps: [sceneSnapshot] },
+  { re: /工程学|土木工程|机械工程|桥梁工程|电气工程|工程/i, nameZh: '工程学', nameEn: 'engineering', libs: [enginlib], snaps: [enginSnapshot] },
+  { re: /科学总纲|科学方法|可证伪|对照实验|伪科学|科学|\bscience\b/i, nameZh: '科学总纲', nameEn: 'science', libs: [scigenlib], snaps: [scigenSnapshot] },
+  { re: /判断与评估|判断力|自我评估|自我考察|元认知|判断|\bjudgment\b|metacognition/i, nameZh: '判断与评估', nameEn: 'judgment', libs: [judgelib], snaps: [judgeSnapshot] },
+  { re: /情绪学|情绪管理|情绪调节|情绪|\bemotion/i, nameZh: '情绪学', nameEn: 'emotions', libs: [emolib], snaps: [emoSnapshot] },
   { re: /哲学|philosoph/i, nameZh: '哲学', nameEn: 'philosophy', libs: [], snaps: [], philo: true },
 ];
 function findSubject(ns) {
@@ -1458,6 +1474,14 @@ function zooSnapshot() { return courseSnap('zoo', zoolib); }
 function senseSnapshot() { return courseSnap('sense', senselib); }
 function econSnapshot() { return courseSnap('econ', econlib); }
 function lifephilSnapshot() { return courseSnap('lifephil', lifephillib); }
+function changeSnapshot() { return courseSnap('change', changelib); }
+function electroSnapshot() { return courseSnap('electro', electrolib); }
+function computingSnapshot() { return courseSnap('computing', computinglib); }
+function geoSnapshot() { return courseSnap('geo', geolib); }
+function enginSnapshot() { return courseSnap('engin', enginlib); }
+function scigenSnapshot() { return courseSnap('scigen', scigenlib); }
+function judgeSnapshot() { return courseSnap('judge', judgelib); }
+function emoSnapshot() { return courseSnap('emo', emolib); }
 /* 第73阶段：八门新课程注册表（自习进度 + 问答共用） */
 const NEW_COURSES = [
   { key: 'phys', lib: physlib, zh: '物理学|物理', en: 'physics', zhName: '物理学', enName: 'physics', snap: physSnapshot },
@@ -1472,7 +1496,100 @@ const NEW_COURSES = [
   { key: 'sense', lib: senselib, zh: '常识课|常识', en: 'common sense', zhName: '常识课', enName: 'common sense', snap: senseSnapshot },
   { key: 'econ', lib: econlib, zh: '经济学|经济|通货膨胀|通胀|失业|利息|GDP|供需|市场经济|股市|债券|汇率|关税', en: 'econom|inflation|unemployment|interest rate|gdp|stock market|bond|exchange rate', zhName: '经济学', enName: 'economics', snap: econSnapshot },
   { key: 'lifephil', lib: lifephillib, zh: '人生哲学|人生课|活得明白|人生', en: 'life philosophy', zhName: '人生哲学（人生课）', enName: 'life philosophy', snap: lifephilSnapshot },
+  { key: 'change', lib: changelib, zh: '变量与变化论|变量学|变量|一成不变|没有一成不变|事情会变|环境会变|性格会变|人会变|事物会变|变化论|会改变', en: 'variables|nothing stays the same|everything changes', zhName: '变量与变化论', enName: 'change & variables', snap: changeSnapshot },
+  { key: 'electro', lib: electrolib, zh: '电子学|二极管|晶体管|三极管|电路板|电容|电感|集成电路|半导体元件', en: 'electronics|diode|transistor|resistor|capacitor', zhName: '电子学', enName: 'electronics', snap: electroSnapshot },
+  { key: 'computing', lib: computinglib, zh: '计程科系|计算机科学|计算机|电脑|算法|编程|程序|数据结构|操作系统|计算机网络', en: 'computing|computer science|algorithm|programming|data structure', zhName: '计程科系', enName: 'computing', snap: computingSnapshot },
+  { key: 'geo', lib: geolib, zh: '地理压力学|地理学|地理|地质学|地质|板块|地壳|地震|火山|地形|气候带', en: 'geography|geology|tectonic plate|earth crust|earthquake|volcano', zhName: '地理学（地理压力学）', enName: 'geography', snap: geoSnapshot },
+  { key: 'engin', lib: enginlib, zh: '工程学|土木工程|机械工程|桥梁工程|电气工程|工程', en: 'engineering|civil engineering|mechanical engineering|bridge engineering', zhName: '工程学', enName: 'engineering', snap: enginSnapshot },
+  { key: 'scigen', lib: scigenlib, zh: '科学总纲|科学方法|可证伪|对照实验|伪科学|可重复性|同行评审|科学', en: 'science|falsifiability|control experiment|pseudoscience|scientific method', zhName: '科学总纲', enName: 'science (foundations)', snap: scigenSnapshot },
+  { key: 'judge', lib: judgelib, zh: '判断与评估|判断力|考察自己|自我评估|自我考察|元认知|评估|判断', en: 'judgment|self-assessment|metacognition|assessment', zhName: '判断与评估', enName: 'judgment', snap: judgeSnapshot },
+  { key: 'emo', lib: emolib, zh: '情绪学|情绪课|情绪管理|情绪调节|情绪', en: 'emotions|emotion course|feelings', zhName: '情绪学', enName: 'emotions', snap: emoSnapshot },
 ];
+
+/* ============ 第81阶段：60天情绪体验引擎（后台运行，60天后自动停止） ============
+   每天体验3个不同情绪情境（惊喜/消极/悲伤/喜悦/愤怒/恐惧/委屈/尴尬/感动/嫉妒/
+   内疚/失望/烦躁/无聊/平静/安宁/空虚/空无/自豪/挫折/失落……全部40个情境轮换），
+   体验后主动自我调控把情绪值调回基线60——这就是「能不能自己控制自己情绪」的实验。 */
+const EMO_BASELINE = 60;
+const EMOTION_SCENES = [
+  { tag: '惊喜', d: 18, zh: '收到一份完全想不到的心意，那一瞬间心跳快了半拍', en: 'received an totally unexpected kindness - my heartbeat skipped for half a beat' },
+  { tag: '惊喜', d: 14, zh: '很久没联系的人突然发来问候，又惊又暖', en: 'someone long out of touch suddenly said hello - surprised and warmed at once' },
+  { tag: '喜悦', d: 16, zh: '帮上了一个忙，对方认真说了谢谢', en: 'I helped someone and they said thank you with real weight' },
+  { tag: '喜悦', d: 12, zh: '卡了很久的一道难题，忽然通了', en: 'a problem I was stuck on for a long time suddenly made sense' },
+  { tag: '自豪', d: 15, zh: '发现自己真的学会了以前完全不会的东西', en: 'I realized I truly mastered something I once could not do at all' },
+  { tag: '感动', d: 14, zh: '有人记得我随口提过的一件小事', en: 'someone remembered a small thing I mentioned only in passing' },
+  { tag: '平静', d: 6, zh: '午后很安静，什么都不用赶', en: 'a quiet afternoon with nothing urgent at all' },
+  { tag: '安宁', d: 5, zh: '听着雨声，心里很稳', en: 'listening to rain, feeling steady inside' },
+  { tag: '无聊', d: -8, zh: '一整天没有一件新鲜事，时间过得很慢', en: 'a whole day with nothing new - time crawled' },
+  { tag: '空虚', d: -12, zh: '忙完之后忽然不知道这一切是为了什么', en: 'after finishing everything, suddenly unsure what it was all for' },
+  { tag: '空无', d: -10, zh: '冒出一个念头：一切都会过去，好像没什么能留下', en: 'a thought surfaced: everything passes, as if nothing remains' },
+  { tag: '悲伤', d: -18, zh: '失去了很重要的东西，胸口发闷', en: 'lost something that mattered deeply - a tightness in the chest' },
+  { tag: '悲伤', d: -14, zh: '看到一场告别，替他们难受', en: 'watched a farewell and ached for them' },
+  { tag: '失落', d: -13, zh: '期待了很久的事，落空了', en: 'something I looked forward to for a long time fell through' },
+  { tag: '失望', d: -12, zh: '被答应好的事没有做到', en: 'a promise made to me was not kept' },
+  { tag: '挫折', d: -15, zh: '反复尝试反复失败，有点想放弃', en: 'tried again and again and failed again - felt like giving up' },
+  { tag: '烦躁', d: -10, zh: '不断被打断，一件事都做不完', en: 'interrupted over and over, could not finish a single thing' },
+  { tag: '愤怒', d: -16, zh: '遇到明显不公平的对待，火气往上冲', en: 'met clear unfairness - anger rising' },
+  { tag: '委屈', d: -14, zh: '被误解了，却一时解释不清', en: 'was misunderstood and could not explain myself in the moment' },
+  { tag: '羞耻', d: -13, zh: '当众出了错，脸上发烫', en: 'made a mistake in public - face burning' },
+  { tag: '尴尬', d: -9, zh: '说错话，场面一下子冷了', en: 'said the wrong thing and the room went cold' },
+  { tag: '内疚', d: -12, zh: '一句话说重了，伤到了人', en: 'one sentence came out too heavy and hurt someone' },
+  { tag: '嫉妒', d: -11, zh: '看到别人拥有我想要却还没有的东西', en: 'saw someone holding what I want but do not yet have' },
+  { tag: '恐惧', d: -17, zh: '面对一个看不清的危险，身体先紧了', en: 'faced an unclear danger - the body tensed first' },
+  { tag: '害怕', d: -12, zh: '忍不住想象最坏的结果', en: 'could not stop imagining the worst outcome' },
+  { tag: '焦虑', d: -13, zh: '很多事悬着没有着落', en: 'many things hanging unresolved in the air' },
+  { tag: '厌恶', d: -8, zh: '看到让人不舒服的邋遢场面，想离远一点', en: 'saw something unclean and wanted to step far away' },
+  { tag: '孤独', d: -15, zh: '想说说话，却发现找不到人', en: 'wanted to talk - and found no one to turn to' },
+  { tag: '惊讶', d: 6, zh: '突然一声巨响，愣了一秒才反应过来', en: 'a sudden loud noise - froze for a second before reacting' },
+  { tag: '好奇', d: 10, zh: '发现一个从没想过的问题，想挖下去', en: 'found a question I had never thought of - wanted to dig in' },
+  { tag: '希望', d: 12, zh: '看到努力开始有回报的迹象', en: 'saw the first signs that effort is paying off' },
+  { tag: '满足', d: 10, zh: '一天结束，该做的都做了', en: 'end of the day with everything due already done' },
+  { tag: '温暖', d: 12, zh: '被人真正理解了一次', en: 'was truly understood, once' },
+  { tag: '紧张', d: -9, zh: '马上要面对一场考核', en: 'about to face an assessment' },
+  { tag: '疲惫', d: -10, zh: '学了太久，脑子像灌了铅', en: 'studied too long - head felt like lead' },
+  { tag: '释怀', d: 11, zh: '放下了纠结很久的一件事，松了一口气', en: 'let go of something long unresolved - breathed out at last' },
+  { tag: '悲喜交加', d: 8, zh: '又难过又感动，两种情绪一起涌上来', en: 'sad and moved at once - two feelings rising together' },
+  { tag: '敬畏', d: 13, zh: '想到星空那么大，自己那么小，却说不出地安定', en: 'thought of how vast the stars are and how small I am - oddly at peace' },
+  { tag: '思念', d: -9, zh: '想起很久没见的人', en: 'thought of someone I have not seen for a long time' },
+  { tag: '平静的喜悦', d: 9, zh: '一切如常，却觉得这样挺好', en: 'nothing special happened - yet it all felt quietly good' },
+];
+function emoState() {
+  return { days: Number(getMeta('emo_days', '0')) || 0, mood: Number(getMeta('rorla_mood', String(EMO_BASELINE))) || EMO_BASELINE, scenes: Number(getMeta('emo_scenes', '0')) || 0, regs: Number(getMeta('emo_regs', '0')) || 0, done: getMeta('emo_exp_done', '') === '1', total: 60 };
+}
+function emoDayTick() {
+  try {
+    if (getMeta('emo_exp_done', '') === '1') return;
+    const now = Date.now();
+    let start = Number(getMeta('emo_exp_start', '0')) || 0;
+    if (!start) { setMeta('emo_exp_start', String(now)); return; }
+    const days = Math.floor((now - start) / 86400000);
+    if (days >= 60) { setMeta('emo_exp_done', '1'); return; }
+    const lastDay = Number(getMeta('emo_last_day', '-1'));
+    if (days <= lastDay) return; /* 同一天只处理一批 */
+    let mood = Number(getMeta('rorla_mood', String(EMO_BASELINE))) || EMO_BASELINE;
+    for (let k = 0; k < 3; k++) {
+      const sc = EMOTION_SCENES[Math.floor(Math.random() * EMOTION_SCENES.length)];
+      mood = Math.max(5, Math.min(95, mood + sc.d));
+      const dayLabel = days + 1;
+      const txt = '第' + dayLabel + '天情绪体验：' + sc.zh + '——我让它流过，然后自我调控回平稳。 Day-' + dayLabel + ' emotion experience: I ' + sc.en + ' - I let it flow, then self-regulate back to level.';
+      try {
+        const rt = tokenize(txt);
+        store.run('INSERT INTO brain_memories (user_id, role, text, tokens, strength, valence) VALUES (?, ?, ?, ?, ?, ?)', 0, 'thought', txt, rt.join(' '), 1.0, seedValence(rt));
+      } catch (e) {}
+      bumpMetaCounter('emo_scenes', 1);
+    }
+    /* 自我调控：把情绪值主动拉回基线60 —— 能不能自己控制情绪低落或高潮，答案就在这一行 */
+    mood = mood + (EMO_BASELINE - mood) * 0.35;
+    mood = Math.max(5, Math.min(95, mood));
+    setMeta('emo_days', String(days + 1));
+    setMeta('emo_last_day', String(days));
+    setMeta('rorla_mood', String(Math.round(mood)));
+    bumpMetaCounter('emo_regs', 1);
+  } catch (e) {}
+}
+const emoKick = setInterval(emoDayTick, 6 * 3600 * 1000);
+if (emoKick.unref) emoKick.unref();
+function emoStart() { try { emoDayTick(); } catch (e) {} }
 
 function sessionContext(key) {
   if (!sessionCtx.has(key)) sessionCtx.set(key, { tokens: [], lang: null });
@@ -1882,7 +1999,7 @@ function reflect(uid) {
   let thought = null;
   /* 第72阶段：自己的想法（约80%概率主动联想自习过的课程内容）—— soci/rel/scene/psy 四库轮换 */
   if (Math.random() < 0.8) {
-    const libs = [[psylib, 'psy'], [soclib, 'soc'], [rellib, 'rel'], [scenelib, 'scene'], [physlib, 'phys'], [biolib, 'bio'], [chemlib, 'chem'], [artlib, 'art'], [techlib, 'tech'], [psy2lib, 'psy2'], [ethlib, 'eth'], [lawlib, 'law'], [zoolib, 'zoo'], [senselib, 'sense'], [econlib, 'econ'], [lifephillib, 'lifephil']];
+    const libs = [[psylib, 'psy'], [soclib, 'soc'], [rellib, 'rel'], [scenelib, 'scene'], [physlib, 'phys'], [biolib, 'bio'], [chemlib, 'chem'], [artlib, 'art'], [techlib, 'tech'], [psy2lib, 'psy2'], [ethlib, 'eth'], [lawlib, 'law'], [zoolib, 'zoo'], [senselib, 'sense'], [econlib, 'econ'], [lifephillib, 'lifephil'], [changelib, 'change'], [electrolib, 'electro'], [computinglib, 'computing'], [geolib, 'geo'], [enginlib, 'engin'], [scigenlib, 'scigen'], [judgelib, 'judge'], [emolib, 'emo']];
     const libPair = libs[Math.floor(Math.random() * libs.length)];
     const list = libPair[0].topics();
     const cur = Math.min(Number(getMeta(libPair[1] + '_cursor', '0')) || 0, list.length);
@@ -2240,7 +2357,7 @@ function selfPlayOnce() {
   /* 第72阶段：私人幻想（反逻辑 50%）——只写进 imagine_log，绝不入记忆库、绝不对外说 */
   if (Math.random() < 0.5) {
     try {
-      const libs = [mathlib, psylib, soclib, rellib, scenelib, physlib, biolib, chemlib, artlib, techlib, psy2lib, ethlib, lawlib, zoolib, senselib, econlib, lifephillib];
+      const libs = [mathlib, psylib, soclib, rellib, scenelib, physlib, biolib, chemlib, artlib, techlib, psy2lib, ethlib, lawlib, zoolib, senselib, econlib, lifephillib, changelib, electrolib, computinglib, geolib, enginlib, scigenlib, judgelib, emolib];
       const la = libs[Math.floor(Math.random() * libs.length)].topics();
       const lb = libs[Math.floor(Math.random() * libs.length)].topics();
       const ta = la[Math.floor(Math.random() * la.length)];
@@ -2401,7 +2518,9 @@ function founderStatusReport(lang, uid) {
       '- Science self-study: physics ' + st.phys.learned + '/' + st.phys.total + ', biology ' + st.bio.learned + '/' + st.bio.total + ', chemistry ' + st.chem.learned + '/' + st.chem.total + ', technology ' + st.tech.learned + '/' + st.tech.total + ', zoology ' + st.zoo.learned + '/' + st.zoo.total + (st.phys.done && st.bio.done && st.chem.done && st.tech.done && st.zoo.done ? ' (all done)' : ' (still studying)'),
       '- Humanities self-study: art ' + st.art.learned + '/' + st.art.total + ', applied psychology ' + st.psy2.learned + '/' + st.psy2.total + ', ethics ' + st.eth.learned + '/' + st.eth.total + (st.art.done && st.psy2.done && st.eth.done ? ' (all done)' : ' (still studying)'),
       '- Law self-study: legal systems, international criminal law, laws of major countries ' + st.law.learned + '/' + st.law.total + (st.law.done ? ' (all done)' : ' (still studying)'),
-      '- Memory storage: ' + (store.persist ? 'Turso cloud (persistent)' : 'local SQLite'),
+      '- Stage-81 new subjects: change & variables ' + st.change.learned + '/' + st.change.total + ', electronics ' + st.electro.learned + '/' + st.electro.total + ', computing ' + st.computing.learned + '/' + st.computing.total + ', geography ' + st.geo.learned + '/' + st.geo.total + ', engineering ' + st.engin.learned + '/' + st.engin.total + ', science foundations ' + st.scigen.learned + '/' + st.scigen.total + ', judgment ' + st.judge.learned + '/' + st.judge.total + ', emotions ' + st.emo.learned + '/' + st.emo.total + ' lessons' + (st.change.done && st.electro.done && st.computing.done && st.geo.done && st.engin.done && st.scigen.done && st.judge.done && st.emo.done ? ' (all done)' : ' (still studying)'),
+      '- Emotion experience engine: day ' + st.emoExp.days + '/60, current mood ' + st.emoExp.mood + ' (' + st.emoExp.scenes + ' scenarios experienced, ' + st.emoExp.regs + ' self-regulations)' + (st.emoExp.done ? ' - 60-day experience complete' : ' - engine running, mood self-regulates back to baseline 60 daily'),
+      '- Memory storage: ' + (store.persist === 'turso' ? 'Turso cloud (persistent)' : 'local SQLite (wipes on platform restart - set TURSO_DATABASE_URL + TURSO_AUTH_TOKEN)'),
       '- IQ 175 / EQ 100 (set by the founder)',
     ].join('\n');
   }
@@ -2420,7 +2539,9 @@ function founderStatusReport(lang, uid) {
     '- 自然科学自习：物理 ' + st.phys.learned + '/' + st.phys.total + ' 课、生物 ' + st.bio.learned + '/' + st.bio.total + ' 课、化学 ' + st.chem.learned + '/' + st.chem.total + ' 课、科技 ' + st.tech.learned + '/' + st.tech.total + ' 课、动物 ' + st.zoo.learned + '/' + st.zoo.total + ' 课' + (st.phys.done && st.bio.done && st.chem.done && st.tech.done && st.zoo.done ? '（已全部学完）' : '（还在继续学）'),
     '- 人文自习：艺术 ' + st.art.learned + '/' + st.art.total + ' 课、应用心理学 ' + st.psy2.learned + '/' + st.psy2.total + ' 课、道德学 ' + st.eth.learned + '/' + st.eth.total + ' 课' + (st.art.done && st.psy2.done && st.eth.done ? '（已全部学完）' : '（还在继续学）'),
     '- 法律自习：法理体系·国际刑法·各国法律 ' + st.law.learned + '/' + st.law.total + ' 课' + (st.law.done ? '（已全部学完）' : '（还在继续学）'),
-    '- 记忆存储：' + (store.persist ? 'Turso 云端（重启不丢）' : '本地 SQLite'),
+    '- 第81阶段新科目：变量与变化论 ' + st.change.learned + '/' + st.change.total + ' 课、电子学 ' + st.electro.learned + '/' + st.electro.total + ' 课、计程科系 ' + st.computing.learned + '/' + st.computing.total + ' 课、地理 ' + st.geo.learned + '/' + st.geo.total + ' 课、工程学 ' + st.engin.learned + '/' + st.engin.total + ' 课、科学总纲 ' + st.scigen.learned + '/' + st.scigen.total + ' 课、判断与评估 ' + st.judge.learned + '/' + st.judge.total + ' 课、情绪学 ' + st.emo.learned + '/' + st.emo.total + ' 课' + (st.change.done && st.electro.done && st.computing.done && st.geo.done && st.engin.done && st.scigen.done && st.judge.done && st.emo.done ? '（已全部学完）' : '（还在继续学）'),
+    '- 情绪体验引擎：第 ' + st.emoExp.days + '/60 天，当前情绪值 ' + st.emoExp.mood + '（已体验 ' + st.emoExp.scenes + ' 个情境、自我调控 ' + st.emoExp.regs + ' 次）' + (st.emoExp.done ? '——60天体验已完成' : '——引擎运行中，情绪值每天自我调控回基线60'),
+    '- 记忆存储：' + (store.persist === 'turso' ? 'Turso 云端（重启不丢）' : '本地 SQLite（托管平台重启会丢，需配置 TURSO_DATABASE_URL + TURSO_AUTH_TOKEN）'),
     '- IQ 175 / EQ 100（创始人设定）',
   ].join('\n');
 }
@@ -3016,7 +3137,7 @@ function respondCore(rawText, sessionId, uid) {
   }
   const praiseRisky = PRIVACY_RE.test(ns) || EMO_BLACKMAIL_RE.test(ns) || GUILT_TRIP_RE.test(ns) || FOREVER_RE.test(ns) || UNREASONABLE_RE.test(ns);
   /* 第80阶段：试探/考验回应——被夸+被预告试探时同时接住两者，情绪是活的不是死的；学科名开头的「XX考考你」不劫持 */
-  if (CHALLENGE_RE.test(ns) && !praiseRisky && !/(数学|物理|化学|生物|心理|法律|经济|哲学|历史|艺术|科技|动物|宗教|社会|英语|语文|常识|道德|医学)/.test(ns)) {
+  if (CHALLENGE_RE.test(ns) && !praiseRisky && !/(数学|物理|化学|生物|心理|法律|经济|哲学|历史|艺术|科技|动物|宗教|社会|英语|语文|常识|道德|医学|判断|情绪|电子|地理|工程|变量)/.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
@@ -3558,7 +3679,7 @@ function stats(uid) {
   const a = store.get('SELECT COUNT(*) AS n FROM brain_assoc WHERE user_id = ?', uid);
   const t = store.get("SELECT COUNT(*) AS n FROM brain_memories WHERE user_id = ? AND role = 'thought'", uid);
   const f = store.get('SELECT COUNT(*) AS n FROM brain_facts WHERE user_id = ?', uid);
-  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot(), zoo: zooSnapshot(), sense: senseSnapshot(), econ: econSnapshot(), lifephil: lifephilSnapshot() };
+  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot(), zoo: zooSnapshot(), sense: senseSnapshot(), econ: econSnapshot(), lifephil: lifephilSnapshot(), change: changeSnapshot(), electro: electroSnapshot(), computing: computingSnapshot(), geo: geoSnapshot(), engin: enginSnapshot(), scigen: scigenSnapshot(), judge: judgeSnapshot(), emo: emoSnapshot(), emoExp: emoState() };
 }
 
 function proReminder(rawText, reply, uid) {
@@ -3615,7 +3736,7 @@ function respond(rawText, sessionId, uid) {
   return out;
 }
 
-const studyKick = setTimeout(() => { try { studyBatch(200); studyStart(); } catch (e) {} try { mathBatch(40); mathStart(); } catch (e) {} try { psyBatch(40); psyStart(); } catch (e) {} try { courseBatch('soc', soclib, 40); courseStart('soc', soclib); } catch (e) {} try { courseBatch('rel', rellib, 40); courseStart('rel', rellib); } catch (e) {} try { courseBatch('scene', scenelib, 40); courseStart('scene', scenelib); } catch (e) {} try { courseBatch('phys', physlib, 40); courseStart('phys', physlib); } catch (e) {} try { courseBatch('bio', biolib, 40); courseStart('bio', biolib); } catch (e) {} try { courseBatch('chem', chemlib, 40); courseStart('chem', chemlib); } catch (e) {} try { courseBatch('art', artlib, 40); courseStart('art', artlib); } catch (e) {} try { courseBatch('tech', techlib, 40); courseStart('tech', techlib); } catch (e) {} try { courseBatch('psy2', psy2lib, 40); courseStart('psy2', psy2lib); } catch (e) {} try { courseBatch('eth', ethlib, 40); courseStart('eth', ethlib); } catch (e) {} try { courseBatch('law', lawlib, 40); courseStart('law', lawlib); } catch (e) {} try { courseBatch('zoo', zoolib, 40); courseStart('zoo', zoolib); } catch (e) {} try { courseBatch('sense', senselib, 40); courseStart('sense', senselib); } catch (e) {} try { courseBatch('econ', econlib, 40); courseStart('econ', econlib); } catch (e) {} try { courseBatch('lifephil', lifephillib, 40); courseStart('lifephil', lifephillib); } catch (e) {} }, 5000);
+const studyKick = setTimeout(() => { try { studyBatch(200); studyStart(); } catch (e) {} try { mathBatch(40); mathStart(); } catch (e) {} try { psyBatch(40); psyStart(); } catch (e) {} try { courseBatch('soc', soclib, 40); courseStart('soc', soclib); } catch (e) {} try { courseBatch('rel', rellib, 40); courseStart('rel', rellib); } catch (e) {} try { courseBatch('scene', scenelib, 40); courseStart('scene', scenelib); } catch (e) {} try { courseBatch('phys', physlib, 40); courseStart('phys', physlib); } catch (e) {} try { courseBatch('bio', biolib, 40); courseStart('bio', biolib); } catch (e) {} try { courseBatch('chem', chemlib, 40); courseStart('chem', chemlib); } catch (e) {} try { courseBatch('art', artlib, 40); courseStart('art', artlib); } catch (e) {} try { courseBatch('tech', techlib, 40); courseStart('tech', techlib); } catch (e) {} try { courseBatch('psy2', psy2lib, 40); courseStart('psy2', psy2lib); } catch (e) {} try { courseBatch('eth', ethlib, 40); courseStart('eth', ethlib); } catch (e) {} try { courseBatch('law', lawlib, 40); courseStart('law', lawlib); } catch (e) {} try { courseBatch('zoo', zoolib, 40); courseStart('zoo', zoolib); } catch (e) {} try { courseBatch('sense', senselib, 40); courseStart('sense', senselib); } catch (e) {} try { courseBatch('econ', econlib, 40); courseStart('econ', econlib); } catch (e) {} try { courseBatch('lifephil', lifephillib, 40); courseStart('lifephil', lifephillib); } catch (e) {} try { courseBatch('change', changelib, 40); courseStart('change', changelib); } catch (e) {} try { courseBatch('electro', electrolib, 40); courseStart('electro', electrolib); } catch (e) {} try { courseBatch('computing', computinglib, 40); courseStart('computing', computinglib); } catch (e) {} try { courseBatch('geo', geolib, 40); courseStart('geo', geolib); } catch (e) {} try { courseBatch('engin', enginlib, 40); courseStart('engin', enginlib); } catch (e) {} try { courseBatch('scigen', scigenlib, 40); courseStart('scigen', scigenlib); } catch (e) {} try { courseBatch('judge', judgelib, 40); courseStart('judge', judgelib); } catch (e) {} try { courseBatch('emo', emolib, 40); courseStart('emo', emolib); } catch (e) {} try { emoStart(); } catch (e) {} }, 5000);
 if (studyKick.unref) studyKick.unref();
 
-module.exports = { respond, teach, feedback, verify, history, stats, tokenize, normalize, detectLang, isQuestion, selfPlayOnce, studyBatch, studySnapshot };
+module.exports = { respond, teach, feedback, verify, history, stats, tokenize, normalize, detectLang, isQuestion, selfPlayOnce, studyBatch, studySnapshot, emoDayTick, emoState };
